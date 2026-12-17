@@ -1,0 +1,174 @@
+{
+  "id": "slope",
+  "title": "Slope",
+  "summary": "Measure how steep a line is: how far it rises for each step to the right.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Slope through (1, 2) and (3, 6)",
+      "verify": { "cases": [ { "m": 2 } ] },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Slope tells us how steep a line is: how far it goes up for each step to the right.",
+              "write": { "text": "Points: (1, 2) and (3, 6)" } },
+            { "say": "Here are two points on a line, and the line through them.",
+              "write": { "graph": { "xRange": [-1, 5], "yRange": [-1, 7],
+                                    "points": [ { "x": 1, "y": 2 }, { "x": 3, "y": 6 } ],
+                                    "drawLine": true, "showRiseRun": true } } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "First: how far does the line go up between the points? That's called the rise. We subtract the y values: 6 minus 2.",
+              "write": { "math": "6 − 2 = 4", "label": "rise" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Next: how far does it go to the right? That's the run. We subtract the x values, in the same order: 3 minus 1.",
+              "write": { "math": "3 − 1 = 2", "label": "run" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Slope is rise over run. The line goes up 4 for every 2 across.",
+              "write": { "math": "m = {4}/{2}" } },
+            { "say": "4 divided by 2 is 2. So the slope is 2: for every 1 step to the right, the line goes up 2.",
+              "write": { "answer": "m = 2" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: rise over run",
+      "verify": null,
+      "steps": [
+        {
+          "beats": [
+            { "say": "The rule: slope is the change in y, divided by the change in x.",
+              "write": { "rule": "m = {y₂ − y₁}/{x₂ − x₁}" } },
+            { "say": "Why does this work? A straight line is equally steep everywhere. So any two points on it give the same answer.",
+              "write": { "note": "Any two points on a line give the same slope" } },
+            { "say": "Just be consistent. If you start with the second point's y on top, start with the second point's x on the bottom.",
+              "write": { "note": "Same order on top and bottom" } },
+            { "say": "A positive slope goes uphill from left to right. A negative slope goes downhill.",
+              "write": { "text": "m > 0: uphill      m < 0: downhill" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "challenge",
+      "title": "Negative numbers: (−2, 5) and (4, 2)",
+      "verify": { "cases": [ { "m": -0.5 } ] },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Let's find the slope through negative 2, 5 and 4, 2.",
+              "write": { "text": "Points: (−2, 5) and (4, 2)" } },
+            { "say": "Look at the line before we calculate. It goes downhill, so we should expect a negative slope.",
+              "write": { "graph": { "xRange": [-4, 6], "yRange": [-1, 7],
+                                    "points": [ { "x": -2, "y": 5 }, { "x": 4, "y": 2 } ],
+                                    "drawLine": true, "showRiseRun": true } } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Use the rule: second point minus first point, on top and on bottom.",
+              "write": { "math": "m = {2 − 5}/{4 − (−2)}" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "On top, 2 minus 5 is negative 3: the line goes down 3.",
+              "write": { "math": "2 − 5 = −3", "label": "rise" } },
+            { "say": "On the bottom, subtracting a negative is the same as adding. So 4 minus negative 2 is 4 plus 2, which is 6.",
+              "write": { "math": "4 − (−2) = 4 + 2 = 6", "label": "run" } },
+            { "say": "So the slope is negative 3 over 6.",
+              "write": { "math": "m = {−3}/{6}" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "Can negative 3 over 6 be simplified?",
+          "beats": [
+            { "say": "Both 3 and 6 divide by 3, so negative 3 over 6 simplifies to negative one half.",
+              "write": { "answer": "m = −{1}/{2}" } },
+            { "say": "Negative, just as we expected: the line goes down 1 for every 2 steps to the right.",
+              "write": { "note": "Negative slope: downhill" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from-equation",
+      "kind": "challenge",
+      "title": "From an equation: 2x + 3y = 12",
+      "verify": { "cases": [
+        { "x": 0, "y": 4, "m": -0.6666666666666666 },
+        { "x": 6, "y": 0, "m": -0.6666666666666666 },
+        { "x": 3, "y": 2, "m": -0.6666666666666666 }
+      ] },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Sometimes a line is given as an equation instead of two points. Here's one.",
+              "write": { "math": "2x + 3y = 12" } },
+            { "say": "The trick is to rearrange it into the form y equals m x plus b. Then the number in front of x is the slope.",
+              "speech": "The trick is to rearrange it into the form, y equals m x, plus b. Then the number in front of x is the slope.",
+              "write": { "text": "Goal:  y = mx + b" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "First, get the y term alone. Subtract 2x from both sides.",
+              "write": { "math": "2x + 3y − 2x = 12 − 2x" } },
+            { "say": "On the left, the 2x's cancel. On the right, we put the x term first, to match y equals m x plus b.",
+              "speech": "On the left, the 2 x's cancel. On the right, we put the x term first, to match, y equals m x, plus b.",
+              "write": { "math": "3y = −2x + 12" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Now y is multiplied by 3, so we divide every term by 3.",
+              "write": { "math": "y = {−2x}/{3} + {12}/{3}" } },
+            { "say": "12 divided by 3 is 4.",
+              "write": { "math": "y = −{2}/{3}x + 4" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Now it matches y equals m x plus b. The number in front of x is negative two thirds, so that's the slope.",
+              "speech": "Now it matches, y equals m x, plus b. The number in front of x is negative two thirds, so that's the slope.",
+              "write": { "answer": "m = −{2}/{3}" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "How could we double-check this slope?",
+          "beats": [
+            { "say": "Let's double-check with two points. When x is 0, y is 4. When x is 6, y is 0.",
+              "write": { "graph": { "xRange": [-1, 7], "yRange": [-1, 5],
+                                    "points": [ { "x": 0, "y": 4 }, { "x": 6, "y": 0 } ],
+                                    "drawLine": true, "showRiseRun": true } } },
+            { "say": "Rise over run: 0 minus 4, over 6 minus 0. That's negative 4 over 6, which is negative two thirds. It matches.",
+              "write": { "math": "m = {0 − 4}/{6 − 0} = −{4}/{6} = −{2}/{3}" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

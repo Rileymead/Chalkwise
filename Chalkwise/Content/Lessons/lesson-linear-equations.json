@@ -1,0 +1,188 @@
+{
+  "id": "linear-equations",
+  "title": "Linear equations",
+  "summary": "Find x by undoing what was done to it, keeping both sides balanced.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Solve 2x + 3 = 11",
+      "verify": { "cases": [ { "x": 4 } ] },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Let's solve this equation together. We're looking for the number x that makes both sides equal.",
+              "write": { "math": "2x + 3 = 11" } },
+            { "say": "Think of the equals sign as a balance. Whatever we do to one side, we must do to the other, so it stays balanced.",
+              "write": { "note": "Goal: get x by itself" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Right now, x is multiplied by 2, and then 3 is added. To get x alone, we undo those, starting with the last one: the plus 3.",
+              "write": { "note": "Undo + 3: subtract 3 from both sides" } },
+            { "say": "So we subtract 3 from both sides.",
+              "write": { "math": "2x + 3 − 3 = 11 − 3" } },
+            { "say": "On the left, plus 3 and minus 3 cancel out. On the right, 11 minus 3 is 8.",
+              "write": { "math": "2x = 8" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Now x is multiplied by 2. The opposite of multiplying by 2 is dividing by 2, so we divide both sides by 2.",
+              "write": { "math": "{2x}/{2} = {8}/{2}" } },
+            { "say": "2x divided by 2 is just x, and 8 divided by 2 is 4.",
+              "write": { "answer": "x = 4" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "How could we check that 4 is right?",
+          "beats": [
+            { "say": "We check by putting 4 back in, everywhere we saw x.",
+              "write": { "math": "2(4) + 3 = 11" } },
+            { "say": "2 times 4 is 8, and 8 plus 3 is 11. Both sides match, so x = 4 is correct.",
+              "write": { "math": "8 + 3 = 11" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: keep the balance",
+      "verify": null,
+      "steps": [
+        {
+          "beats": [
+            { "say": "Here's the idea behind what we just did.",
+              "write": { "rule": "Do the same to both sides, and undo operations in reverse order." } },
+            { "say": "Why the same to both sides? An equation says two amounts are equal. If you change only one side, they stop being equal, and the equation is no longer true.",
+              "write": { "note": "Same to both sides → still balanced" } },
+            { "say": "Why reverse order? To build 2x + 3, we multiplied by 2 first, then added 3. To unwrap it, we undo the last thing first, the same way you take off your shoes before your socks.",
+              "write": { "text": "Built:  × 2, then + 3     Undo:  − 3, then ÷ 2" } },
+            { "say": "And always check by putting your answer back in. If both sides match, you know you're right.",
+              "write": { "note": "Check: substitute your answer back in" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both-sides",
+      "kind": "challenge",
+      "title": "x on both sides: 5x − 7 = 2x + 8",
+      "verify": { "cases": [ { "x": 5 } ] },
+      "steps": [
+        {
+          "beats": [
+            { "say": "This time, x shows up on both sides. Don't worry: the same balance rule still works.",
+              "write": { "math": "5x − 7 = 2x + 8" } },
+            { "say": "Our plan: gather all the x terms on one side, and all the plain numbers on the other.",
+              "write": { "note": "Plan: x terms together, numbers together" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "There's 2x on the right. We subtract 2x from both sides to move it. We take away the smaller x term, so the x's we keep stay positive.",
+              "write": { "math": "5x − 7 − 2x = 2x + 8 − 2x" } },
+            { "say": "5x minus 2x is 3x. On the right, the 2x's cancel.",
+              "write": { "math": "3x − 7 = 8" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Now it looks just like our first problem. To undo minus 7, we add 7 to both sides.",
+              "write": { "math": "3x − 7 + 7 = 8 + 7" } },
+            { "say": "That leaves 3x equals 15.",
+              "write": { "math": "3x = 15" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "x is multiplied by 3, so we divide both sides by 3.",
+              "write": { "math": "{3x}/{3} = {15}/{3}" } },
+            { "say": "15 divided by 3 is 5, so x is 5.",
+              "write": { "answer": "x = 5" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "How could we check that 5 is right?",
+          "beats": [
+            { "say": "Put 5 back in. On the left, 5 times 5 is 25, and 25 minus 7 is 18.",
+              "write": { "math": "5(5) − 7 = 25 − 7 = 18" } },
+            { "say": "On the right, 2 times 5 is 10, and 10 plus 8 is 18. Both sides are 18, so x = 5 is right.",
+              "write": { "math": "2(5) + 8 = 10 + 8 = 18" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parentheses",
+      "kind": "challenge",
+      "title": "Parentheses: 3(x − 4) = x + 6",
+      "verify": { "cases": [ { "x": 9 } ] },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Here, x is inside parentheses: 3 times the whole group, x minus 4.",
+              "write": { "math": "3(x − 4) = x + 6" } },
+            { "say": "First we'll clear the parentheses. Then we solve the way we already know.",
+              "write": { "note": "Plan: distribute, then balance" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "To clear the parentheses, we multiply the 3 by each thing inside: 3 times x, then minus 3 times 4. This is called distributing.",
+              "write": { "math": "3 · x − 3 · 4 = x + 6" } },
+            { "say": "That gives 3x minus 12. Why does this work? 3 groups of x minus 4 is 3 x's, minus 3 fours.",
+              "write": { "math": "3x − 12 = x + 6" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Now gather the x terms. Subtract x from both sides.",
+              "write": { "math": "3x − 12 − x = x + 6 − x" } },
+            { "say": "3x minus x is 2x, and on the right, the x's cancel.",
+              "write": { "math": "2x − 12 = 6" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "To undo minus 12, add 12 to both sides.",
+              "write": { "math": "2x − 12 + 12 = 6 + 12" } },
+            { "say": "6 plus 12 is 18.",
+              "write": { "math": "2x = 18" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Divide both sides by 2.",
+              "write": { "math": "{2x}/{2} = {18}/{2}" } },
+            { "say": "18 divided by 2 is 9, so x is 9.",
+              "write": { "answer": "x = 9" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "How could we check that 9 is right?",
+          "beats": [
+            { "say": "Put 9 back in. 9 minus 4 is 5, and 3 times 5 is 15.",
+              "write": { "math": "3(9 − 4) = 3(5) = 15" } },
+            { "say": "On the right, 9 plus 6 is also 15. Both sides match.",
+              "write": { "math": "9 + 6 = 15" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

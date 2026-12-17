@@ -1,0 +1,190 @@
+import Foundation
+import Testing
+@testable import Chalkwise
+
+// SETT: Setup · Execute · Test · Teardown.
+// These tests read nothing but bundled data, so Teardown has nothing to undo.
+
+@Suite("Lesson data")
+struct LessonDataTests {
+
+    @Test("The curriculum lists the nine classes in order")
+    func curriculumOrder() throws {
+        // Setup
+        let expected = ["Algebra", "Algebra 2", "Geometry", "Precalculus", "Calculus 1",
+                        "Calculus 2", "Linear Algebra", "Calculus 3", "Differential Equations"]
+
+        // Execute
+        let library = try Fixtures.library()
+
+        // Test
+        #expect(library.curriculum.courses.map(\.title) == expected)
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Only Algebra is available; every other class is coming soon")
+    func onlyAlgebraAvailable() throws {
+        // Setup
+        let library = try Fixtures.library()
+
+        // Execute
+        let available = library.curriculum.courses.filter(\.isAvailable).map(\.id)
+
+        // Test
+        #expect(available == ["algebra"])
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Algebra's three built concepts each have a lesson")
+    func algebraLessonsExist() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let algebra = try #require(library.curriculum.course(id: "algebra"))
+
+        // Execute
+        let built = algebra.concepts.filter(\.isAvailable)
+        let lessons = built.compactMap { library.lesson(for: $0) }
+
+        // Test
+        #expect(built.map(\.id) == ["linear-equations", "slope", "factoring-quadratics"])
+        #expect(lessons.count == built.count)
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Every lesson file is used by the curriculum")
+    func noOrphanLessons() throws {
+        // Setup
+        let library = try Fixtures.library()
+
+        // Execute
+        let referenced = Set(library.curriculum.courses.flatMap(\.concepts).compactMap(\.lesson))
+
+        // Test
+        #expect(referenced == Set(library.lessons.keys))
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Every lesson passes the structural rules")
+    func lessonsAreValid() throws {
+        // Setup
+        let library = try Fixtures.library()
+
+        // Execute
+        let problems = library.lessons.values.flatMap { $0.validationProblems() }
+
+        // Test
+        #expect(problems.isEmpty, "\(problems.joined(separator: "\n"))")
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Each lesson has one basic problem, the rule, then two harder problems")
+    func lessonShape() throws {
+        // Setup
+        let library = try Fixtures.library()
+
+        for lesson in library.lessons.values {
+            // Execute
+            let kinds = lesson.segments.map(\.kind)
+
+            // Test
+            #expect(kinds == [.basic, .rule, .challenge, .challenge], "\(lesson.id)")
+        }
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Validation catches a lesson that pauses before anything is shown")
+    func validationCatchesEarlyPause() {
+        // Setup
+        let bad = Lesson(id: "bad", title: "Bad", summary: "", segments: [
+            Segment(id: "basic", kind: .basic, title: "B", verify: Verification(cases: [], reference: nil),
+                    steps: [Step(pauseBefore: true, beats: [Beat(say: "Hi", write: .answer("1 = 1"))])]),
+            Segment(id: "rule", kind: .rule, title: "R", verify: nil,
+                    steps: [Step(beats: [Beat(say: "Rule")])]),
+        ])
+
+        // Execute
+        let problems = bad.validationProblems()
+
+        // Test
+        #expect(problems.contains { $0.contains("first step can't pause") })
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Board items decode from each JSON shape")
+    func boardItemDecoding() throws {
+        // Setup
+        let json = """
+        [ {"math": "2x = 8"}, {"math": "6 − 2 = 4", "label": "rise"}, {"answer": "x = 4"},
+          {"note": "n"}, {"text": "t"}, {"rule": "r"},
+          {"graph": {"xRange": [0, 4], "yRange": [0, 4], "points": [{"x": 1, "y": 1}, {"x": 3, "y": 2}],
+                     "drawLine": true, "showRiseRun": false}} ]
+        """
+
+        // Execute
+        let items = try JSONDecoder().decode([BoardItem].self, from: Data(json.utf8))
+
+        // Test
+        #expect(items[0] == .math("2x = 8", label: nil))
+        #expect(items[1] == .math("6 − 2 = 4", label: "rise"))
+        #expect(items[2] == .answer("x = 4"))
+        #expect(items[3] == .note("n"))
+        #expect(items[4] == .text("t"))
+        #expect(items[5] == .rule("r"))
+        if case .graph(let g) = items[6] { #expect(g.slope == 0.5) } else { Issue.record("not a graph") }
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Fraction markup splits into text and stacked fractions")
+    func fractionMarkup() {
+        // Setup
+        let source = "m = −{2}/{3}x + 4"
+
+        // Execute
+        let pieces = MathMarkup.parse(source)
+
+        // Test
+        #expect(pieces == [.text("m = −"), .fraction(numerator: "2", denominator: "3"), .text("x + 4")])
+        #expect(MathMarkup.parse("{a}") == [.text("{a}")])   // a lone group is not a fraction
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Narration is rewritten so the voice reads math naturally")
+    func pronunciation() {
+        // Setup
+        let subtitle = "So 2x² − 3 = {4}/{2}, and −5 is 2nd."
+
+        // Execute
+        let spoken = Pronunciation.spoken(subtitle)
+
+        // Test
+        #expect(spoken == "So 2 x squared minus 3 equals 4 over 2, and negative 5 is 2nd.")
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Graph slopes on the board match the lesson answers")
+    func graphSlopes() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let slope = try #require(library.lessons["slope"])
+
+        // Execute
+        let graphs = slope.segments.flatMap { $0.steps.flatMap(\.beats) }.compactMap { beat -> GraphSpec? in
+            if case .graph(let g) = beat.write { g } else { nil }
+        }
+
+        // Test
+        #expect(graphs.compactMap(\.slope) == [2, -0.5, -2.0 / 3.0])
+
+        // Teardown: nothing to clean up
+    }
+}

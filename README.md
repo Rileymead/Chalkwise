@@ -1,0 +1,127 @@
+# Chalkwise
+
+A patient math tutor for iPhone and iPad. It writes each problem on a virtual
+whiteboard (a chalkboard in Dark Mode) while it talks, and stops before every
+major step to ask *"What do you think comes next?"*.
+
+Built for the 2027 Swift Student Challenge: SwiftUI, Apple frameworks only,
+fully offline, English.
+
+**Status:** prototype. Algebra has three complete concepts (linear equations,
+slope, factoring quadratics), each with a basic problem, the rule, and two
+harder problems. The other eight classes show as "Coming soon".
+
+## Try it
+
+1. Open `Chalkwise.xcodeproj` in Xcode 27.
+2. Pick the **Chalkwise** scheme and an iPhone or iPad simulator, then press **⌘R**.
+3. Tap **Algebra** → **Linear equations**. The basic problem takes about two minutes.
+4. When the note asks *"What do you think comes next?"*, think, then tap it (or anywhere on the board).
+5. Try the controls: subtitles, mute, pause, replay step, and speed (0.75×–1.5×).
+6. Switch the simulator to Dark Mode (**⇧⌘A**) to see the chalkboard.
+
+Run the tests with **⌘U**. To build on a device, choose your team under
+*Signing & Capabilities*.
+
+## How it's put together
+
+```
+Chalkwise/
+├── App/ChalkwiseApp.swift       RootView: loads lessons, picks the theme, navigation
+├── Model/                       Plain Swift data (no UI): Lesson, BoardItem, Curriculum,
+│                                MathMarkup (fractions), Pronunciation, LessonValidation
+├── Content/
+│   ├── LessonLibrary.swift      Loads the JSON below from the app bundle
+│   └── Lessons/                 curriculum.json + one lesson-<id>.json per concept
+├── Playback/
+│   ├── LessonPlayer.swift       The state machine that plays a lesson
+│   ├── Narrator.swift           Protocol: "speak this, tell me your progress"
+│   ├── SpeechNarrator.swift     AVSpeechSynthesizer voice (offline)
+│   └── SilentNarrator.swift     Keeps time when muted
+├── Board/                       The look: theme, background, sketchy shapes,
+│                                handwritten reveal, math text, graph
+└── Screens/                     Home, concepts, lesson, controls, cards
+ChalkwiseTests/                  Swift Testing, in SETT format
+```
+
+### 1. Lessons are data
+
+A lesson is **Segments → Steps → Beats**:
+
+```json
+{
+  "pauseBefore": true,
+  "prompt": "How could we check that 4 is right?",
+  "beats": [
+    { "say": "We check by putting 4 back in, everywhere we saw x.",
+      "write": { "math": "2(4) + 3 = 11" } }
+  ]
+}
+```
+
+- A **beat** is one sentence (`say`, spoken and shown as a subtitle) plus, optionally,
+  one thing written on the board while it is said (`write`).
+- A **step** groups beats. `pauseBefore: true` makes the tutor stop and ask
+  `prompt` (default: *"What do you think comes next?"*) until the learner taps.
+- A **segment** is `basic`, `rule` or `challenge`. Each starts on a clean board.
+
+Board items: `math`, `answer` (circled), `note` (margin note), `text`, `rule`
+(boxed) and `graph`. Write `{top}/{bottom}` for a stacked fraction.
+
+**To add a concept:** add `Content/Lessons/lesson-<id>.json`, then set
+`"lesson": "<id>"` on the concept in `curriculum.json`. No Swift changes are needed.
+The tests then check its structure and every math line automatically.
+
+### 2. `LessonPlayer`: the position is the only state
+
+The player stores *where* it is (segment, step, beat, and how far through the
+sentence the voice is). The board is **computed** from that position: earlier
+beats are fully written, the current one is partly written. "Replay step" just
+moves the position back, so the board can't drift out of sync with the voice.
+
+```
+start → narrating → (sentence ends) → next beat …
+                   ↘ next step pauses? → waitingForTap → (tap) → narrating
+                   ↘ no steps left     → segmentFinished
+```
+
+### 3. Voice and writing stay in sync
+
+`AVSpeechSynthesizer` tells its delegate which word it is about to speak.
+`SpeechNarrator` turns that into a 0…1 fraction, and `HandwrittenReveal` uses it
+to wipe the line in from left to right, so the pen keeps pace with the voice.
+When muted, `SilentNarrator` produces the same events on a timer. Each `speak`
+carries a token, so late events from cancelled speech are ignored.
+
+`Pronunciation` rewrites subtitles for the voice ("2x" → "2 x", "x²" → "x squared",
+"{4}/{2}" → "4 over 2"). A beat can also set `"speech"` to override it.
+
+### 4. The look
+
+`BoardTheme` holds every colour and font. Light Mode is a whiteboard (blue, red
+and green markers, *Noteworthy*); Dark Mode is a slate chalkboard (white, yellow
+and mint chalk, *Chalkboard SE*). Both fonts ship with iOS. Outlines are drawn
+with a seeded wobble (`SketchyRect`), so they look hand-drawn but never jitter.
+On iPad the lesson outline becomes a sidebar. Reduce Motion swaps the writing
+animation for a fade.
+
+## Tests (SETT)
+
+Every test is laid out as **Setup · Execute · Test · Teardown**.
+
+- **MathCheckTests** evaluates every `math`/`answer` line exactly as written on the
+  board, using each problem's `verify` values. Equations must balance, rewritten
+  expressions must equal the original, factorings must expand back, and slopes
+  must match their plotted points. A deliberate typo (for example `2x = 9`) fails.
+- **LessonDataTests** covers the curriculum order, "Coming soon" states, lesson
+  structure, JSON decoding, fraction markup and pronunciation.
+- **LessonPlayerTests** drives `LessonPlayer` with a fake narrator: pauses, taps,
+  replay, mute, speed, stale events, and every real lesson played end to end.
+
+## Submitting
+
+Zip the folder that contains `Chalkwise.xcodeproj`, leaving out build output:
+
+```bash
+zip -r Chalkwise.zip Chalkwise.xcodeproj Chalkwise ChalkwiseTests README.md -x "*.DS_Store" -x "*xcuserdata*"
+```

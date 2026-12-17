@@ -1,0 +1,29 @@
+{
+  "courses": [
+    {
+      "id": "algebra",
+      "title": "Algebra",
+      "tagline": "Equations, lines and factoring",
+      "concepts": [
+        { "id": "linear-equations", "title": "Linear equations",
+          "blurb": "Solve for x by keeping both sides balanced.", "lesson": "linear-equations" },
+        { "id": "slope", "title": "Slope",
+          "blurb": "Measure how steep a line is.", "lesson": "slope" },
+        { "id": "factoring-quadratics", "title": "Factoring quadratics",
+          "blurb": "Turn x² + bx + c into two factors.", "lesson": "factoring-quadratics" },
+        { "id": "inequalities", "title": "Inequalities",
+          "blurb": "When both sides aren't equal.", "lesson": null },
+        { "id": "systems", "title": "Systems of equations",
+          "blurb": "Two equations, two unknowns.", "lesson": null }
+      ]
+    },
+    { "id": "algebra-2", "title": "Algebra 2", "tagline": "Functions, logs and more", "concepts": [] },
+    { "id": "geometry", "title": "Geometry", "tagline": "Shapes, angles and proofs", "concepts": [] },
+    { "id": "precalculus", "title": "Precalculus", "tagline": "Trig and functions", "concepts": [] },
+    { "id": "calculus-1", "title": "Calculus 1", "tagline": "Limits and derivatives", "concepts": [] },
+    { "id": "calculus-2", "title": "Calculus 2", "tagline": "Integrals and series", "concepts": [] },
+    { "id": "linear-algebra", "title": "Linear Algebra", "tagline": "Vectors and matrices", "concepts": [] },
+    { "id": "calculus-3", "title": "Calculus 3", "tagline": "Many variables", "concepts": [] },
+    { "id": "differential-equations", "title": "Differential Equations", "tagline": "Change over time", "concepts": [] }
+  ]
+}

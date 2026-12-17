@@ -1,0 +1,199 @@
+{
+  "id": "factoring-quadratics",
+  "title": "Factoring quadratics",
+  "summary": "Rewrite x² + bx + c as two simple factors multiplied together.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Factor x² + 5x + 6",
+      "verify": {
+        "reference": "x² + 5x + 6",
+        "cases": [ { "x": -3 }, { "x": -1 }, { "x": 0 }, { "x": 1 }, { "x": 2.5 }, { "x": 7 } ]
+      },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Factoring means rewriting something as a multiplication, the way you can write 12 as 3 times 4.",
+              "write": { "math": "x² + 5x + 6" } },
+            { "say": "We want to write this as two groups in parentheses, multiplied together.",
+              "write": { "text": "(x + __)(x + __)" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "What do you think goes in the blanks?",
+          "beats": [
+            { "say": "Here's the key idea. When you multiply x plus p by x plus q, the two numbers multiply to give the last number, and add to give the middle number.",
+              "write": { "note": "p × q = 6   and   p + q = 5" } },
+            { "say": "So we need two numbers that multiply to 6 and add to 5." }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Let's try pairs that multiply to 6. First, 1 and 6. They add to 7, not 5.",
+              "write": { "math": "1 + 6 = 7" } },
+            { "say": "Next, 2 and 3. 2 times 3 is 6, and 2 plus 3 is 5. That's our pair!",
+              "write": { "math": "2 + 3 = 5" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "So the numbers are 2 and 3. They go into the blanks.",
+              "write": { "answer": "(x + 2)(x + 3)" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "How could we check our factors?",
+          "beats": [
+            { "say": "We check by multiplying back out. x times x is x², x times 3 is 3x, 2 times x is 2x, and 2 times 3 is 6.",
+              "write": { "math": "x² + 3x + 2x + 6" } },
+            { "say": "3x plus 2x is 5x. We're back to exactly what we started with, so the factoring is right.",
+              "write": { "math": "x² + 5x + 6" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: product and sum",
+      "verify": null,
+      "steps": [
+        {
+          "beats": [
+            { "say": "Here's the rule we used.",
+              "write": { "rule": "x² + bx + c = (x + p)(x + q)" } },
+            { "say": "where p times q is c, the last number, and p plus q is b, the middle number.",
+              "write": { "note": "p × q = c   and   p + q = b" } },
+            { "say": "Why? Multiply out x plus p, times x plus q. You get x², then p x plus q x, which is p plus q, times x, and finally p times q.",
+              "speech": "Why? Multiply out, x plus p, times x plus q. You get x squared, then p x plus q x, which is p plus q, times x. And finally, p times q.",
+              "write": { "text": "(x + p)(x + q) = x² + (p + q)x + pq" } },
+            { "say": "So the middle number is always the sum, and the last number is always the product. Find those two numbers, and you've factored it.",
+              "write": { "note": "Tip: if c is negative, one number is negative" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "challenge",
+      "title": "Negative numbers: x² − x − 12",
+      "verify": {
+        "reference": "x² − x − 12",
+        "cases": [ { "x": -3 }, { "x": -1 }, { "x": 0 }, { "x": 1 }, { "x": 2.5 }, { "x": 7 } ]
+      },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Let's factor x² minus x minus 12.",
+              "write": { "math": "x² − x − 12" } },
+            { "say": "The middle number is negative 1, because minus x means minus 1 x. The last number is negative 12.",
+              "write": { "note": "Need: p × q = −12   and   p + q = −1" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "What can the negative product tell us?",
+          "beats": [
+            { "say": "The product is negative. A negative times a positive is negative, so one number must be positive and the other negative.",
+              "write": { "note": "One positive, one negative" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Pairs that multiply to 12 are 1 and 12, 2 and 6, and 3 and 4. We need a sum of negative 1, so we want two numbers just 1 apart: 3 and 4.",
+              "write": { "text": "1 & 12     2 & 6     3 & 4" } },
+            { "say": "The sum is negative, so the bigger one, 4, gets the minus sign. Negative 4 times 3 is negative 12.",
+              "write": { "math": "−4 · 3 = −12" } },
+            { "say": "And negative 4 plus 3 is negative 1. Both conditions work.",
+              "write": { "math": "−4 + 3 = −1" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "So the numbers are negative 4 and 3.",
+              "write": { "answer": "(x − 4)(x + 3)" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "How could we check our factors?",
+          "beats": [
+            { "say": "Check by multiplying out: x², plus 3x, minus 4x, minus 12.",
+              "write": { "math": "x² + 3x − 4x − 12" } },
+            { "say": "3x minus 4x is negative x. That matches what we started with.",
+              "write": { "math": "x² − x − 12" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leading-coefficient",
+      "kind": "challenge",
+      "title": "A number in front: 2x² + 7x + 3",
+      "verify": {
+        "reference": "2x² + 7x + 3",
+        "cases": [ { "x": -3 }, { "x": -1 }, { "x": 0 }, { "x": 1 }, { "x": 2.5 }, { "x": 7 } ]
+      },
+      "steps": [
+        {
+          "beats": [
+            { "say": "Now x² has a 2 in front of it. This needs one extra idea, called the A C method.",
+              "write": { "math": "2x² + 7x + 3" } },
+            { "say": "We call the numbers a, b and c: a is 2, b is 7, and c is 3.",
+              "write": { "note": "a = 2,  b = 7,  c = 3" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Multiply a times c. 2 times 3 is 6.",
+              "write": { "math": "2 · 3 = 6", "label": "a · c" } },
+            { "say": "Now find two numbers that multiply to 6 and add to b, which is 7. 6 and 1 work: 6 times 1 is 6, and 6 plus 1 is 7.",
+              "write": { "math": "6 + 1 = 7" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "What could we do with 6 and 1?",
+          "beats": [
+            { "say": "Here's the trick. We use 6 and 1 to split the middle term, 7x, into 6x plus x.",
+              "write": { "math": "2x² + 6x + x + 3" } },
+            { "say": "It's the same amount, just written so we can group it." }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "beats": [
+            { "say": "Group the first two terms and the last two terms. From 2x² plus 6x, we can take out 2x. From x plus 3, we take out 1.",
+              "write": { "math": "2x(x + 3) + 1(x + 3)" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "What do the two groups have in common?",
+          "beats": [
+            { "say": "Both groups contain x plus 3. We take that out too, and what's left is 2x plus 1.",
+              "write": { "answer": "(2x + 1)(x + 3)" } }
+          ]
+        },
+        {
+          "pauseBefore": true,
+          "prompt": "How could we check our factors?",
+          "beats": [
+            { "say": "Check by multiplying out. 2x times x is 2x², 2x times 3 is 6x, 1 times x is x, and 1 times 3 is 3.",
+              "write": { "math": "2x² + 6x + x + 3" } },
+            { "say": "6x plus x is 7x. It matches what we started with.",
+              "write": { "math": "2x² + 7x + 3" } }
+          ]
+        }
+      ]
+    }
+  ]
+}
