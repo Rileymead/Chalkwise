@@ -4,176 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chalkwise</title>
-<meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. Pick a class and a concept, and the tutor writes each algebra problem out line by line while it talks, pausing before each major step to ask what comes next. Light mode looks like a marker whiteboard and dark mode like a chalkboard. It covers linear equations, slope and factoring quadratics, with subtitles, mute, pause, replay and speed controls.">
+<meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. A marker writes each algebra problem out step by step while the tutor talks, numbering the steps, circling and crossing out as it goes, and pausing before each major step to ask what comes next. It looks like a real whiteboard with a marker tray, and a chalkboard in dark mode. It covers linear equations, slope and factoring quadratics, with subtitles, mute, pause, replay, step dots and speed controls.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#f8f8f4,#24312c);--bg2:light-dark(#e7e9e3,#18221e);
-  --ink:light-dark(#1f3a8a,#f2f0e6);--accent:light-dark(#c2362f,#f5d27a);--ok:light-dark(#23794a,#a6e4c0);
-  --faint:light-dark(rgba(31,58,138,.12),rgba(255,255,255,.09));--frame:light-dark(#c3c8ce,#5b4431);
-  --note:light-dark(#fff1a8,#2c3a34);--noteInk:light-dark(#3b3520,#f5d27a);
-  --glass:light-dark(rgba(255,255,255,.78),rgba(18,26,23,.78));--btn:light-dark(#1f3a8a,#f2f0e6);--btnInk:light-dark(#fff,#18221e);
-  --glow:light-dark(transparent,rgba(255,255,255,.35));
-  --hand:"Kalam","Noteworthy","Chalkboard SE","Comic Sans MS",cursive;--sans:"Nunito",system-ui,-apple-system,sans-serif;
-  --m:clamp(26px,3.6vw,40px)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--wall:#d9d8d2;--wall2:#cbc9c1;--board:#fbfbf9;--board2:#eef0ee;--frame:#e4e6e5;--frameEdge:#b9bdbd;
+  --ink:#24272c;--blue:#2356c4;--red:#cf3a2f;--green:#1f8a4c;--soon:#9a9ea6;--note:#fff1a8;--noteInk:#3b3520;
+  --text:#2b2e33;--muted:#6d7178;--chip:#ffffffd0;--chipEdge:#00000014;--btn:#24272c;--btnInk:#fff;
+  --hand:"Patrick Hand","Noteworthy","Chalkboard SE","Comic Sans MS",cursive;--sans:"Nunito",system-ui,-apple-system,sans-serif}
+body.dark{color-scheme:dark;--wall:#121615;--wall2:#0c0f0e;--board:#2a3833;--board2:#1d2925;--frame:#6b4f36;--frameEdge:#3e2c1d;
+  --ink:#f3f1e8;--blue:#9cc8ff;--red:#ff9f8f;--green:#9fe0b8;--soon:#6f7b76;--note:#334139;--noteInk:#f5d27a;
+  --text:#e9e7df;--muted:#9ba39f;--chip:#1c2421d0;--chipEdge:#ffffff14;--btn:#f3f1e8;--btnInk:#121615}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:var(--ink);font:17px/1.5 var(--hand);overflow:hidden;
-  background:radial-gradient(ellipse 28% 7% at 18% 34%,var(--faint),transparent 70%),radial-gradient(ellipse 22% 6% at 78% 62%,var(--faint),transparent 70%),radial-gradient(ellipse 30% 9% at 55% 88%,var(--faint),transparent 70%),linear-gradient(var(--bg),var(--bg2));
-  text-shadow:0 0 1.4px var(--glow)}
-body::after{content:"";position:fixed;inset:0;border:6px solid var(--frame);pointer-events:none;z-index:5}
+body{margin:0;overflow:hidden;color:var(--text);font:16px/1.45 var(--sans);background:radial-gradient(120% 80% at 50% 30%,var(--wall),var(--wall2))}
 button,select{font:inherit;color:inherit}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
 #app{height:100%;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,20px) 0;min-height:58px}
-.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;font-size:19px;padding:8px 10px 8px 4px;min-height:44px}
-.back svg{width:20px;height:20px}
+/* top row */
+.top{display:flex;align-items:center;gap:10px;padding:10px max(3vw,14px) 0;min-height:54px}
+.back{display:inline-flex;align-items:center;gap:4px;background:none;border:0;cursor:pointer;font-weight:700;padding:8px 8px 8px 2px;min-height:44px}
 .back[hidden]{display:none}
-.mark{margin-left:auto;font-weight:700;font-size:20px;opacity:.55;text-decoration:none}
-.view{flex:1;overflow:auto;display:none}
-.view.on{display:block}
-.wrap{max-width:1100px;margin:0 auto;padding:10px max(5vw,20px) 48px}
-h1{font-weight:700;font-size:clamp(44px,7vw,72px);line-height:1.05;margin:8px 0 0;display:inline-block;position:relative}
-h1 svg{position:absolute;left:0;bottom:-8px;width:100%;height:12px;overflow:visible}
-.lede{font-size:clamp(18px,2.2vw,23px);opacity:.75;margin:18px 0 26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:16px}
-.tile{display:block;text-decoration:none;padding:14px 18px;min-height:98px;border:2.5px solid currentColor;
-  border-radius:255px 14px 225px 14px/14px 225px 14px 255px;transition:transform .15s}
-.tile b{display:block;font-size:clamp(22px,2.4vw,28px);line-height:1.15;font-weight:700}
-.tile small{font-size:15px;color:var(--accent)}
-a.tile:hover{transform:rotate(-.6deg) scale(1.02)}
-.tile.soon{opacity:.4;border-style:dashed;border-width:1.5px}
-.tile.soon small{color:inherit}
-.hint{color:var(--accent);font-size:17px;margin-top:28px}
-.concepts{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:8px;max-width:760px}
-.concepts a,.concepts span.row{display:flex;gap:16px;align-items:baseline;text-decoration:none;padding:10px 4px;min-height:44px}
-.concepts .n{color:var(--accent);font-weight:700;font-size:clamp(24px,3vw,30px)}
-.concepts b{font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.15;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px;text-decoration-color:var(--faint)}
-.concepts a:hover b{text-decoration-color:currentColor}
-.concepts p{margin:2px 0 0;opacity:.72}
-.concepts .soon{opacity:.38}
-.concepts .soon b{text-decoration:none}
-.concepts .go{margin-left:auto;font-size:26px}
-/* lesson */
-.view.lesson.on{display:flex}
-.lesson{overflow:hidden}
-.outline{width:280px;flex:none;padding:6px 18px 20px 26px;overflow:auto;border-right:1.5px solid var(--faint)}
-.outline h2{font-size:30px;line-height:1.1;margin:4px 0 8px}
-.outline p{opacity:.7;margin:0 0 18px;font-size:16px}
-.seg{display:flex;gap:10px;width:100%;text-align:left;background:none;border:2px solid transparent;cursor:pointer;padding:9px 10px;margin-bottom:6px;
-  border-radius:255px 12px 225px 12px/12px 225px 12px 255px;opacity:.62}
-.seg.cur{opacity:1;border-color:var(--faint)}
-.seg i{font-style:normal;width:20px;flex:none;color:var(--ok)}
-.seg b{display:block;font-size:19px}
-.seg span{font-size:15px;opacity:.8}
-.main{flex:1;display:flex;flex-direction:column;min-height:0}
-.strip{display:none;gap:6px;overflow-x:auto;padding:0 16px 6px}
-.strip button{flex:none;background:none;border:2px solid transparent;cursor:pointer;padding:4px 13px;min-height:40px;border-radius:999px;opacity:.6;font-size:17px}
-.strip button.cur{opacity:1;border-color:var(--faint);font-weight:700}
-.board{flex:1;overflow:auto;padding:12px max(4vw,22px) 24px;cursor:default}
-.board.wait{cursor:pointer}
-.inner{max-width:900px}
-.segt{font-size:20px;font-weight:700;opacity:.6;margin:0 0 14px;display:inline-block;border-bottom:1.5px solid var(--faint)}
-.ln{margin:0 0 calc(var(--m)*.5);transform:rotate(var(--r,0deg)) translateX(var(--x,0px));transform-origin:left center}
-.ink{display:inline-block;clip-path:inset(-40% calc((1 - var(--p,0))*100%) -40% -6%);transition:clip-path .35s linear}
-.math{font-size:var(--m);font-weight:700;white-space:nowrap;line-height:1.35}
-.ans .ink{color:var(--ok);padding:2px 22px;border:2.5px solid var(--ok);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
-.note{font-size:calc(var(--m)*.62);color:var(--accent);padding-left:calc(var(--m)*.6);font-weight:700}
-.text{font-size:calc(var(--m)*.72);font-weight:700}
-.rule .ink{border:2.5px solid var(--accent);padding:12px 22px 16px;border-radius:14px 255px 18px 225px/225px 18px 255px 14px}
-.rule small{display:block;color:var(--accent);font-size:calc(var(--m)*.5);font-weight:700}
-.rule .math{font-size:calc(var(--m)*.85)}
-.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.72em;margin:0 .14em;line-height:1.15}
-.frac>span:first-child{border-bottom:.09em solid currentColor;padding:0 .12em}
-.graph svg{width:100%;max-width:min(520px,100%);height:auto;display:block}
-.graph{margin-bottom:calc(var(--m)*.5)}
-.card{display:block;text-align:left;border:0;cursor:pointer;max-width:470px;margin:6px 0 10px;padding:18px 22px;background:var(--note);color:var(--noteInk);
-  box-shadow:2px 5px 12px rgba(0,0,0,.16);transform:rotate(-1.1deg);animation:pop .35s ease-out}
-.card b{display:block;font-size:calc(var(--m)*.78);line-height:1.2}
-.card span{font:600 15px var(--sans);opacity:.75}
-@keyframes pop{from{opacity:0;transform:rotate(-1.1deg) scale(.92)}}
-.done p{color:var(--ok);font-size:calc(var(--m)*.72);font-weight:700;margin:8px 0 12px;line-height:1.25}
-.hb{display:inline-flex;align-items:center;gap:8px;background:none;border:2.5px solid currentColor;cursor:pointer;min-height:46px;padding:6px 20px;margin:0 10px 10px 0;
-  font-size:20px;font-weight:700;border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
-.hb.plain{border:0;padding:6px 4px;font-size:18px;opacity:.75}
-.start{margin-top:6px}
-.start p{font-size:calc(var(--m)*.7);margin:0 0 14px}
-.big{font-size:24px;padding:10px 28px;background:var(--btn);color:var(--btnInk);border-color:var(--btn);text-shadow:none}
-.sub{margin:0 auto 10px;max-width:min(720px,calc(100% - 32px));font:600 clamp(15px,1.8vw,19px)/1.45 var(--sans);text-align:center;padding:10px 16px;border-radius:14px;
-  background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:none}
-.sub[hidden]{display:none}
-.sub em{font-style:normal;opacity:.42}
-.ctl{display:flex;align-items:center;gap:4px;margin:0 auto 14px;padding:6px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--faint);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:none}
-.ib{width:46px;height:46px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:50%}
+.back svg{width:20px;height:20px}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;cursor:pointer;font-weight:700;color:var(--muted);padding:6px 14px;min-height:40px;border-radius:999px}
+.tabs button.cur{background:var(--chip);color:var(--text);box-shadow:0 0 0 1px var(--chipEdge)}
+.tabs button .ck{color:var(--green)}
+.mark{margin-left:auto;font:22px var(--hand);text-decoration:none;color:var(--muted)}
+/* stage + board */
+#stage{flex:1;min-height:0;display:grid;place-items:center;padding:8px max(2vw,10px)}
+#fit{position:relative}
+#scaler{position:absolute;left:0;top:0;transform-origin:0 0}
+.surface{position:absolute;left:0;top:0;border-radius:14px;overflow:hidden;
+  background:linear-gradient(115deg,#ffffff55 0 22%,transparent 38%),radial-gradient(ellipse 30% 9% at 70% 22%,#00000008,transparent 70%),linear-gradient(var(--board),var(--board2));
+  box-shadow:0 0 0 14px var(--frame),0 0 0 15px var(--frameEdge),0 24px 50px -10px #0000004d,inset 0 2px 8px #0000000f}
+body.dark .surface{background:radial-gradient(ellipse 30% 9% at 30% 60%,#ffffff0a,transparent 70%),radial-gradient(ellipse 25% 7% at 75% 25%,#ffffff08,transparent 70%),linear-gradient(var(--board),var(--board2))}
+.tray{position:absolute;height:26px;border-radius:0 0 10px 10px;background:linear-gradient(var(--frame),var(--frameEdge));box-shadow:0 8px 14px -6px #0006}
+.tray i{position:absolute;bottom:14px;height:13px;width:78px;border-radius:7px 3px 3px 7px;background:#2b2e33;transition:transform .3s}
+.tray i::after{content:"";position:absolute;right:-4px;top:2px;width:26px;height:9px;border-radius:2px 6px 6px 2px;background:var(--c)}
+.tray i.up{transform:translateY(-10px) rotate(-3deg)}
+.tray .er{width:110px;height:20px;bottom:12px;border-radius:4px;background:linear-gradient(#f4f4f2 0 45%,#3a3d42 45%)}
+body.dark .tray i{background:var(--c);width:52px;height:11px;border-radius:5px}
+body.dark .tray i::after{display:none}
+body.dark .tray .er{background:linear-gradient(#c9b79c 0 45%,#4a3b2b 45%)}
+#ink{position:absolute;inset:0}
+.it{position:absolute;font-family:var(--hand);color:var(--ink);line-height:1.2;white-space:nowrap;transform:rotate(var(--r,0deg));transform-origin:left center}
+.it .ink{display:inline-block;clip-path:inset(-40% calc((1 - var(--p,0))*100%) -40% -8%);transition:clip-path .35s linear}
+.it.wrap{white-space:normal}
+.it .ink{-webkit-text-stroke:.022em currentColor}
+sup{font-size:.6em;line-height:0;position:relative;top:-.12em;margin-left:.04em}
+.it.note,.it.label{color:var(--blue)}
+.it.ans .ink{color:var(--green)}
+.it.rule .ink{border:3px solid var(--red);border-radius:14px 255px 18px 225px/225px 18px 255px 14px;padding:12px 26px 18px}
+.it.rule small{display:block;color:var(--red);font-size:.55em}
+.it.head{font-size:66px;color:var(--ink)}
+.it.head .ink{border-bottom:4px solid var(--ink);padding-bottom:2px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.74em;margin:0 .12em;line-height:1.1}
+.frac>span:first-child{border-bottom:.08em solid currentColor;padding:0 .1em}
+.it.graph svg{width:100%;height:100%;display:block;overflow:visible}
+a.it{text-decoration:none;cursor:pointer}
+a.it:hover .ink{color:var(--blue)}
+.it.soon{color:var(--soon)}
+.it.sub2{font-size:30px;color:var(--muted)}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#ov path,#ov circle.dr{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .35s linear}
+#ov text{font-family:var(--hand);transition:opacity .3s}
+#pen{position:absolute;width:0;height:0;transition:left .32s linear,top .32s linear,opacity .25s;pointer-events:none;z-index:4}
+#pen svg{position:absolute;left:-3px;bottom:-3px;width:150px;height:150px;overflow:visible;filter:drop-shadow(4px 8px 6px #0003)}
+#pen .chalk{display:none}
+body.dark #pen .marker{display:none}
+body.dark #pen .chalk{display:inline}
+#eraser{position:absolute;top:0;left:-260px;width:220px;height:90px;border-radius:10px;background:linear-gradient(#f4f4f2 0 55%,#3a3d42 55%);box-shadow:0 10px 18px #0003;z-index:5;pointer-events:none;opacity:0}
+body.dark #eraser{background:linear-gradient(#c9b79c 0 55%,#4a3b2b 55%)}
+.sticky{position:absolute;z-index:3;width:520px;padding:22px 28px;background:var(--note);color:var(--noteInk);border:0;text-align:left;cursor:pointer;
+  font-family:var(--hand);box-shadow:3px 8px 18px #0003;transform:rotate(-1.5deg);animation:pop .35s ease-out}
+body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
+.sticky b{display:block;font-weight:400;font-size:44px;line-height:1.1}
+.sticky span{display:block;margin-top:8px;font:700 22px var(--sans);opacity:.7}
+@keyframes pop{from{opacity:0;transform:rotate(-1.5deg) scale(.9)}}
+/* caption bar */
+.cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:6px max(3vw,14px) 14px;max-width:1500px;margin:0 auto;width:100%}
+.capL{flex:1 1 320px}
+.lab{font-size:13px;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:8px}
+.lab i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--ink)}
+#sub{font-size:clamp(15px,1.5vw,18px);font-weight:700;min-height:1.45em;margin-top:2px}
+#sub em{font-style:normal;color:var(--muted);opacity:.75}
+.capR{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dots{display:flex;gap:4px;align-items:center}
+.dots button{width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);background:none;cursor:pointer;font:800 13px var(--sans);color:var(--muted);padding:0}
+.dots button.done{border-color:var(--green);color:var(--green)}
+.dots button.cur{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.ib{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:12px}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ib.on svg .f{fill:currentColor}
 .ib:disabled{opacity:.35;cursor:default}
-.pp{width:56px;height:56px;background:var(--btn);color:var(--btnInk);margin:0 6px}
-.pp svg{fill:currentColor;stroke:none}
-select{height:44px;border:0;background:none;font:800 16px var(--sans);padding:0 8px;cursor:pointer;border-radius:10px}
+.ib.on{background:var(--chip);box-shadow:0 0 0 1px var(--chipEdge)}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:12px;border:1.5px solid var(--chipEdge);background:var(--chip);cursor:pointer;font-weight:800}
+.pill.main{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
+.pill svg{width:16px;height:16px;fill:currentColor}
+select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);font-weight:800;padding:0 8px;border-radius:12px;cursor:pointer}
+.msg{font:24px/1.2 var(--hand);color:var(--green);margin:2px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:899px){.outline{display:none}.strip{display:flex}}
-@media(max-width:520px){.top{padding-top:10px}.board{padding-inline:18px}.ctl{gap:0;padding:4px 6px}.ib{width:44px;height:44px}}
-@media(prefers-reduced-motion:reduce){.ink{transition:none;clip-path:none;opacity:var(--o,1)}.card{animation:none}a.tile:hover{transform:none}*{scroll-behavior:auto!important}}
+.turn{display:none;text-align:center;font-weight:700;color:var(--muted);font-size:13px;padding:0 16px}
+@media(max-width:700px){.cap{gap:8px}.capR{width:100%;justify-content:space-between}.dots button{width:28px;height:28px}}
+@media(max-width:560px) and (orientation:portrait){.turn{display:block}}
+@media(max-height:500px){.top{min-height:40px;padding-top:2px}.back,.tabs button{min-height:34px;padding-top:2px;padding-bottom:2px}#stage{padding:2px 8px}
+  .cap{flex-wrap:nowrap;padding:0 12px 6px;gap:10px}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}#sub{font-size:14px}
+  .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}select{height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
+@media(prefers-reduced-motion:reduce){.it .ink{transition:none}#ov path{transition:none}#pen{transition:none}.sticky{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="top">
     <button class="back" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backT">Back</span></button>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Lesson parts"></div>
     <a class="mark" href="#">Chalkwise</a>
   </div>
-
-  <section class="view" id="home">
-    <div class="wrap">
-      <h1>Chalkwise<svg viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M2 8 Q 60 2 120 7 T 220 6 T 298 4" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/></svg></h1>
-      <p class="lede">A patient math tutor who thinks out loud. Pick a class.</p>
-      <div class="grid" id="courses"></div>
-      <p class="hint">→ New here? Try Algebra, then Linear equations. The first problem takes about two minutes.</p>
-    </div>
-  </section>
-
-  <section class="view" id="course">
-    <div class="wrap">
-      <h1 id="courseT"></h1>
-      <p class="lede" id="courseL" style="color:var(--accent);opacity:1;margin-bottom:0"></p>
-      <ul class="concepts" id="concepts"></ul>
-    </div>
-  </section>
-
-  <section class="view lesson" id="lesson">
-    <aside class="outline" id="outline"></aside>
-    <div class="main">
-      <div class="strip" id="strip"></div>
-      <div class="board" id="board"><div class="inner"><div class="segt" id="segt"></div><div id="lines"></div><div id="tail"></div></div></div>
-      <div class="sub" id="sub" hidden></div>
-      <div class="ctl" role="toolbar" aria-label="Playback">
-        <button class="ib" id="cc" aria-label="Subtitles"><svg viewBox="0 0 24 24"><rect class="f" x="3" y="5" width="18" height="14" rx="3" opacity=".18"/><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg></button>
-        <button class="ib" id="mute" aria-label="Mute voice"><svg viewBox="0 0 24 24"><path class="f" d="M4 9h4l5-4v14l-5-4H4z"/><g id="waves"><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></g><g id="xx" style="display:none"><path d="M17 9.5l5 5M22 9.5l-5 5"/></g></svg></button>
-        <button class="ib pp" id="pp" aria-label="Pause"><svg viewBox="0 0 24 24" id="ppI"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-        <button class="ib" id="replay" aria-label="Replay this step"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
-        <label class="sr" for="speed">Speed</label>
-        <select id="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+  <div id="stage">
+    <div id="fit"><div id="scaler">
+      <div class="surface" id="surface">
+        <div id="ink"></div>
+        <svg id="ov" aria-hidden="true"></svg>
+        <div id="pen" style="opacity:0"><svg viewBox="0 0 150 150">
+          <g class="marker" transform="translate(0 150) rotate(-38)"><path d="M0 0 L14 -9 L14 9 Z" fill="var(--pc)"/><rect x="14" y="-11" width="22" height="22" rx="3" fill="#cfd2d4"/><rect x="36" y="-13" width="92" height="26" rx="6" fill="#2b2e33"/><rect x="104" y="-14" width="36" height="28" rx="6" fill="var(--pc)"/></g>
+          <g class="chalk" transform="translate(0 150) rotate(-38)"><rect x="0" y="-9" width="86" height="18" rx="7" fill="var(--pc)"/><rect x="0" y="-9" width="14" height="18" rx="7" fill="#fff" opacity=".5"/></g>
+        </svg></div>
+        <div id="eraser"></div>
+        <div id="stickyHost"></div>
       </div>
+      <div class="tray" id="tray"><i style="--c:#24272c" data-c="ink"></i><i style="--c:#2356c4" data-c="blue"></i><i style="--c:#cf3a2f" data-c="red"></i><i style="--c:#1f8a4c" data-c="green"></i><i class="er"></i></div>
+    </div></div>
+  </div>
+  <div class="turn" id="turn">Tip: turn your phone sideways for a bigger board.</div>
+  <div class="cap">
+    <div class="capL" id="capL"></div>
+    <div class="capR" id="capR">
+      <div class="dots" id="dots"></div>
+      <button class="ib" id="pp" aria-label="Pause"><svg viewBox="0 0 24 24" id="ppI"></svg></button>
+      <button class="ib" id="replay" aria-label="Replay this step"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+      <button class="ib" id="mute" aria-label="Mute voice"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><g id="waves"><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></g><g id="xx" style="display:none"><path d="M17 9.5l5 5M22 9.5l-5 5"/></g></svg></button>
+      <button class="ib" id="cc" aria-label="Subtitles"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg></button>
+      <label class="sr" for="speed">Speed</label>
+      <select id="speed"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
     </div>
-  </section>
+  </div>
 </div>
 
 <script type="application/json" id="data">__DATA__</script>
 <script>
 {
-/* ============ Data ============ */
 const DATA = JSON.parse(document.getElementById('data').textContent);
 const DEFAULT_PROMPT = 'What do you think comes next?';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ============ Math markup: {top}/{bottom} → stacked fraction ============ */
+/* ---------- Theme: whiteboard by day, chalkboard by night ---------- */
+const darkQ = matchMedia('(prefers-color-scheme: dark)');
+const applyTheme = () => { const t = document.documentElement.dataset.theme; document.body.classList.toggle('dark', t ? t === 'dark' : darkQ.matches); };
+applyTheme(); darkQ.addEventListener?.('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+
+/* ---------- Math markup: {top}/{bottom} draws a stacked fraction ---------- */
 function parseMarkup(src) {
   const out = []; let plain = '', i = 0;
   const group = from => {
@@ -188,54 +182,41 @@ function parseMarkup(src) {
     return null;
   };
   while (i < src.length) {
-    const top = src[i] === '{' && group(i);
-    const bot = top && src[top[1]] === '/' && group(top[1] + 1);
-    if (top && bot) {
-      if (plain) out.push({t: plain}), plain = '';
-      out.push({n: top[0], d: bot[0]}); i = bot[1];
-    } else plain += src[i++];
+    const top = src[i] === '{' && group(i), bot = top && src[top[1]] === '/' && group(top[1] + 1);
+    if (top && bot) { if (plain) out.push({t: plain}), plain = ''; out.push({n: top[0], d: bot[0]}); i = bot[1]; }
+    else plain += src[i++];
   }
   if (plain) out.push({t: plain});
   return out;
 }
-const mathHTML = src => parseMarkup(src).map(p => p.t != null ? esc(p.t)
-  : `<span class="frac"><span>${esc(p.n)}</span><span>${esc(p.d)}</span></span>`).join('');
-const hasFrac = src => parseMarkup(src).some(p => p.n != null);
+const sup = h => h.replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>');
+const mathHTML = src => parseMarkup(src).map(p => p.t != null ? sup(esc(p.t)) : `<span class="frac"><span>${sup(esc(p.n))}</span><span>${sup(esc(p.d))}</span></span>`).join('');
 
-/* ============ Pronunciation: subtitle text → what the voice reads ============ */
+/* ---------- Pronunciation: what the voice reads ---------- */
 function spoken(text) {
   let s = parseMarkup(text).map(p => p.t != null ? p.t : `${p.n} over ${p.d}`).join('');
-  for (const [a, b] of [['²',' squared'],['³',' cubed'],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']])
-    s = s.split(a).join(b);
+  for (const [a, b] of [['²',' squared'],['³',' cubed'],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
   return s.replace(/(\d)([a-z])(?![a-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim();
 }
 
-/* ============ Narrators: speak text, report progress 0…1, then finish ============ */
+/* ---------- Narrators ---------- */
 const estimate = (text, speed) => Math.max(1.2, text.split(/\s+/).filter(Boolean).length / (2.6 * speed) + 0.4);
-
-// Muted: keeps time as if speaking, so the board is still written at a readable pace.
 class SilentNarrator {
   constructor() { this.onEvent = () => {}; this.t = null; }
   speak(text, speed, token) {
-    this.stop(); this.token = token; this.dur = estimate(text, speed); this.el = 0; this.paused = false;
-    this.last = performance.now();
+    this.stop(); this.token = token; this.dur = estimate(text, speed); this.el = 0; this.paused = false; this.last = performance.now();
     this.t = setInterval(() => {
       const now = performance.now(); if (!this.paused) this.el += (now - this.last) / 1000; this.last = now;
       if (this.el >= this.dur) { const k = this.token; this.stop(); this.onEvent({type:'progress', token:k, f:1}); this.onEvent({type:'end', token:k}); }
       else this.onEvent({type:'progress', token:this.token, f:this.el / this.dur});
     }, 50);
   }
-  pause() { this.paused = true; }
-  resume() { this.paused = false; }
+  pause() { this.paused = true; } resume() { this.paused = false; }
   stop() { clearInterval(this.t); this.t = null; }
 }
-
-// The browser's built-in voice (Web Speech API). Word-boundary events, where the
-// browser sends them, keep the writing in step; a timer covers browsers that don't.
 class SpeechNarrator {
   constructor() {
-    this.onEvent = () => {}; this.cur = null; this.t = null;
-    this.ok = 'speechSynthesis' in window;
+    this.onEvent = () => {}; this.cur = null; this.t = null; this.ok = 'speechSynthesis' in window;
     const pick = () => {
       const v = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
       const rank = v => /natural|premium|enhanced|neural/i.test(v.name) ? 3 : /samantha|google us english|aria|jenny/i.test(v.name) ? 2 : v.localService ? 1 : 0;
@@ -246,26 +227,22 @@ class SpeechNarrator {
   speak(text, speed, token) {
     this.stop();
     const dur = estimate(text, speed), len = Math.max(1, text.length);
-    const st = {token, el: 0, last: performance.now(), paused: false, bf: 0, done: false};
+    const st = {el: 0, last: performance.now(), paused: false, bf: 0, done: false};
     this.cur = st;
-    const finish = () => { if (st.done || this.cur !== st) return; st.done = true; clearInterval(this.t);
-      this.onEvent({type:'progress', token, f:1}); this.onEvent({type:'end', token}); };
+    const finish = () => { if (st.done || this.cur !== st) return; st.done = true; clearInterval(this.t); this.onEvent({type:'progress', token, f:1}); this.onEvent({type:'end', token}); };
     if (this.ok) {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; if (this.voice) u.voice = this.voice;
-      u.rate = Math.min(2, 0.92 * speed); u.pitch = 1;
+      u.lang = 'en-US'; if (this.voice) u.voice = this.voice; u.rate = Math.min(2, 0.92 * speed);
       u.onboundary = e => { if (this.cur === st) st.bf = Math.max(st.bf, (e.charIndex + (e.charLength || 4)) / len); };
       u.onend = finish;
       u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') st.failed = true; };
-      st.u = u;
       try { speechSynthesis.speak(u); } catch { st.failed = true; }
     } else st.failed = true;
     this.t = setInterval(() => {
       const now = performance.now(); if (!st.paused) st.el += (now - st.last) / 1000; st.last = now;
       const speaking = this.ok && (speechSynthesis.speaking || speechSynthesis.pending);
-      // No audio (blocked or unsupported): keep time instead, like the muted narrator.
-      if ((st.failed || (!speaking && st.el > 1.2)) && st.el >= dur) return finish();
-      if (st.el > dur * 2.5 + 2) return finish();   // safety net if the browser never says "done"
+      if ((st.failed || (!speaking && st.el > 1.2)) && st.el >= dur) return finish();   // no audio: keep time instead
+      if (st.el > dur * 2.5 + 2) return finish();                                        // browser never said "done"
       this.onEvent({type:'progress', token, f: Math.min(0.97, Math.max(st.bf, st.el / dur))});
     }, 50);
   }
@@ -274,9 +251,8 @@ class SpeechNarrator {
   stop() { clearInterval(this.t); this.t = null; this.cur = null; if (this.ok) { try { speechSynthesis.cancel(); } catch {} } }
 }
 
-/* ============ LessonPlayer: the same state machine as the Swift app ============
-   It holds only a position (segment, step, beat, how far through the sentence).
-   The board is computed from it, so replay just moves the position back. */
+/* ---------- LessonPlayer: same state machine as the Swift app ----------
+   It holds only a position; what's on the board is computed from it. */
 class LessonPlayer {
   constructor(lesson, voice, silent, {muted = false, speed = 1} = {}) {
     Object.assign(this, {lesson, voice, silent, muted, speed});
@@ -289,62 +265,42 @@ class LessonPlayer {
   get steps() { return this.segment.steps; }
   get narrator() { return this.muted ? this.silent : this.voice; }
   get prompt() { return this.phase === 'wait' && this.step < this.steps.length ? (this.steps[this.step].prompt || DEFAULT_PROMPT) : null; }
+  get shownStep() { return this.phase === 'wait' || this.phase === 'end' ? Math.max(0, this.step - 1) : Math.min(this.step, this.steps.length - 1); }
+  // Everything written so far. A beat that both writes and marks writes first, then marks.
   board() {
     const out = [];
     this.steps.forEach((st, s) => {
       if (s > this.step) return;
       st.beats.forEach((b, i) => {
-        if (!b.write) return;
         let p;
         if (s < this.step || i < this.beat) p = 1;
         else if (s === this.step && i === this.beat && this.phase === 'talk') p = this.bp;
         else return;
-        out.push({id: `${this.segment.id}-${s}-${i}`, item: b.write, p});
+        const id = `${this.segment.id}-${s}-${i}`;
+        if (b.write) out.push({id, step: s, item: b.write, p: b.mark ? Math.min(1, p / 0.62) : p});
+        if (b.mark) out.push({id: id + '-m', step: s, mark: b.mark, p: b.write ? Math.max(0, (p - 0.62) / 0.38) : p});
       });
     });
     return out;
   }
   emit() { this.onChange(); }
-  start(i = 0) {
-    if (!this.lesson.segments[i]) return;
-    this.silence(); this.seg = i; this.step = 0; this.beat = 0; this.paused = false;
-    this.steps.length ? this.begin() : this.finish();
-  }
+  start(i = 0) { if (!this.lesson.segments[i]) return; this.silence(); this.seg = i; this.step = 0; this.beat = 0; this.paused = false; this.steps.length ? this.begin() : this.finish(); }
+  goTo(s) { if (s < 0 || s >= this.steps.length) return; this.silence(); this.step = s; this.beat = 0; this.paused = false; this.begin(); }
   cont() { if (this.phase !== 'wait') return; this.silence(); this.paused = false; this.begin(); }
   pause() { if (this.paused || !(this.phase === 'talk' || this.phase === 'wait')) return; this.paused = true; this.narrator.pause(); this.emit(); }
-  resume() {
-    if (!this.paused) return; this.paused = false;
-    if (this.restart) { this.restart = false; if (this.phase === 'talk') return this.begin(); }
-    else this.narrator.resume();
-    this.emit();
-  }
+  resume() { if (!this.paused) return; this.paused = false; if (this.restart) { this.restart = false; if (this.phase === 'talk') return this.begin(); } else this.narrator.resume(); this.emit(); }
   toggle() { this.paused ? this.resume() : this.pause(); }
-  replay() {
-    if (this.phase === 'idle') return;
-    this.silence();
-    if (this.phase === 'wait' || this.phase === 'end') this.step = Math.max(0, this.step - 1);
-    this.beat = 0; this.paused = false; this.begin();
-  }
-  setMuted(m) {
-    if (m === this.muted) return;
-    const talking = this.phase === 'talk';
-    this.silence(); this.muted = m;
-    if (!talking) return this.emit();
-    if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin();
-  }
+  replay() { if (this.phase === 'idle') return; this.silence(); if (this.phase === 'wait' || this.phase === 'end') this.step = Math.max(0, this.step - 1); this.beat = 0; this.paused = false; this.begin(); }
+  setMuted(m) { if (m === this.muted) return; const talking = this.phase === 'talk'; this.silence(); this.muted = m; if (!talking) return this.emit(); if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin(); }
   setSpeed(s) { this.speed = s; }
   stop() { this.silence(); this.phase = 'idle'; this.paused = false; this.sub = null; this.emit(); }
-  begin() {
-    const b = this.steps[this.step].beats[this.beat];
-    this.phase = 'talk'; this.bp = 0; this.restart = false;
-    this.say(b.say, b.speech || spoken(b.say));
-  }
+  begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.bp = 0; this.restart = false; this.say(b.say, b.speech || spoken(b.say)); }
   say(subtitle, speech) { this.token++; this.sub = subtitle; this.subP = 0; this.emit(); this.narrator.speak(speech, this.speed, this.token); }
   silence() { this.token++; this.voice.stop(); this.silent.stop(); this.restart = false; }
   handle(e) {
-    if (e.token !== this.token) return;              // late event from speech we cancelled
+    if (e.token !== this.token) return;
     if (e.type === 'progress') { const f = Math.min(1, Math.max(0, e.f)); this.subP = f; if (this.phase === 'talk') this.bp = f; this.emit(); }
-    else { this.subP = 1; this.phase === 'talk' ? this.next() : this.emit(); }   // a finished question just waits
+    else { this.subP = 1; this.phase === 'talk' ? this.next() : this.emit(); }
   }
   next() {
     this.bp = 1;
@@ -357,238 +313,432 @@ class LessonPlayer {
   finish() { this.step = this.steps.length; this.beat = 0; this.phase = 'end'; this.sub = null; this.done.add(this.seg); this.emit(); }
 }
 
-/* ============ Settings (remembered in this browser) ============ */
+/* ---------- Settings ---------- */
 const store = {
   get(k, d) { try { const v = localStorage.getItem('chalkwise.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('chalkwise.' + k, JSON.stringify(v)); } catch {} }
 };
 const settings = {subs: store.get('subs', true), muted: store.get('muted', false), speed: store.get('speed', 1)};
 
-/* ============ Views ============ */
-const courses = DATA.curriculum.courses;
-const available = c => c.concepts.some(x => x.lesson);
+/* ---------- The board: a fixed surface in board units, scaled to fit ---------- */
+let dims = {w: 1600, h: 1000, portrait: false}, scale = 1;
 const seed = s => { let h = 5381; for (const ch of s) h = (h * 33 + ch.codePointAt(0)) | 0; return h; };
-const jitter = (s, amt) => { const x = Math.sin(seed(s)) * 10000; return ((x - Math.floor(x)) * 2 - 1) * amt; };
+const rnd = (s, amt) => { const x = Math.sin(seed(s)) * 10000; return ((x - Math.floor(x)) * 2 - 1) * amt; };
+const COLORS = {ink: 'var(--ink)', blue: 'var(--blue)', red: 'var(--red)', green: 'var(--green)'};
 
-$('courses').innerHTML = courses.map(c => available(c)
-  ? `<a class="tile" href="#${esc(c.id)}"><b>${esc(c.title)}</b><small>${esc(c.tagline)}</small></a>`
-  : `<div class="tile soon" aria-label="${esc(c.title)}, coming soon"><b>${esc(c.title)}</b><small>Coming soon</small></div>`).join('');
-
-function showCourse(c) {
-  $('courseT').textContent = c.title;
-  $('courseL').textContent = c.tagline;
-  $('concepts').innerHTML = c.concepts.map((x, i) => x.lesson
-    ? `<li><a href="#${esc(x.lesson)}"><span class="n">${i + 1}.</span><span><b>${esc(x.title)}</b><p>${esc(x.blurb)}</p></span><span class="go" aria-hidden="true">→</span></a></li>`
-    : `<li class="soon"><span class="row"><span class="n">${i + 1}.</span><span><b>${esc(x.title)}</b><p>Coming soon</p></span></span></li>`).join('');
+function fitBoard() {
+  const st = $('stage'), aw = st.clientWidth - 34, ah = st.clientHeight - 44;
+  const portrait = aw / ah < 0.95;
+  const want = portrait ? {w: 1000, h: 1500, portrait} : {w: 1600, h: 1000, portrait};
+  const changed = want.w !== dims.w;
+  dims = want;
+  scale = Math.max(0.1, Math.min(aw / dims.w, ah / (dims.h + 30)));
+  const sc = $('scaler'), sf = $('surface'), tray = $('tray');
+  sf.style.width = dims.w + 'px'; sf.style.height = dims.h + 'px';
+  tray.style.cssText = `left:${dims.w * 0.2}px;width:${dims.w * 0.6}px;top:${dims.h + 14}px`;
+  [...tray.children].forEach((m, i) => m.style.left = (dims.w * 0.6 * (i < 4 ? 0.06 + i * 0.12 : 0.78)) + 'px');
+  sc.style.transform = `scale(${scale})`;
+  $('fit').style.width = dims.w * scale + 'px'; $('fit').style.height = (dims.h + 40) * scale + 'px';
+  $('ov').setAttribute('viewBox', `0 0 ${dims.w} ${dims.h}`);
+  return changed;
 }
 
-/* ============ Lesson screen ============ */
-let player = null;
-const voice = new SpeechNarrator(), silent = new SilentNarrator();
-const segLabel = (lesson, i) => {
-  const k = lesson.segments[i].kind;
-  return k === 'basic' ? 'Problem' : k === 'rule' ? 'Rule' : 'Harder ' + lesson.segments.slice(0, i + 1).filter(s => s.kind === 'challenge').length;
-};
+// Board-unit box of an element (ignores the CSS scale).
+const boxOf = el => { const r = el.getBoundingClientRect(), b = $('surface').getBoundingClientRect(); return {x: (r.left - b.left) / scale, y: (r.top - b.top) / scale, w: r.width / scale, h: r.height / scale}; };
 
-function itemHTML(item) {
-  if (item.math != null) return `<div class="math">${mathHTML(item.label ? `${item.label} = ${item.math}` : item.math)}</div>`;
-  if (item.answer != null) return `<div class="math">${mathHTML(item.answer)}</div>`;
-  if (item.note != null) return `→ ${mathHTML(item.note)}`;
-  if (item.text != null) return hasFrac(item.text) ? `<div class="math">${mathHTML(item.text)}</div>` : esc(item.text);
-  if (item.rule != null) return `<small>The rule</small><div class="math">${mathHTML(item.rule)}</div>`;
+/* Hand-drawn shapes as SVG paths (drawn with stroke-dashoffset as progress grows). */
+function circlePath(b, key) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2 + 16, ry = b.h / 2 + 9, pts = [];
+  for (let i = 0; i <= 44; i++) {
+    const a = -1.9 + (i / 44) * (Math.PI * 2 + 0.5), k = 1 + rnd(key + i, 0.035);
+    pts.push(`${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}`);
+  }
+  return 'M' + pts.join(' L');
+}
+const strikePath = (b, key) => `M${b.x - 8} ${b.y + b.h * 0.55 + rnd(key, 3)} Q ${b.x + b.w / 2} ${b.y + b.h * 0.48} ${b.x + b.w + 10} ${b.y + b.h * 0.5 + rnd(key + 'e', 3)}`;
+const tickPath = b => `M${b.x + b.w + 26} ${b.y + b.h * 0.5} l 14 18 l 34 -44`;
+
+/* Lay out one segment: items flow down a column, then into the next. Text shrinks if it can't fit. */
+function layoutSegment(segment) {
+  const ink = $('ink'); ink.innerHTML = '';
+  const W = dims.w, H = dims.h;
+  const cols = dims.portrait ? [{x: 120, w: 820}] : [{x: 130, w: 690}, {x: 880, w: 650}];
+  const top = 150, bottom = H - 50, gap = 20;
+  const items = [];
+  segment.steps.forEach((st, s) => st.beats.forEach((b, i) => b.write && items.push({id: `${segment.id}-${s}-${i}`, step: s, item: b.write, first: false})));
+  segment.steps.forEach((_, s) => { const f = items.find(x => x.step === s); if (f) f.first = true; });
+
+  const head = document.createElement('div');
+  head.className = 'it head'; head.style.left = '70px'; head.style.top = '36px';
+  head.innerHTML = `<span class="ink" style="--p:1">${mathHTML(segment.title)}</span>`;
+  ink.appendChild(head);
+  const headBox = boxOf(head);
+  if (headBox.w > W - 140) head.style.fontSize = (66 * (W - 140) / headBox.w) + 'px';
+
+  let fs = dims.portrait ? 1.3 : 1.12, placed;
+  for (let attempt = 0; attempt < 8; attempt++, fs *= 0.9) {
+    [...ink.querySelectorAll('.it:not(.head)')].forEach(n => n.remove());
+    placed = {}; let c = 0, ok = true; const ys = cols.map(() => top);
+    for (const e of items) {
+      const el = makeItem(e, fs);
+      ink.appendChild(el);
+      const isGraph = !!e.item.graph;
+      if (isGraph) { const g = e.item.graph, col = cols[cols.length - 1], gw = Math.min(col.w, (dims.portrait ? 760 : 600) * fs), ratio = (g.yRange[1] - g.yRange[0] + 1.6) / (g.xRange[1] - g.xRange[0] + 1.6), gh = Math.min(gw * ratio, (dims.portrait ? 520 : 540) * fs); el.style.width = (gh / ratio) + 'px'; el.style.height = gh + 'px'; }
+      const ci = isGraph ? cols.length - 1 : c, indent = e.item.note != null ? 26 : 0;
+      if (!isGraph) el.style.maxWidth = (cols[ci].w - indent) + 'px';
+      const h = el.offsetHeight + (e.item.answer != null || e.item.rule != null ? 10 : 0);
+      let col = ci;
+      if (ys[col] + h > bottom && ys[col] > top) {
+        if (!isGraph && col + 1 < cols.length) { c = col = col + 1; } else ok = false;
+      }
+      const x = cols[col].x + indent + (isGraph ? Math.max(0, (cols[col].w - el.offsetWidth) / 2) : 0), y = ys[col];
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      placed[e.id] = {x, y, w: el.offsetWidth, h: el.offsetHeight, step: e.step, first: e.first, col};
+      ys[col] = y + h + gap * fs;
+      if (ys[col] > bottom + 5) ok = false;
+    }
+    if (ok) break;
+  }
+  return {placed, fs};
+}
+
+function itemInner(item) {
+  if (item.math != null) return mathHTML(item.label ? `${item.label} = ${item.math}` : item.math);
+  if (item.answer != null) return mathHTML(item.answer);
+  if (item.note != null) return '→ ' + mathHTML(item.note);
+  if (item.text != null) return mathHTML(item.text);
+  if (item.rule != null) return `<small>The rule</small>${mathHTML(item.rule)}`;
   return '';
 }
-const kindOf = item => item.math != null ? 'm' : item.answer != null ? 'ans' : item.note != null ? 'note' : item.text != null ? 'text' : item.rule != null ? 'rule' : 'graph';
+function makeItem(e, fs) {
+  const el = document.createElement('div'), it = e.item;
+  el.dataset.id = e.id;
+  if (it.graph) { el.className = 'it graph'; return el; }
+  const k = it.math != null ? 'math' : it.answer != null ? 'ans' : it.note != null ? 'note' : it.text != null ? 'text' : 'rule';
+  const size = {math: 56, ans: 58, note: 36, text: 40, rule: 48}[k] * fs;
+  el.className = 'it ' + k + (k === 'note' || k === 'text' ? ' wrap' : '');
+  el.style.fontSize = size + 'px';
+  el.style.setProperty('--r', rnd(e.id, 0.5).toFixed(2) + 'deg');
+  el.innerHTML = `<span class="ink">${itemInner(it)}</span>`;
+  el.setAttribute('aria-label', spoken(String(it.math ?? it.answer ?? it.note ?? it.text ?? it.rule)));
+  return el;
+}
 
-/* A coordinate grid drawn in stages as progress goes 0→1: grid, points, line, run, rise. */
-function graphSVG(g, p) {
-  const U = 44, [x0, x1] = g.xRange, [y0, y1] = g.yRange, pad = 34;
-  const W = (x1 - x0) * U + pad * 2, H = (y1 - y0) * U + pad * 2;
-  const X = x => pad + (x - x0) * U, Y = y => H - pad - (y - y0) * U;
+/* The graph, drawn in stages as progress goes 0→1. Returns the SVG and where the pen is. */
+function graphSVG(g, p, w, h) {
+  const [x0, x1] = g.xRange, [y0, y1] = g.yRange, pad = 0.8;
+  const U = Math.min(w / (x1 - x0 + 2 * pad), h / (y1 - y0 + 2 * pad));
+  const ox = (w - (x1 - x0) * U) / 2, oy = (h - (y1 - y0) * U) / 2;
+  const X = x => ox + (x - x0) * U, Y = y => h - oy - (y - y0) * U;
   const stage = (a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
   const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('-', '−');
+  const fsz = Math.max(18, U * 0.42);
   const gA = stage(0, .15);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spoken(`Graph of points ${g.points.map(q => `(${fmt(q.x)}, ${fmt(q.y)})`).join(' and ')}`))}" style="font-family:var(--hand);font-size:17px">`;
+  let pen = [X(x0) + (X(x1) - X(x0)) * gA, Y(y1)], s = '';
   let grid = '';
   for (let x = Math.ceil(x0); x <= x1; x++) grid += `M${X(x)} ${Y(y0)}V${Y(y1)}`;
   for (let y = Math.ceil(y0); y <= y1; y++) grid += `M${X(x0)} ${Y(y)}H${X(x1)}`;
-  s += `<path d="${grid}" stroke="var(--faint)" stroke-width="1.2" opacity="${gA}"/>`;
+  s += `<path d="${grid}" stroke="var(--ink)" stroke-opacity=".1" stroke-width="1.5" fill="none" opacity="${gA}"/>`;
   const ax = (y0 <= 0 && y1 >= 0 ? `M${X(x0)} ${Y(0)}H${X(x1)}` : '') + (x0 <= 0 && x1 >= 0 ? `M${X(0)} ${Y(y0)}V${Y(y1)}` : '');
-  s += `<path d="${ax}" stroke="var(--ink)" stroke-width="2" opacity="${.55 * gA}" stroke-linecap="round"/>`;
+  s += `<path d="${ax}" stroke="var(--ink)" stroke-width="3" fill="none" opacity="${.7 * gA}" stroke-linecap="round"/>`;
   const ay = y0 <= 0 && y1 >= 0 ? 0 : y0, axx = x0 <= 0 && x1 >= 0 ? 0 : x0;
-  for (let x = Math.ceil(x0); x <= x1; x++) if (x && x % 2 === 0) s += `<text x="${X(x)}" y="${Y(ay) + 20}" text-anchor="middle" fill="var(--ink)" opacity="${.55 * gA}">${fmt(x)}</text>`;
-  for (let y = Math.ceil(y0); y <= y1; y++) if (y && y % 2 === 0) s += `<text x="${X(axx) - 10}" y="${Y(y) + 6}" text-anchor="end" fill="var(--ink)" opacity="${.55 * gA}">${fmt(y)}</text>`;
+  for (let x = Math.ceil(x0); x <= x1; x++) if (x && x % 2 === 0) s += `<text x="${X(x)}" y="${Y(ay) + fsz * 1.1}" text-anchor="middle" fill="var(--ink)" opacity="${.6 * gA}" font-size="${fsz}">${fmt(x)}</text>`;
+  for (let y = Math.ceil(y0); y <= y1; y++) if (y && y % 2 === 0) s += `<text x="${X(axx) - 10}" y="${Y(y) + fsz * .35}" text-anchor="end" fill="var(--ink)" opacity="${.6 * gA}" font-size="${fsz}">${fmt(y)}</text>`;
   const [a, b] = g.points;
   if (g.drawLine && a && b) {
     const m = (b.y - a.y) / (b.x - a.x);
     let lx = x0, rx = x1;
     if (m) { const xa = (y0 - a.y) / m + a.x, xb = (y1 - a.y) / m + a.x; lx = Math.max(x0, Math.min(xa, xb)); rx = Math.min(x1, Math.max(xa, xb)); }
     const t = stage(.45, .8), P = [X(lx), Y(m * (lx - a.x) + a.y)], Q = [X(rx), Y(m * (rx - a.x) + a.y)];
-    if (t > 0) s += `<line x1="${P[0]}" y1="${P[1]}" x2="${P[0] + (Q[0] - P[0]) * t}" y2="${P[1] + (Q[1] - P[1]) * t}" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>`;
+    const E = [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
+    if (t > 0) { s += `<line x1="${P[0]}" y1="${P[1]}" x2="${E[0]}" y2="${E[1]}" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>`; if (t < 1) pen = E; }
   }
   if (g.showRiseRun && a && b) {
-    const run = stage(.8, .9), rise = stage(.9, 1), cx = X(b.x), cy = Y(a.y);
-    if (run > 0) s += `<line x1="${X(a.x)}" y1="${cy}" x2="${X(a.x) + (cx - X(a.x)) * run}" y2="${cy}" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round"/>
-      <text x="${(X(a.x) + cx) / 2}" y="${cy + (b.y > a.y ? 24 : -12)}" text-anchor="middle" fill="var(--accent)" opacity="${run}" font-weight="700">run ${fmt(b.x - a.x)}</text>`;
-    if (rise > 0) s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + (Y(b.y) - cy) * rise}" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round"/>
-      <text x="${cx + 12}" y="${(cy + Y(b.y)) / 2 + 6}" fill="var(--accent)" opacity="${rise}" font-weight="700">rise ${fmt(b.y - a.y)}</text>`;
+    const run = stage(.8, .9), rise = stage(.9, 1), sx = X(a.x), cx = X(b.x), cy = Y(a.y), ey = Y(b.y);
+    if (run > 0) { const ex = sx + (cx - sx) * run; s += `<line x1="${sx}" y1="${cy}" x2="${ex}" y2="${cy}" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="9 10" stroke-linecap="round"/><text x="${(sx + cx) / 2}" y="${cy + (b.y > a.y ? fsz * 1.2 : -fsz * .5)}" text-anchor="middle" fill="var(--red)" opacity="${run}" font-size="${fsz * 1.1}">run ${fmt(b.x - a.x)}</text>`; if (run < 1) pen = [ex, cy]; }
+    if (rise > 0) { const ry = cy + (ey - cy) * rise; s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${ry}" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="9 10" stroke-linecap="round"/><text x="${cx + 12}" y="${(cy + ey) / 2 + fsz * .35}" fill="var(--red)" opacity="${rise}" font-size="${fsz * 1.1}">rise ${fmt(b.y - a.y)}</text>`; pen = [cx, ry]; }
   }
   g.points.forEach((q, i) => {
     const t = stage(.2 + i * .12, .3 + i * .12);
-    if (t > 0) s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="7" fill="var(--ok)" opacity="${t}"/><text x="${X(q.x) - 13}" y="${Y(q.y) + (b && (b.y - a.y) / (b.x - a.x) < 0 ? -10 : 18)}" text-anchor="end" fill="var(--ink)" opacity="${t}" font-weight="700">(${fmt(q.x)}, ${fmt(q.y)})</text>`;
+    if (t > 0) {
+      const up = b && (b.y - a.y) / (b.x - a.x) < 0;
+      s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${U * .16}" fill="var(--blue)" opacity="${t}"/><text x="${X(q.x) - 14}" y="${Y(q.y) + (up ? -12 : fsz)}" text-anchor="end" fill="var(--blue)" opacity="${t}" font-size="${fsz * 1.1}">(${fmt(q.x)}, ${fmt(q.y)})</text>`;
+      if (t < 1) pen = [X(q.x), Y(q.y)];
+    }
   });
-  return s + '</svg>';
+  return {svg: `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(spoken('Graph of points ' + g.points.map(q => `(${fmt(q.x)}, ${fmt(q.y)})`).join(' and ')))}">${s}</svg>`, pen};
 }
 
-// Shrink a math line that's wider than the board instead of wrapping mid-equation.
-function fit(el) {
-  const m = el.querySelector('.math'); if (!m) return;
-  m.style.fontSize = '';
-  const room = el.parentElement.clientWidth - 30, w = m.scrollWidth;
-  if (w > room && room > 0) m.style.fontSize = (parseFloat(getComputedStyle(m).fontSize) * room / w) + 'px';
+/* ---------- Views ---------- */
+const courses = DATA.curriculum.courses;
+const available = c => c.concepts.some(x => x.lesson);
+const courseOf = lessonId => courses.find(c => c.concepts.some(x => x.lesson === lessonId));
+let player = null, L = null, built = '', wiping = false;
+const voice = new SpeechNarrator(), silent = new SilentNarrator();
+
+function clearBoard() { $('ink').innerHTML = ''; $('ov').innerHTML = ''; $('stickyHost').innerHTML = ''; penAt(null); }
+
+// Write a menu onto the board, one line after another.
+function writeMenu(rows) {
+  clearBoard();
+  const ink = $('ink');
+  rows.forEach((r, i) => {
+    const el = document.createElement(r.href ? 'a' : 'div');
+    el.className = 'it ' + (r.cls || '');
+    if (r.href) el.href = r.href;
+    if (r.label) el.setAttribute('aria-label', r.label);
+    el.style.cssText = `left:${r.x}px;top:${r.y}px;font-size:${r.size}px;--r:${rnd(r.text + i, .6).toFixed(2)}deg`;
+    if (r.color) el.style.color = r.color;
+    el.innerHTML = `<span class="ink">${esc(r.text)}</span>`;
+    ink.appendChild(el);
+    if (r.circle) el.dataset.circle = '1';
+  });
+  requestAnimationFrame(() => {
+    const els = [...ink.children];
+    els.forEach((el, i) => setTimeout(() => {
+      el.firstChild.style.setProperty('--p', 1);
+      if (el.dataset.circle) {
+        const d = circlePath(boxOf(el), 'c' + i);
+        $('ov').insertAdjacentHTML('beforeend', `<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="var(--blue)" stroke-width="4"/>`);
+        const p = $('ov').lastElementChild; requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0));
+      }
+    }, reduced.matches ? 0 : 140 + i * 90));
+  });
 }
 
-let raf = 0, lastCount = -1, lastPhase = '', lastSeg = -1;
+function showHome() {
+  const P = dims.portrait, rows = [{x: 70, y: 40, size: P ? 62 : 70, text: 'What do you want to learn?', cls: 'head'}];
+  rows.push({x: 74, y: P ? 140 : 145, size: 32, text: 'Pick a class. I\'ll write it out and talk you through it.', cls: 'sub2'});
+  const n = P ? 2 : 3, cw = P ? 420 : 470;
+  courses.forEach((c, i) => {
+    const x = 110 + (i % n) * cw, y = (P ? 250 : 270) + Math.floor(i / n) * (P ? 200 : 185), ok = available(c);
+    rows.push({x, y, size: 54, text: c.title, href: ok ? '#' + c.id : null, cls: ok ? '' : 'soon', color: ok ? 'var(--blue)' : null, circle: ok, label: ok ? c.title : c.title + ', coming soon'});
+    rows.push({x: x + 4, y: y + 64, size: 28, text: ok ? c.tagline : 'coming soon', cls: ok ? '' : 'soon', color: ok ? 'var(--red)' : null});
+  });
+  rows.push({x: 110, y: dims.h - 90, size: 32, text: 'New here? Tap Algebra, then Linear equations. The first problem takes about two minutes.', color: 'var(--green)', cls: P ? 'wrap' : ''});
+  if (P) rows[rows.length - 1].text = 'New here? Tap Algebra, then Linear equations.';
+  writeMenu(rows);
+  $('capL').innerHTML = `<div class="lab"><i></i>Chalkwise</div><div id="sub">A patient math tutor that writes each step on the board and talks you through why.</div>`;
+}
+
+function showCourse(c) {
+  const rows = [{x: 70, y: 40, size: 70, text: c.title, cls: 'head'}, {x: 74, y: 145, size: 32, text: c.tagline, color: 'var(--red)'}];
+  c.concepts.forEach((x, i) => {
+    const y = 250 + i * (dims.portrait ? 170 : 140), ok = !!x.lesson;
+    rows.push({x: 110, y, size: 56, text: `${i + 1}.  ${x.title}${ok ? '  →' : ''}`, href: ok ? '#' + x.lesson : null, cls: ok ? '' : 'soon', color: ok ? 'var(--blue)' : null, label: ok ? x.title : x.title + ', coming soon'});
+    rows.push({x: 170, y: y + 68, size: 30, text: ok ? x.blurb : 'coming soon', cls: ok ? '' : 'soon', color: ok ? 'var(--muted)' : null});
+  });
+  writeMenu(rows);
+  $('capL').innerHTML = `<div class="lab"><i></i>${esc(c.title)}</div><div id="sub">Pick a concept. Each one starts with the simplest problem, then the rule, then two harder ones.</div>`;
+}
+
+/* ---------- Lesson rendering ---------- */
+let layout = null, lastPhase = '', lastStep = -1, raf = 0;
 const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 
-function render() {
-  if (!player) return;
-  const L = player.lesson;
-  // Outline (sidebar on wide screens, strip on narrow ones)
-  if (lastSeg !== player.seg || lastPhase !== player.phase) {
-    $('outline').innerHTML = `<h2>${esc(L.title)}</h2><p>${esc(L.summary)}</p>` + L.segments.map((sg, i) =>
-      `<button class="seg${i === player.seg ? ' cur' : ''}" data-seg="${i}" aria-current="${i === player.seg}"><i>${player.done.has(i) ? '✓' : i === player.seg ? '✎' : '○'}</i><span><b>${segLabel(L, i)}</b><span>${esc(sg.title)}</span></span></button>`).join('');
-    $('strip').innerHTML = L.segments.map((sg, i) =>
-      `<button class="${i === player.seg ? 'cur' : ''}" data-seg="${i}" aria-label="${esc(segLabel(L, i) + ': ' + sg.title)}">${player.done.has(i) ? '✓ ' : ''}${segLabel(L, i)}</button>`).join('');
-    $('segt').textContent = player.segment.title;
-  }
-  // Board lines: keep existing nodes, update their progress, add new ones
-  const lines = $('lines'), entries = player.board(), keep = new Set(entries.map(e => e.id));
-  if (lastSeg !== player.seg) lines.innerHTML = '';
-  [...lines.children].forEach(n => keep.has(n.dataset.id) || n.remove());
-  for (const e of entries) {
-    let n = lines.querySelector(`[data-id="${e.id}"]`);
-    const k = kindOf(e.item);
-    if (!n) {
-      n = document.createElement('div');
-      n.dataset.id = e.id; n.className = 'ln ' + k;
-      n.style.setProperty('--r', jitter(e.id, .6).toFixed(2) + 'deg');
-      n.style.setProperty('--x', jitter(e.id + 'x', 5).toFixed(1) + 'px');
-      if (k === 'graph') n.className = 'ln graph';
-      else { n.innerHTML = `<span class="ink">${itemHTML(e.item)}</span>`; n.setAttribute('aria-label', spoken(Object.values(e.item)[0] + '')); }
-      lines.appendChild(n);
-      if (k !== 'graph') fit(n);
-    }
-    if (k === 'graph') { if (n._p !== e.p) { n.innerHTML = graphSVG(e.item.graph, e.p); n._p = e.p; } }
-    else { const ink = n.firstChild; ink.style.setProperty('--p', Math.min(1, e.p * 1.08)); ink.style.setProperty('--o', e.p > 0 ? 1 : 0); }
-  }
-  // The tail of the board: start button, think prompt, or what-next card
-  if (lastPhase !== player.phase || lastSeg !== player.seg || lastCount === -1) renderTail();
-  $('board').classList.toggle('wait', player.phase === 'wait');
-  // Subtitles, karaoke style
-  const sub = $('sub');
-  sub.hidden = !(settings.subs && player.sub);
-  if (!sub.hidden) {
-    const t = player.sub; let k = Math.round(t.length * player.subP);
-    while (k > 0 && k < t.length && !/\s/.test(t[k - 1])) k++;
-    sub.innerHTML = esc(t.slice(0, k)) + '<em>' + esc(t.slice(k)) + '</em>';
-  }
-  // Controls
-  const canPause = player.phase === 'talk' || player.phase === 'wait';
-  $('pp').disabled = !canPause;
-  $('pp').setAttribute('aria-label', player.paused ? 'Resume' : 'Pause');
-  $('ppI').innerHTML = player.paused ? '<path d="M7 4.5v15l12-7.5z"/>' : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
-  $('replay').disabled = player.phase === 'idle';
-  // Keep the newest writing in view
-  if (entries.length !== lastCount || player.phase !== lastPhase) {
-    const b = $('board'); requestAnimationFrame(() => b.scrollTo({top: b.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
-  }
-  lastCount = entries.length; lastPhase = player.phase; lastSeg = player.seg;
+function penAt(pt, color) {
+  const pen = $('pen');
+  if (!pt) { pen.style.opacity = 0; document.querySelectorAll('#tray i').forEach(m => m.classList.remove('up')); return; }
+  pen.style.opacity = 1; pen.style.left = pt[0] + 'px'; pen.style.top = pt[1] + 'px';
+  pen.style.setProperty('--pc', COLORS[color] || COLORS.ink);
+  document.querySelectorAll('#tray i[data-c]').forEach(m => m.classList.toggle('up', m.dataset.c === (color || 'ink')));
 }
 
-function renderTail() {
-  const tail = $('tail'), L = player.lesson, sg = player.segment;
+function buildSegment() {
+  clearBoard();
+  layout = layoutSegment(player.segment);
+  built = player.segment.id + dims.w;
+  // marks and step badges go in the overlay, measured against the laid-out text
+  const ov = $('ov'), seg = player.segment; let svg = '';
+  layout.marks = {};
+  seg.steps.forEach((st, s) => st.beats.forEach((b, i) => {
+    if (!b.mark) return;
+    const m = b.mark, id = `${seg.id}-${s}-${i}-m`, kind = m.circle ? 'circle' : m.strike ? 'strike' : m.tick ? 'tick' : 'underline';
+    const tgtKey = Object.entries(layout.placed).find(([k]) => { const [ss, bb] = k.split('-').slice(-2).map(Number); return seg.steps[ss]?.beats[bb]?.write?.id === (m.circle || m.strike || m.tick || m.underline); });
+    if (!tgtKey) return;
+    const el = $('ink').querySelector(`[data-id="${tgtKey[0]}"] .ink`);
+    let boxes = [boxOf(el)];
+    if (m.part) {
+      boxes = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node; (node = walker.nextNode());) {
+        let from = 0, at;
+        while ((at = node.data.indexOf(m.part, from)) >= 0) {
+          const r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + m.part.length);
+          const rr = r.getBoundingClientRect(), sb = $('surface').getBoundingClientRect();
+          boxes.push({x: (rr.left - sb.left) / scale, y: (rr.top - sb.top) / scale, w: rr.width / scale, h: rr.height / scale});
+          from = at + m.part.length; if (!m.all) break;
+        }
+        if (boxes.length && !m.all) break;
+      }
+    }
+    const color = m.color || (kind === 'tick' ? 'green' : kind === 'underline' ? 'blue' : 'red');
+    const d = boxes.map((bx, j) => kind === 'circle' ? circlePath(bx, id + j) : kind === 'strike' ? strikePath(bx, id + j) : kind === 'tick' ? tickPath(bx) : `M${bx.x} ${bx.y + bx.h + 4} q ${bx.w / 2} 6 ${bx.w} 0`).join(' ');
+    layout.marks[id] = color;
+    svg += `<path data-id="${id}" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="${COLORS[color]}" stroke-width="${kind === 'tick' ? 6 : 4.5}"/>`;
+  }));
+  Object.entries(layout.placed).forEach(([id, p]) => {
+    if (!p.first || p.step < 1) return;
+    const cx = p.x - 52 - (seg.steps[p.step]?.beats.find(b => b.write)?.write?.note != null ? 26 : 0), cy = p.y + Math.min(p.h, 70 * layout.fs) / 2;
+    svg += `<g data-badge="${p.step}" opacity="0"><circle class="dr" cx="${cx}" cy="${cy}" r="24" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="var(--green)" stroke-width="3.5"/><text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="32" fill="var(--green)">${p.step}</text></g>`;
+  });
+  ov.innerHTML = svg;
+  lastPhase = ''; lastStep = -1;
+}
+
+function eraseThen(fn) {
+  if (reduced.matches || !$('ink').children.length) return fn();
+  wiping = true;
+  const er = $('eraser'), ink = $('ink'), ov = $('ov');
+  er.style.opacity = 1;
+  const rows = 3, dur = 700;
+  er.animate(Array.from({length: rows * 2}, (_, i) => ({left: (i % 2 ? dims.w : -240) + 'px', top: (Math.floor(i / 2) + 0.5) * dims.h / rows - 45 + 'px'})), {duration: dur, easing: 'ease-in-out'});
+  for (const el of [ink, ov]) el.animate([{opacity: 1}, {opacity: 0}], {duration: dur, easing: 'ease-in'});
+  setTimeout(() => { er.style.opacity = 0; wiping = false; fn(); }, dur);
+}
+
+function render() {
+  if (!player || wiping) return;
+  const seg = player.segment;
+  if (built !== seg.id + dims.w) { if ($('ink').children.length && !built.startsWith(seg.id)) return eraseThen(() => { buildSegment(); render(); }); buildSegment(); }
+  // tabs
+  $('tabs').innerHTML = L.segments.map((sg, i) => `<button role="tab" aria-selected="${i === player.seg}" class="${i === player.seg ? 'cur' : ''}" data-seg="${i}">${player.done.has(i) ? '<span class="ck">✓</span> ' : ''}${segLabel(i)}</button>`).join('');
+  // written items
+  const entries = player.board(), byId = Object.fromEntries(entries.map(e => [e.id, e]));
+  let pen = null, penColor = 'ink';
+  $('ink').querySelectorAll('.it[data-id]').forEach(el => {
+    const e = byId[el.dataset.id], p = e ? e.p : 0, P = layout.placed[el.dataset.id];
+    if (el.classList.contains('graph')) {
+      if (el._p !== p) { const {svg, pen: gp} = graphSVG(e?.item.graph || findItem(el.dataset.id).graph, p, P.w, P.h); el.innerHTML = svg; el._p = p; if (p > 0 && p < 1) { pen = [P.x + gp[0], P.y + gp[1]]; } }
+    } else {
+      el.firstChild.style.setProperty('--p', Math.min(1, p * 1.06));
+      if (p > 0 && p < 1) { pen = [P.x + P.w * Math.min(1, p * 1.06), P.y + P.h * 0.82]; penColor = el.classList.contains('note') ? 'blue' : el.classList.contains('ans') ? 'green' : el.classList.contains('rule') ? 'red' : 'ink'; }
+    }
+  });
+  $('ov').querySelectorAll('path[data-id]').forEach(path => {
+    const e = byId[path.dataset.id], p = e ? e.p : 0;
+    path.style.strokeDashoffset = 1 - p;
+    if (p > 0 && p < 1) { const len = path.getTotalLength(), q = path.getPointAtLength(len * p); pen = [q.x, q.y]; penColor = layout.marks[path.dataset.id]; }
+  });
+  $('ov').querySelectorAll('g[data-badge]').forEach(g => {
+    const s = +g.dataset.badge, on = entries.some(e => e.step === s && e.p > 0);
+    g.setAttribute('opacity', on ? 1 : 0); g.firstChild.style.strokeDashoffset = on ? 0 : 1;
+  });
+  penAt(player.phase === 'talk' && pen ? pen : null, penColor);
+  // the "what comes next?" note goes where the next step will be written
+  if (player.phase !== lastPhase || player.step !== lastStep) {
+    const host = $('stickyHost'); host.innerHTML = '';
+    if (player.phase === 'wait') {
+      const first = Object.values(layout.placed).find(p => p.step === player.step) || {x: 130, y: dims.h - 260};
+      const x = Math.min(first.x, dims.w - 560), y = Math.min(first.y, dims.h - 230);
+      host.innerHTML = `<button class="sticky" id="think" style="left:${x}px;top:${y}px"><b>${esc(player.prompt)}</b><span>Think it over, then tap the board</span></button>`;
+    }
+    renderCaption();
+  }
+  // subtitle karaoke + controls
+  const sub = $('sub');
+  if (sub && player.sub && (player.phase === 'talk' || player.phase === 'wait')) {
+    if (!settings.subs) sub.textContent = '';
+    else { const t = player.sub; let k = Math.round(t.length * player.subP); while (k > 0 && k < t.length && !/\s/.test(t[k - 1])) k++; sub.innerHTML = esc(t.slice(0, k)) + '<em>' + esc(t.slice(k)) + '</em>'; }
+  }
+  const can = player.phase === 'talk' || player.phase === 'wait';
+  $('pp').disabled = !can; $('pp').setAttribute('aria-label', player.paused ? 'Resume' : 'Pause');
+  $('ppI').innerHTML = player.paused ? '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3"/>';
+  $('replay').disabled = player.phase === 'idle';
+  lastPhase = player.phase; lastStep = player.step;
+}
+
+function findItem(id) { const [s, b] = id.split('-').slice(-2).map(Number); return player.steps[s].beats[b].write; }
+const segLabel = i => { const k = L.segments[i].kind; return k === 'basic' ? 'Problem' : k === 'rule' ? 'Rule' : 'Harder ' + L.segments.slice(0, i + 1).filter(s => s.kind === 'challenge').length; };
+
+function renderCaption() {
+  const capL = $('capL'), steps = player.steps, sh = player.shownStep, sg = player.segment;
+  const stepName = steps[sh]?.title || '';
+  const lab = sg.kind === 'rule' ? 'The rule' : sh === 0 ? `The question · ${stepName}` : `Step ${sh} of ${steps.length - 1} · ${stepName}`;
   if (player.phase === 'idle') {
-    tail.innerHTML = `<div class="start"><p>Ready? I'll write it out and talk you through each step.</p><button class="hb big" id="go">Start the lesson</button></div>`;
-  } else if (player.phase === 'wait') {
-    tail.innerHTML = `<button class="card" id="think"><b>${esc(player.prompt)}</b><span>Think it over, then tap to see</span></button>`;
+    capL.innerHTML = `<div class="lab"><i></i>${esc(L.title)} · ${esc(segLabel(player.seg))}</div><div class="opts" style="margin-top:6px"><button class="pill main" id="go"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Start the lesson</button></div>`;
   } else if (player.phase === 'end') {
     const others = L.segments.map((s, i) => ({s, i}));
     let opts, msg;
-    if (sg.kind === 'basic') { opts = others.filter(o => o.s.kind === 'rule').map(o => [o.i, 'Show me the rule']); msg = "Nice work! Now let's name the rule behind what we just did."; }
+    if (sg.kind === 'basic') { opts = others.filter(o => o.s.kind === 'rule').map(o => [o.i, 'Show me the rule']); msg = "Nice work! Now let's name the rule behind it."; }
     else {
-      opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Harder: ' + o.s.title]);
-      msg = sg.kind === 'rule' ? "That's the core idea. Want to try something a little harder?"
-        : opts.length ? 'Great job on a harder one!' : "You've worked through every problem in this lesson. Well done!";
+      opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Try ' + segLabel(o.i)]);
+      msg = sg.kind === 'rule' ? "That's the core idea. Want to try a harder one?" : opts.length ? 'Great job on a harder one!' : "You've done every problem in this lesson. Well done!";
     }
-    tail.innerHTML = `<div class="done"><p>${esc(msg)}</p>${opts.map(([i, t]) => `<button class="hb" data-seg="${i}">${esc(t)} →</button>`).join('')}
-      <div><button class="hb plain" data-seg="${player.seg}">↺ Replay this problem</button><button class="hb plain" id="toConcepts">☰ Back to concepts</button></div></div>`;
-  } else tail.innerHTML = '';
+    capL.innerHTML = `<div class="msg">${esc(msg)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay</button><button class="pill" id="toConcepts">Back to concepts</button></div>`;
+  } else {
+    capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div id="sub"></div>`;
+  }
+  // step dots: "?" for the question, then 1…n
+  $('dots').innerHTML = sg.kind === 'rule' ? '' : steps.map((st, s) => {
+    const cur = player.phase !== 'idle' && player.phase !== 'end' && s === (player.phase === 'wait' ? player.step : sh);
+    const done = player.phase === 'end' || s < (player.phase === 'wait' ? player.step : sh);
+    return `<button class="${cur ? 'cur' : done ? 'done' : ''}" data-step="${s}" aria-label="Go to ${esc(st.title || 'step ' + s)}">${s === 0 ? '?' : s}</button>`;
+  }).join('');
 }
 
 function openLesson(lesson) {
   if (player?.lesson === lesson) return;
   player?.stop();
+  L = lesson; built = '';
   player = new LessonPlayer(lesson, voice, silent, {muted: settings.muted, speed: settings.speed});
   player.onChange = schedule;
-  lastCount = -1; lastPhase = ''; lastSeg = -1;
-  $('lines').innerHTML = '';
+  clearBoard();
   render();
 }
 
-/* ============ Controls ============ */
+/* ---------- Controls ---------- */
 const syncButtons = () => {
-  $('cc').classList.toggle('on', settings.subs);
-  $('cc').setAttribute('aria-pressed', settings.subs);
-  $('mute').setAttribute('aria-label', settings.muted ? 'Unmute voice' : 'Mute voice');
-  $('waves').style.display = settings.muted ? 'none' : '';
-  $('xx').style.display = settings.muted ? '' : 'none';
+  $('cc').classList.toggle('on', settings.subs); $('cc').setAttribute('aria-pressed', settings.subs);
+  $('mute').classList.toggle('on', settings.muted); $('mute').setAttribute('aria-label', settings.muted ? 'Unmute voice' : 'Mute voice');
+  $('waves').style.display = settings.muted ? 'none' : ''; $('xx').style.display = settings.muted ? '' : 'none';
   $('speed').value = String(settings.speed);
 };
-$('cc').onclick = () => { settings.subs = !settings.subs; store.set('subs', settings.subs); syncButtons(); render(); };
+$('cc').onclick = () => { settings.subs = !settings.subs; store.set('subs', settings.subs); syncButtons(); schedule(); };
 $('mute').onclick = () => { settings.muted = !settings.muted; store.set('muted', settings.muted); syncButtons(); player?.setMuted(settings.muted); };
 $('pp').onclick = () => player?.toggle();
 $('replay').onclick = () => player?.replay();
 $('speed').onchange = e => { settings.speed = +e.target.value; store.set('speed', settings.speed); player?.setSpeed(settings.speed); };
-
-$('lesson').addEventListener('click', e => {
+document.addEventListener('click', e => {
   if (!player) return;
-  const t = e.target.closest('[data-seg],#go,#think,#toConcepts');
-  if (t?.id === 'go') return player.start(0);
+  const t = e.target.closest('[data-seg],[data-step],#go,#think,#toConcepts');
+  if (t?.id === 'go') return player.start(player.seg);
   if (t?.id === 'think') return player.cont();
-  if (t?.id === 'toConcepts') return void (location.hash = courseOf(player.lesson.id)?.id || '');
+  if (t?.id === 'toConcepts') return void (location.hash = courseOf(L.id)?.id || '');
   if (t?.dataset.seg != null) return player.start(+t.dataset.seg);
-  if (e.target.closest('#board') && player.phase === 'wait') player.cont();   // tap anywhere on the board
+  if (t?.dataset.step != null) return player.goTo(+t.dataset.step);
+  if (e.target.closest('#surface') && player.phase === 'wait') player.cont();
 });
 addEventListener('keydown', e => {
-  if (!player || !$('lesson').classList.contains('on') || /select|input/i.test(e.target.tagName)) return;
-  if (e.key === ' ' ) { e.preventDefault(); player.phase === 'idle' ? player.start(0) : player.toggle(); }
-  else if (e.key === 'Enter' || e.key === 'ArrowRight') { if (player.phase === 'wait') { e.preventDefault(); player.cont(); } }
+  if (!player || /select|input/i.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? player.start(player.seg) : player.toggle(); }
+  else if ((e.key === 'Enter' || e.key === 'ArrowRight') && player.phase === 'wait') { e.preventDefault(); player.cont(); }
   else if (e.key === 'r' || e.key === 'R') player.replay();
 });
-addEventListener('resize', () => document.querySelectorAll('#lines .ln').forEach(fit));
 document.addEventListener('visibilitychange', () => { if (document.hidden) player?.pause(); });
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { const changed = fitBoard(); if (player) { if (changed) built = ''; else built = ''; render(); } else route(); }, 150); });
 
-/* ============ Routing: #algebra, #linear-equations, … ============ */
-const courseOf = lessonId => courses.find(c => c.concepts.some(x => x.lesson === lessonId));
+/* ---------- Routing: #algebra, #linear-equations, … ---------- */
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  const course = courses.find(c => c.id === h && available(c));
-  const lesson = DATA.lessons[h];
-  for (const v of document.querySelectorAll('.view')) v.classList.remove('on');
+  const course = courses.find(c => c.id === h && available(c)), lesson = DATA.lessons[h];
+  fitBoard();
   const back = $('back');
+  $('dots').innerHTML = ''; $('tabs').innerHTML = '';
+  $('capR').style.display = lesson ? '' : 'none';
   if (lesson) {
-    $('lesson').classList.add('on'); openLesson(lesson);
     const c = courseOf(h); back.hidden = false; $('backT').textContent = c ? c.title : 'Home'; back.onclick = () => location.hash = c ? c.id : '';
+    openLesson(lesson);
   } else {
-    if (player) { player.stop(); player = null; }
-    if (course) { showCourse(course); $('course').classList.add('on'); back.hidden = false; $('backT').textContent = 'Classes'; back.onclick = () => location.hash = ''; }
-    else { $('home').classList.add('on'); back.hidden = true; }
+    if (player) { player.stop(); player = null; L = null; built = ''; }
+    if (course) { back.hidden = false; $('backT').textContent = 'Classes'; back.onclick = () => location.hash = ''; eraseThen(() => showCourse(course)); }
+    else { back.hidden = true; eraseThen(showHome); }
   }
 }
 addEventListener('hashchange', route);
 syncButtons();
-route();
+// Wait for the handwriting font so measurements are right (but never more than 2 s).
+Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 2000))]).then(route);
 }
 </script>
 </body>
