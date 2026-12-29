@@ -23,6 +23,13 @@ harder problems. The other eight classes show as "Coming soon".
 Run the tests with **⌘U**. To build on a device, choose your team under
 *Signing & Capabilities*.
 
+## Try it in a browser (no Xcode needed)
+
+`web/index.html` is a browser version of the same app: the same lesson files and
+the same playback state machine, ported to JavaScript, with the voice from the
+browser's built-in speech. Open the file in Safari or Chrome. After changing a
+lesson, rebuild it with `python3 web/build.py`.
+
 ## How it's put together
 
 ```

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chalkwise</title>
+<meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. Pick a class and a concept, and the tutor writes each algebra problem out line by line while it talks, pausing before each major step to ask what comes next. Light mode looks like a marker whiteboard and dark mode like a chalkboard. It covers linear equations, slope and factoring quadratics, with subtitles, mute, pause, replay and speed controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f8f8f4,#24312c);--bg2:light-dark(#e7e9e3,#18221e);
+  --ink:light-dark(#1f3a8a,#f2f0e6);--accent:light-dark(#c2362f,#f5d27a);--ok:light-dark(#23794a,#a6e4c0);
+  --faint:light-dark(rgba(31,58,138,.12),rgba(255,255,255,.09));--frame:light-dark(#c3c8ce,#5b4431);
+  --note:light-dark(#fff1a8,#2c3a34);--noteInk:light-dark(#3b3520,#f5d27a);
+  --glass:light-dark(rgba(255,255,255,.78),rgba(18,26,23,.78));--btn:light-dark(#1f3a8a,#f2f0e6);--btnInk:light-dark(#fff,#18221e);
+  --glow:light-dark(transparent,rgba(255,255,255,.35));
+  --hand:"Kalam","Noteworthy","Chalkboard SE","Comic Sans MS",cursive;--sans:"Nunito",system-ui,-apple-system,sans-serif;
+  --m:clamp(26px,3.6vw,40px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:17px/1.5 var(--hand);overflow:hidden;
+  background:radial-gradient(ellipse 28% 7% at 18% 34%,var(--faint),transparent 70%),radial-gradient(ellipse 22% 6% at 78% 62%,var(--faint),transparent 70%),radial-gradient(ellipse 30% 9% at 55% 88%,var(--faint),transparent 70%),linear-gradient(var(--bg),var(--bg2));
+  text-shadow:0 0 1.4px var(--glow)}
+body::after{content:"";position:fixed;inset:0;border:6px solid var(--frame);pointer-events:none;z-index:5}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+#app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,20px) 0;min-height:58px}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;font-size:19px;padding:8px 10px 8px 4px;min-height:44px}
+.back svg{width:20px;height:20px}
+.back[hidden]{display:none}
+.mark{margin-left:auto;font-weight:700;font-size:20px;opacity:.55;text-decoration:none}
+.view{flex:1;overflow:auto;display:none}
+.view.on{display:block}
+.wrap{max-width:1100px;margin:0 auto;padding:10px max(5vw,20px) 48px}
+h1{font-weight:700;font-size:clamp(44px,7vw,72px);line-height:1.05;margin:8px 0 0;display:inline-block;position:relative}
+h1 svg{position:absolute;left:0;bottom:-8px;width:100%;height:12px;overflow:visible}
+.lede{font-size:clamp(18px,2.2vw,23px);opacity:.75;margin:18px 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:16px}
+.tile{display:block;text-decoration:none;padding:14px 18px;min-height:98px;border:2.5px solid currentColor;
+  border-radius:255px 14px 225px 14px/14px 225px 14px 255px;transition:transform .15s}
+.tile b{display:block;font-size:clamp(22px,2.4vw,28px);line-height:1.15;font-weight:700}
+.tile small{font-size:15px;color:var(--accent)}
+a.tile:hover{transform:rotate(-.6deg) scale(1.02)}
+.tile.soon{opacity:.4;border-style:dashed;border-width:1.5px}
+.tile.soon small{color:inherit}
+.hint{color:var(--accent);font-size:17px;margin-top:28px}
+.concepts{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:8px;max-width:760px}
+.concepts a,.concepts span.row{display:flex;gap:16px;align-items:baseline;text-decoration:none;padding:10px 4px;min-height:44px}
+.concepts .n{color:var(--accent);font-weight:700;font-size:clamp(24px,3vw,30px)}
+.concepts b{font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.15;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px;text-decoration-color:var(--faint)}
+.concepts a:hover b{text-decoration-color:currentColor}
+.concepts p{margin:2px 0 0;opacity:.72}
+.concepts .soon{opacity:.38}
+.concepts .soon b{text-decoration:none}
+.concepts .go{margin-left:auto;font-size:26px}
+/* lesson */
+.view.lesson.on{display:flex}
+.lesson{overflow:hidden}
+.outline{width:280px;flex:none;padding:6px 18px 20px 26px;overflow:auto;border-right:1.5px solid var(--faint)}
+.outline h2{font-size:30px;line-height:1.1;margin:4px 0 8px}
+.outline p{opacity:.7;margin:0 0 18px;font-size:16px}
+.seg{display:flex;gap:10px;width:100%;text-align:left;background:none;border:2px solid transparent;cursor:pointer;padding:9px 10px;margin-bottom:6px;
+  border-radius:255px 12px 225px 12px/12px 225px 12px 255px;opacity:.62}
+.seg.cur{opacity:1;border-color:var(--faint)}
+.seg i{font-style:normal;width:20px;flex:none;color:var(--ok)}
+.seg b{display:block;font-size:19px}
+.seg span{font-size:15px;opacity:.8}
+.main{flex:1;display:flex;flex-direction:column;min-height:0}
+.strip{display:none;gap:6px;overflow-x:auto;padding:0 16px 6px}
+.strip button{flex:none;background:none;border:2px solid transparent;cursor:pointer;padding:4px 13px;min-height:40px;border-radius:999px;opacity:.6;font-size:17px}
+.strip button.cur{opacity:1;border-color:var(--faint);font-weight:700}
+.board{flex:1;overflow:auto;padding:12px max(4vw,22px) 24px;cursor:default}
+.board.wait{cursor:pointer}
+.inner{max-width:900px}
+.segt{font-size:20px;font-weight:700;opacity:.6;margin:0 0 14px;display:inline-block;border-bottom:1.5px solid var(--faint)}
+.ln{margin:0 0 calc(var(--m)*.5);transform:rotate(var(--r,0deg)) translateX(var(--x,0px));transform-origin:left center}
+.ink{display:inline-block;clip-path:inset(-40% calc((1 - var(--p,0))*100%) -40% -6%);transition:clip-path .35s linear}
+.math{font-size:var(--m);font-weight:700;white-space:nowrap;line-height:1.35}
+.ans .ink{color:var(--ok);padding:2px 22px;border:2.5px solid var(--ok);border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
+.note{font-size:calc(var(--m)*.62);color:var(--accent);padding-left:calc(var(--m)*.6);font-weight:700}
+.text{font-size:calc(var(--m)*.72);font-weight:700}
+.rule .ink{border:2.5px solid var(--accent);padding:12px 22px 16px;border-radius:14px 255px 18px 225px/225px 18px 255px 14px}
+.rule small{display:block;color:var(--accent);font-size:calc(var(--m)*.5);font-weight:700}
+.rule .math{font-size:calc(var(--m)*.85)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.72em;margin:0 .14em;line-height:1.15}
+.frac>span:first-child{border-bottom:.09em solid currentColor;padding:0 .12em}
+.graph svg{width:100%;max-width:min(520px,100%);height:auto;display:block}
+.graph{margin-bottom:calc(var(--m)*.5)}
+.card{display:block;text-align:left;border:0;cursor:pointer;max-width:470px;margin:6px 0 10px;padding:18px 22px;background:var(--note);color:var(--noteInk);
+  box-shadow:2px 5px 12px rgba(0,0,0,.16);transform:rotate(-1.1deg);animation:pop .35s ease-out}
+.card b{display:block;font-size:calc(var(--m)*.78);line-height:1.2}
+.card span{font:600 15px var(--sans);opacity:.75}
+@keyframes pop{from{opacity:0;transform:rotate(-1.1deg) scale(.92)}}
+.done p{color:var(--ok);font-size:calc(var(--m)*.72);font-weight:700;margin:8px 0 12px;line-height:1.25}
+.hb{display:inline-flex;align-items:center;gap:8px;background:none;border:2.5px solid currentColor;cursor:pointer;min-height:46px;padding:6px 20px;margin:0 10px 10px 0;
+  font-size:20px;font-weight:700;border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+.hb.plain{border:0;padding:6px 4px;font-size:18px;opacity:.75}
+.start{margin-top:6px}
+.start p{font-size:calc(var(--m)*.7);margin:0 0 14px}
+.big{font-size:24px;padding:10px 28px;background:var(--btn);color:var(--btnInk);border-color:var(--btn);text-shadow:none}
+.sub{margin:0 auto 10px;max-width:min(720px,calc(100% - 32px));font:600 clamp(15px,1.8vw,19px)/1.45 var(--sans);text-align:center;padding:10px 16px;border-radius:14px;
+  background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:none}
+.sub[hidden]{display:none}
+.sub em{font-style:normal;opacity:.42}
+.ctl{display:flex;align-items:center;gap:4px;margin:0 auto 14px;padding:6px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--faint);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:none}
+.ib{width:46px;height:46px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:50%}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.on svg .f{fill:currentColor}
+.ib:disabled{opacity:.35;cursor:default}
+.pp{width:56px;height:56px;background:var(--btn);color:var(--btnInk);margin:0 6px}
+.pp svg{fill:currentColor;stroke:none}
+select{height:44px;border:0;background:none;font:800 16px var(--sans);padding:0 8px;cursor:pointer;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:899px){.outline{display:none}.strip{display:flex}}
+@media(max-width:520px){.top{padding-top:10px}.board{padding-inline:18px}.ctl{gap:0;padding:4px 6px}.ib{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.ink{transition:none;clip-path:none;opacity:var(--o,1)}.card{animation:none}a.tile:hover{transform:none}*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <button class="back" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backT">Back</span></button>
+    <a class="mark" href="#">Chalkwise</a>
+  </div>
+
+  <section class="view" id="home">
+    <div class="wrap">
+      <h1>Chalkwise<svg viewBox="0 0 300 12" preserveAspectRatio="none"><path d="M2 8 Q 60 2 120 7 T 220 6 T 298 4" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/></svg></h1>
+      <p class="lede">A patient math tutor who thinks out loud. Pick a class.</p>
+      <div class="grid" id="courses"></div>
+      <p class="hint">→ New here? Try Algebra, then Linear equations. The first problem takes about two minutes.</p>
+    </div>
+  </section>
+
+  <section class="view" id="course">
+    <div class="wrap">
+      <h1 id="courseT"></h1>
+      <p class="lede" id="courseL" style="color:var(--accent);opacity:1;margin-bottom:0"></p>
+      <ul class="concepts" id="concepts"></ul>
+    </div>
+  </section>
+
+  <section class="view lesson" id="lesson">
+    <aside class="outline" id="outline"></aside>
+    <div class="main">
+      <div class="strip" id="strip"></div>
+      <div class="board" id="board"><div class="inner"><div class="segt" id="segt"></div><div id="lines"></div><div id="tail"></div></div></div>
+      <div class="sub" id="sub" hidden></div>
+      <div class="ctl" role="toolbar" aria-label="Playback">
+        <button class="ib" id="cc" aria-label="Subtitles"><svg viewBox="0 0 24 24"><rect class="f" x="3" y="5" width="18" height="14" rx="3" opacity=".18"/><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg></button>
+        <button class="ib" id="mute" aria-label="Mute voice"><svg viewBox="0 0 24 24"><path class="f" d="M4 9h4l5-4v14l-5-4H4z"/><g id="waves"><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></g><g id="xx" style="display:none"><path d="M17 9.5l5 5M22 9.5l-5 5"/></g></svg></button>
+        <button class="ib pp" id="pp" aria-label="Pause"><svg viewBox="0 0 24 24" id="ppI"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button class="ib" id="replay" aria-label="Replay this step"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+        <label class="sr" for="speed">Speed</label>
+        <select id="speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="application/json" id="data">{"curriculum": {"courses": [{"id": "algebra", "title": "Algebra", "tagline": "Equations, lines and factoring", "concepts": [{"id": "linear-equations", "title": "Linear equations", "blurb": "Solve for x by keeping both sides balanced.", "lesson": "linear-equations"}, {"id": "slope", "title": "Slope", "blurb": "Measure how steep a line is.", "lesson": "slope"}, {"id": "factoring-quadratics", "title": "Factoring quadratics", "blurb": "Turn x² + bx + c into two factors.", "lesson": "factoring-quadratics"}, {"id": "inequalities", "title": "Inequalities", "blurb": "When both sides aren't equal.", "lesson": null}, {"id": "systems", "title": "Systems of equations", "blurb": "Two equations, two unknowns.", "lesson": null}]}, {"id": "algebra-2", "title": "Algebra 2", "tagline": "Functions, logs and more", "concepts": []}, {"id": "geometry", "title": "Geometry", "tagline": "Shapes, angles and proofs", "concepts": []}, {"id": "precalculus", "title": "Precalculus", "tagline": "Trig and functions", "concepts": []}, {"id": "calculus-1", "title": "Calculus 1", "tagline": "Limits and derivatives", "concepts": []}, {"id": "calculus-2", "title": "Calculus 2", "tagline": "Integrals and series", "concepts": []}, {"id": "linear-algebra", "title": "Linear Algebra", "tagline": "Vectors and matrices", "concepts": []}, {"id": "calculus-3", "title": "Calculus 3", "tagline": "Many variables", "concepts": []}, {"id": "differential-equations", "title": "Differential Equations", "tagline": "Change over time", "concepts": []}]}, "lessons": {"factoring-quadratics": {"id": "factoring-quadratics", "title": "Factoring quadratics", "summary": "Rewrite x² + bx + c as two simple factors multiplied together.", "segments": [{"id": "basic", "kind": "basic", "title": "Factor x² + 5x + 6", "verify": {"reference": "x² + 5x + 6", "cases": [{"x": -3}, {"x": -1}, {"x": 0}, {"x": 1}, {"x": 2.5}, {"x": 7}]}, "steps": [{"beats": [{"say": "Factoring means rewriting something as a multiplication, the way you can write 12 as 3 times 4.", "write": {"math": "x² + 5x + 6"}}, {"say": "We want to write this as two groups in parentheses, multiplied together.", "write": {"text": "(x + __)(x + __)"}}]}, {"pauseBefore": true, "prompt": "What do you think goes in the blanks?", "beats": [{"say": "Here's the key idea. When you multiply x plus p by x plus q, the two numbers multiply to give the last number, and add to give the middle number.", "write": {"note": "p × q = 6   and   p + q = 5"}}, {"say": "So we need two numbers that multiply to 6 and add to 5."}]}, {"pauseBefore": true, "beats": [{"say": "Let's try pairs that multiply to 6. First, 1 and 6. They add to 7, not 5.", "write": {"math": "1 + 6 = 7"}}, {"say": "Next, 2 and 3. 2 times 3 is 6, and 2 plus 3 is 5. That's our pair!", "write": {"math": "2 + 3 = 5"}}]}, {"pauseBefore": true, "beats": [{"say": "So the numbers are 2 and 3. They go into the blanks.", "write": {"answer": "(x + 2)(x + 3)"}}]}, {"pauseBefore": true, "prompt": "How could we check our factors?", "beats": [{"say": "We check by multiplying back out. x times x is x², x times 3 is 3x, 2 times x is 2x, and 2 times 3 is 6.", "write": {"math": "x² + 3x + 2x + 6"}}, {"say": "3x plus 2x is 5x. We're back to exactly what we started with, so the factoring is right.", "write": {"math": "x² + 5x + 6"}}]}]}, {"id": "rule", "kind": "rule", "title": "The rule: product and sum", "verify": null, "steps": [{"beats": [{"say": "Here's the rule we used.", "write": {"rule": "x² + bx + c = (x + p)(x + q)"}}, {"say": "where p times q is c, the last number, and p plus q is b, the middle number.", "write": {"note": "p × q = c   and   p + q = b"}}, {"say": "Why? Multiply out x plus p, times x plus q. You get x², then p x plus q x, which is p plus q, times x, and finally p times q.", "speech": "Why? Multiply out, x plus p, times x plus q. You get x squared, then p x plus q x, which is p plus q, times x. And finally, p times q.", "write": {"text": "(x + p)(x + q) = x² + (p + q)x + pq"}}, {"say": "So the middle number is always the sum, and the last number is always the product. Find those two numbers, and you've factored it.", "write": {"note": "Tip: if c is negative, one number is negative"}}]}]}, {"id": "negative", "kind": "challenge", "title": "Negative numbers: x² − x − 12", "verify": {"reference": "x² − x − 12", "cases": [{"x": -3}, {"x": -1}, {"x": 0}, {"x": 1}, {"x": 2.5}, {"x": 7}]}, "steps": [{"beats": [{"say": "Let's factor x² minus x minus 12.", "write": {"math": "x² − x − 12"}}, {"say": "The middle number is negative 1, because minus x means minus 1 x. The last number is negative 12.", "write": {"note": "Need: p × q = −12   and   p + q = −1"}}]}, {"pauseBefore": true, "prompt": "What can the negative product tell us?", "beats": [{"say": "The product is negative. A negative times a positive is negative, so one number must be positive and the other negative.", "write": {"note": "One positive, one negative"}}]}, {"pauseBefore": true, "beats": [{"say": "Pairs that multiply to 12 are 1 and 12, 2 and 6, and 3 and 4. We need a sum of negative 1, so we want two numbers just 1 apart: 3 and 4.", "write": {"text": "1 & 12     2 & 6     3 & 4"}}, {"say": "The sum is negative, so the bigger one, 4, gets the minus sign. Negative 4 times 3 is negative 12.", "write": {"math": "−4 · 3 = −12"}}, {"say": "And negative 4 plus 3 is negative 1. Both conditions work.", "write": {"math": "−4 + 3 = −1"}}]}, {"pauseBefore": true, "beats": [{"say": "So the numbers are negative 4 and 3.", "write": {"answer": "(x − 4)(x + 3)"}}]}, {"pauseBefore": true, "prompt": "How could we check our factors?", "beats": [{"say": "Check by multiplying out: x², plus 3x, minus 4x, minus 12.", "write": {"math": "x² + 3x − 4x − 12"}}, {"say": "3x minus 4x is negative x. That matches what we started with.", "write": {"math": "x² − x − 12"}}]}]}, {"id": "leading-coefficient", "kind": "challenge", "title": "A number in front: 2x² + 7x + 3", "verify": {"reference": "2x² + 7x + 3", "cases": [{"x": -3}, {"x": -1}, {"x": 0}, {"x": 1}, {"x": 2.5}, {"x": 7}]}, "steps": [{"beats": [{"say": "Now x² has a 2 in front of it. This needs one extra idea, called the A C method.", "write": {"math": "2x² + 7x + 3"}}, {"say": "We call the numbers a, b and c: a is 2, b is 7, and c is 3.", "write": {"note": "a = 2,  b = 7,  c = 3"}}]}, {"pauseBefore": true, "beats": [{"say": "Multiply a times c. 2 times 3 is 6.", "write": {"math": "2 · 3 = 6", "label": "a · c"}}, {"say": "Now find two numbers that multiply to 6 and add to b, which is 7. 6 and 1 work: 6 times 1 is 6, and 6 plus 1 is 7.", "write": {"math": "6 + 1 = 7"}}]}, {"pauseBefore": true, "prompt": "What could we do with 6 and 1?", "beats": [{"say": "Here's the trick. We use 6 and 1 to split the middle term, 7x, into 6x plus x.", "write": {"math": "2x² + 6x + x + 3"}}, {"say": "It's the same amount, just written so we can group it."}]}, {"pauseBefore": true, "beats": [{"say": "Group the first two terms and the last two terms. From 2x² plus 6x, we can take out 2x. From x plus 3, we take out 1.", "write": {"math": "2x(x + 3) + 1(x + 3)"}}]}, {"pauseBefore": true, "prompt": "What do the two groups have in common?", "beats": [{"say": "Both groups contain x plus 3. We take that out too, and what's left is 2x plus 1.", "write": {"answer": "(2x + 1)(x + 3)"}}]}, {"pauseBefore": true, "prompt": "How could we check our factors?", "beats": [{"say": "Check by multiplying out. 2x times x is 2x², 2x times 3 is 6x, 1 times x is x, and 1 times 3 is 3.", "write": {"math": "2x² + 6x + x + 3"}}, {"say": "6x plus x is 7x. It matches what we started with.", "write": {"math": "2x² + 7x + 3"}}]}]}]}, "linear-equations": {"id": "linear-equations", "title": "Linear equations", "summary": "Find x by undoing what was done to it, keeping both sides balanced.", "segments": [{"id": "basic", "kind": "basic", "title": "Solve 2x + 3 = 11", "verify": {"cases": [{"x": 4}]}, "steps": [{"beats": [{"say": "Let's solve this equation together. We're looking for the number x that makes both sides equal.", "write": {"math": "2x + 3 = 11"}}, {"say": "Think of the equals sign as a balance. Whatever we do to one side, we must do to the other, so it stays balanced.", "write": {"note": "Goal: get x by itself"}}]}, {"pauseBefore": true, "beats": [{"say": "Right now, x is multiplied by 2, and then 3 is added. To get x alone, we undo those, starting with the last one: the plus 3.", "write": {"note": "Undo + 3: subtract 3 from both sides"}}, {"say": "So we subtract 3 from both sides.", "write": {"math": "2x + 3 − 3 = 11 − 3"}}, {"say": "On the left, plus 3 and minus 3 cancel out. On the right, 11 minus 3 is 8.", "write": {"math": "2x = 8"}}]}, {"pauseBefore": true, "beats": [{"say": "Now x is multiplied by 2. The opposite of multiplying by 2 is dividing by 2, so we divide both sides by 2.", "write": {"math": "{2x}/{2} = {8}/{2}"}}, {"say": "2x divided by 2 is just x, and 8 divided by 2 is 4.", "write": {"answer": "x = 4"}}]}, {"pauseBefore": true, "prompt": "How could we check that 4 is right?", "beats": [{"say": "We check by putting 4 back in, everywhere we saw x.", "write": {"math": "2(4) + 3 = 11"}}, {"say": "2 times 4 is 8, and 8 plus 3 is 11. Both sides match, so x = 4 is correct.", "write": {"math": "8 + 3 = 11"}}]}]}, {"id": "rule", "kind": "rule", "title": "The rule: keep the balance", "verify": null, "steps": [{"beats": [{"say": "Here's the idea behind what we just did.", "write": {"rule": "Do the same to both sides, and undo operations in reverse order."}}, {"say": "Why the same to both sides? An equation says two amounts are equal. If you change only one side, they stop being equal, and the equation is no longer true.", "write": {"note": "Same to both sides → still balanced"}}, {"say": "Why reverse order? To build 2x + 3, we multiplied by 2 first, then added 3. To unwrap it, we undo the last thing first, the same way you take off your shoes before your socks.", "write": {"text": "Built:  × 2, then + 3     Undo:  − 3, then ÷ 2"}}, {"say": "And always check by putting your answer back in. If both sides match, you know you're right.", "write": {"note": "Check: substitute your answer back in"}}]}]}, {"id": "both-sides", "kind": "challenge", "title": "x on both sides: 5x − 7 = 2x + 8", "verify": {"cases": [{"x": 5}]}, "steps": [{"beats": [{"say": "This time, x shows up on both sides. Don't worry: the same balance rule still works.", "write": {"math": "5x − 7 = 2x + 8"}}, {"say": "Our plan: gather all the x terms on one side, and all the plain numbers on the other.", "write": {"note": "Plan: x terms together, numbers together"}}]}, {"pauseBefore": true, "beats": [{"say": "There's 2x on the right. We subtract 2x from both sides to move it. We take away the smaller x term, so the x's we keep stay positive.", "write": {"math": "5x − 7 − 2x = 2x + 8 − 2x"}}, {"say": "5x minus 2x is 3x. On the right, the 2x's cancel.", "write": {"math": "3x − 7 = 8"}}]}, {"pauseBefore": true, "beats": [{"say": "Now it looks just like our first problem. To undo minus 7, we add 7 to both sides.", "write": {"math": "3x − 7 + 7 = 8 + 7"}}, {"say": "That leaves 3x equals 15.", "write": {"math": "3x = 15"}}]}, {"pauseBefore": true, "beats": [{"say": "x is multiplied by 3, so we divide both sides by 3.", "write": {"math": "{3x}/{3} = {15}/{3}"}}, {"say": "15 divided by 3 is 5, so x is 5.", "write": {"answer": "x = 5"}}]}, {"pauseBefore": true, "prompt": "How could we check that 5 is right?", "beats": [{"say": "Put 5 back in. On the left, 5 times 5 is 25, and 25 minus 7 is 18.", "write": {"math": "5(5) − 7 = 25 − 7 = 18"}}, {"say": "On the right, 2 times 5 is 10, and 10 plus 8 is 18. Both sides are 18, so x = 5 is right.", "write": {"math": "2(5) + 8 = 10 + 8 = 18"}}]}]}, {"id": "parentheses", "kind": "challenge", "title": "Parentheses: 3(x − 4) = x + 6", "verify": {"cases": [{"x": 9}]}, "steps": [{"beats": [{"say": "Here, x is inside parentheses: 3 times the whole group, x minus 4.", "write": {"math": "3(x − 4) = x + 6"}}, {"say": "First we'll clear the parentheses. Then we solve the way we already know.", "write": {"note": "Plan: distribute, then balance"}}]}, {"pauseBefore": true, "beats": [{"say": "To clear the parentheses, we multiply the 3 by each thing inside: 3 times x, then minus 3 times 4. This is called distributing.", "write": {"math": "3 · x − 3 · 4 = x + 6"}}, {"say": "That gives 3x minus 12. Why does this work? 3 groups of x minus 4 is 3 x's, minus 3 fours.", "write": {"math": "3x − 12 = x + 6"}}]}, {"pauseBefore": true, "beats": [{"say": "Now gather the x terms. Subtract x from both sides.", "write": {"math": "3x − 12 − x = x + 6 − x"}}, {"say": "3x minus x is 2x, and on the right, the x's cancel.", "write": {"math": "2x − 12 = 6"}}]}, {"pauseBefore": true, "beats": [{"say": "To undo minus 12, add 12 to both sides.", "write": {"math": "2x − 12 + 12 = 6 + 12"}}, {"say": "6 plus 12 is 18.", "write": {"math": "2x = 18"}}]}, {"pauseBefore": true, "beats": [{"say": "Divide both sides by 2.", "write": {"math": "{2x}/{2} = {18}/{2}"}}, {"say": "18 divided by 2 is 9, so x is 9.", "write": {"answer": "x = 9"}}]}, {"pauseBefore": true, "prompt": "How could we check that 9 is right?", "beats": [{"say": "Put 9 back in. 9 minus 4 is 5, and 3 times 5 is 15.", "write": {"math": "3(9 − 4) = 3(5) = 15"}}, {"say": "On the right, 9 plus 6 is also 15. Both sides match.", "write": {"math": "9 + 6 = 15"}}]}]}]}, "slope": {"id": "slope", "title": "Slope", "summary": "Measure how steep a line is: how far it rises for each step to the right.", "segments": [{"id": "basic", "kind": "basic", "title": "Slope through (1, 2) and (3, 6)", "verify": {"cases": [{"m": 2}]}, "steps": [{"beats": [{"say": "Slope tells us how steep a line is: how far it goes up for each step to the right.", "write": {"text": "Points: (1, 2) and (3, 6)"}}, {"say": "Here are two points on a line, and the line through them.", "write": {"graph": {"xRange": [-1, 5], "yRange": [-1, 7], "points": [{"x": 1, "y": 2}, {"x": 3, "y": 6}], "drawLine": true, "showRiseRun": true}}}]}, {"pauseBefore": true, "beats": [{"say": "First: how far does the line go up between the points? That's called the rise. We subtract the y values: 6 minus 2.", "write": {"math": "6 − 2 = 4", "label": "rise"}}]}, {"pauseBefore": true, "beats": [{"say": "Next: how far does it go to the right? That's the run. We subtract the x values, in the same order: 3 minus 1.", "write": {"math": "3 − 1 = 2", "label": "run"}}]}, {"pauseBefore": true, "beats": [{"say": "Slope is rise over run. The line goes up 4 for every 2 across.", "write": {"math": "m = {4}/{2}"}}, {"say": "4 divided by 2 is 2. So the slope is 2: for every 1 step to the right, the line goes up 2.", "write": {"answer": "m = 2"}}]}]}, {"id": "rule", "kind": "rule", "title": "The rule: rise over run", "verify": null, "steps": [{"beats": [{"say": "The rule: slope is the change in y, divided by the change in x.", "write": {"rule": "m = {y₂ − y₁}/{x₂ − x₁}"}}, {"say": "Why does this work? A straight line is equally steep everywhere. So any two points on it give the same answer.", "write": {"note": "Any two points on a line give the same slope"}}, {"say": "Just be consistent. If you start with the second point's y on top, start with the second point's x on the bottom.", "write": {"note": "Same order on top and bottom"}}, {"say": "A positive slope goes uphill from left to right. A negative slope goes downhill.", "write": {"text": "m > 0: uphill      m < 0: downhill"}}]}]}, {"id": "negative", "kind": "challenge", "title": "Negative numbers: (−2, 5) and (4, 2)", "verify": {"cases": [{"m": -0.5}]}, "steps": [{"beats": [{"say": "Let's find the slope through negative 2, 5 and 4, 2.", "write": {"text": "Points: (−2, 5) and (4, 2)"}}, {"say": "Look at the line before we calculate. It goes downhill, so we should expect a negative slope.", "write": {"graph": {"xRange": [-4, 6], "yRange": [-1, 7], "points": [{"x": -2, "y": 5}, {"x": 4, "y": 2}], "drawLine": true, "showRiseRun": true}}}]}, {"pauseBefore": true, "beats": [{"say": "Use the rule: second point minus first point, on top and on bottom.", "write": {"math": "m = {2 − 5}/{4 − (−2)}"}}]}, {"pauseBefore": true, "beats": [{"say": "On top, 2 minus 5 is negative 3: the line goes down 3.", "write": {"math": "2 − 5 = −3", "label": "rise"}}, {"say": "On the bottom, subtracting a negative is the same as adding. So 4 minus negative 2 is 4 plus 2, which is 6.", "write": {"math": "4 − (−2) = 4 + 2 = 6", "label": "run"}}, {"say": "So the slope is negative 3 over 6.", "write": {"math": "m = {−3}/{6}"}}]}, {"pauseBefore": true, "prompt": "Can negative 3 over 6 be simplified?", "beats": [{"say": "Both 3 and 6 divide by 3, so negative 3 over 6 simplifies to negative one half.", "write": {"answer": "m = −{1}/{2}"}}, {"say": "Negative, just as we expected: the line goes down 1 for every 2 steps to the right.", "write": {"note": "Negative slope: downhill"}}]}]}, {"id": "from-equation", "kind": "challenge", "title": "From an equation: 2x + 3y = 12", "verify": {"cases": [{"x": 0, "y": 4, "m": -0.6666666666666666}, {"x": 6, "y": 0, "m": -0.6666666666666666}, {"x": 3, "y": 2, "m": -0.6666666666666666}]}, "steps": [{"beats": [{"say": "Sometimes a line is given as an equation instead of two points. Here's one.", "write": {"math": "2x + 3y = 12"}}, {"say": "The trick is to rearrange it into the form y equals m x plus b. Then the number in front of x is the slope.", "speech": "The trick is to rearrange it into the form, y equals m x, plus b. Then the number in front of x is the slope.", "write": {"text": "Goal:  y = mx + b"}}]}, {"pauseBefore": true, "beats": [{"say": "First, get the y term alone. Subtract 2x from both sides.", "write": {"math": "2x + 3y − 2x = 12 − 2x"}}, {"say": "On the left, the 2x's cancel. On the right, we put the x term first, to match y equals m x plus b.", "speech": "On the left, the 2 x's cancel. On the right, we put the x term first, to match, y equals m x, plus b.", "write": {"math": "3y = −2x + 12"}}]}, {"pauseBefore": true, "beats": [{"say": "Now y is multiplied by 3, so we divide every term by 3.", "write": {"math": "y = {−2x}/{3} + {12}/{3}"}}, {"say": "12 divided by 3 is 4.", "write": {"math": "y = −{2}/{3}x + 4"}}]}, {"pauseBefore": true, "beats": [{"say": "Now it matches y equals m x plus b. The number in front of x is negative two thirds, so that's the slope.", "speech": "Now it matches, y equals m x, plus b. The number in front of x is negative two thirds, so that's the slope.", "write": {"answer": "m = −{2}/{3}"}}]}, {"pauseBefore": true, "prompt": "How could we double-check this slope?", "beats": [{"say": "Let's double-check with two points. When x is 0, y is 4. When x is 6, y is 0.", "write": {"graph": {"xRange": [-1, 7], "yRange": [-1, 5], "points": [{"x": 0, "y": 4}, {"x": 6, "y": 0}], "drawLine": true, "showRiseRun": true}}}, {"say": "Rise over run: 0 minus 4, over 6 minus 0. That's negative 4 over 6, which is negative two thirds. It matches.", "write": {"math": "m = {0 − 4}/{6 − 0} = −{4}/{6} = −{2}/{3}"}}]}]}]}}}</script>
+<script>
+{
+/* ============ Data ============ */
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const DEFAULT_PROMPT = 'What do you think comes next?';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============ Math markup: {top}/{bottom} → stacked fraction ============ */
+function parseMarkup(src) {
+  const out = []; let plain = '', i = 0;
+  const group = from => {
+    if (src[from] !== '{') return null;
+    let depth = 0, inside = '';
+    for (let j = from; j < src.length; j++) {
+      const c = src[j];
+      if (c === '{') { depth++; if (depth > 1) inside += c; }
+      else if (c === '}') { depth--; if (!depth) return [inside, j + 1]; inside += c; }
+      else inside += c;
+    }
+    return null;
+  };
+  while (i < src.length) {
+    const top = src[i] === '{' && group(i);
+    const bot = top && src[top[1]] === '/' && group(top[1] + 1);
+    if (top && bot) {
+      if (plain) out.push({t: plain}), plain = '';
+      out.push({n: top[0], d: bot[0]}); i = bot[1];
+    } else plain += src[i++];
+  }
+  if (plain) out.push({t: plain});
+  return out;
+}
+const mathHTML = src => parseMarkup(src).map(p => p.t != null ? esc(p.t)
+  : `<span class="frac"><span>${esc(p.n)}</span><span>${esc(p.d)}</span></span>`).join('');
+const hasFrac = src => parseMarkup(src).some(p => p.n != null);
+
+/* ============ Pronunciation: subtitle text → what the voice reads ============ */
+function spoken(text) {
+  let s = parseMarkup(text).map(p => p.t != null ? p.t : `${p.n} over ${p.d}`).join('');
+  for (const [a, b] of [['²',' squared'],['³',' cubed'],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']])
+    s = s.split(a).join(b);
+  return s.replace(/(\d)([a-z])(?![a-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim();
+}
+
+/* ============ Narrators: speak text, report progress 0…1, then finish ============ */
+const estimate = (text, speed) => Math.max(1.2, text.split(/\s+/).filter(Boolean).length / (2.6 * speed) + 0.4);
+
+// Muted: keeps time as if speaking, so the board is still written at a readable pace.
+class SilentNarrator {
+  constructor() { this.onEvent = () => {}; this.t = null; }
+  speak(text, speed, token) {
+    this.stop(); this.token = token; this.dur = estimate(text, speed); this.el = 0; this.paused = false;
+    this.last = performance.now();
+    this.t = setInterval(() => {
+      const now = performance.now(); if (!this.paused) this.el += (now - this.last) / 1000; this.last = now;
+      if (this.el >= this.dur) { const k = this.token; this.stop(); this.onEvent({type:'progress', token:k, f:1}); this.onEvent({type:'end', token:k}); }
+      else this.onEvent({type:'progress', token:this.token, f:this.el / this.dur});
+    }, 50);
+  }
+  pause() { this.paused = true; }
+  resume() { this.paused = false; }
+  stop() { clearInterval(this.t); this.t = null; }
+}
+
+// The browser's built-in voice (Web Speech API). Word-boundary events, where the
+// browser sends them, keep the writing in step; a timer covers browsers that don't.
+class SpeechNarrator {
+  constructor() {
+    this.onEvent = () => {}; this.cur = null; this.t = null;
+    this.ok = 'speechSynthesis' in window;
+    const pick = () => {
+      const v = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+      const rank = v => /natural|premium|enhanced|neural/i.test(v.name) ? 3 : /samantha|google us english|aria|jenny/i.test(v.name) ? 2 : v.localService ? 1 : 0;
+      this.voice = v.sort((a, b) => rank(b) - rank(a))[0] || null;
+    };
+    if (this.ok) { pick(); speechSynthesis.addEventListener?.('voiceschanged', pick); }
+  }
+  speak(text, speed, token) {
+    this.stop();
+    const dur = estimate(text, speed), len = Math.max(1, text.length);
+    const st = {token, el: 0, last: performance.now(), paused: false, bf: 0, done: false};
+    this.cur = st;
+    const finish = () => { if (st.done || this.cur !== st) return; st.done = true; clearInterval(this.t);
+      this.onEvent({type:'progress', token, f:1}); this.onEvent({type:'end', token}); };
+    if (this.ok) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; if (this.voice) u.voice = this.voice;
+      u.rate = Math.min(2, 0.92 * speed); u.pitch = 1;
+      u.onboundary = e => { if (this.cur === st) st.bf = Math.max(st.bf, (e.charIndex + (e.charLength || 4)) / len); };
+      u.onend = finish;
+      u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') st.failed = true; };
+      st.u = u;
+      try { speechSynthesis.speak(u); } catch { st.failed = true; }
+    } else st.failed = true;
+    this.t = setInterval(() => {
+      const now = performance.now(); if (!st.paused) st.el += (now - st.last) / 1000; st.last = now;
+      const speaking = this.ok && (speechSynthesis.speaking || speechSynthesis.pending);
+      // No audio (blocked or unsupported): keep time instead, like the muted narrator.
+      if ((st.failed || (!speaking && st.el > 1.2)) && st.el >= dur) return finish();
+      if (st.el > dur * 2.5 + 2) return finish();   // safety net if the browser never says "done"
+      this.onEvent({type:'progress', token, f: Math.min(0.97, Math.max(st.bf, st.el / dur))});
+    }, 50);
+  }
+  pause() { if (this.cur) this.cur.paused = true; if (this.ok) speechSynthesis.pause(); }
+  resume() { if (this.cur) this.cur.paused = false; if (this.ok) speechSynthesis.resume(); }
+  stop() { clearInterval(this.t); this.t = null; this.cur = null; if (this.ok) { try { speechSynthesis.cancel(); } catch {} } }
+}
+
+/* ============ LessonPlayer: the same state machine as the Swift app ============
+   It holds only a position (segment, step, beat, how far through the sentence).
+   The board is computed from it, so replay just moves the position back. */
+class LessonPlayer {
+  constructor(lesson, voice, silent, {muted = false, speed = 1} = {}) {
+    Object.assign(this, {lesson, voice, silent, muted, speed});
+    this.seg = 0; this.step = 0; this.beat = 0; this.bp = 0; this.phase = 'idle';
+    this.paused = false; this.done = new Set(); this.sub = null; this.subP = 0; this.token = 0; this.restart = false;
+    this.onChange = () => {};
+    const h = e => this.handle(e); voice.onEvent = h; silent.onEvent = h;
+  }
+  get segment() { return this.lesson.segments[this.seg]; }
+  get steps() { return this.segment.steps; }
+  get narrator() { return this.muted ? this.silent : this.voice; }
+  get prompt() { return this.phase === 'wait' && this.step < this.steps.length ? (this.steps[this.step].prompt || DEFAULT_PROMPT) : null; }
+  board() {
+    const out = [];
+    this.steps.forEach((st, s) => {
+      if (s > this.step) return;
+      st.beats.forEach((b, i) => {
+        if (!b.write) return;
+        let p;
+        if (s < this.step || i < this.beat) p = 1;
+        else if (s === this.step && i === this.beat && this.phase === 'talk') p = this.bp;
+        else return;
+        out.push({id: `${this.segment.id}-${s}-${i}`, item: b.write, p});
+      });
+    });
+    return out;
+  }
+  emit() { this.onChange(); }
+  start(i = 0) {
+    if (!this.lesson.segments[i]) return;
+    this.silence(); this.seg = i; this.step = 0; this.beat = 0; this.paused = false;
+    this.steps.length ? this.begin() : this.finish();
+  }
+  cont() { if (this.phase !== 'wait') return; this.silence(); this.paused = false; this.begin(); }
+  pause() { if (this.paused || !(this.phase === 'talk' || this.phase === 'wait')) return; this.paused = true; this.narrator.pause(); this.emit(); }
+  resume() {
+    if (!this.paused) return; this.paused = false;
+    if (this.restart) { this.restart = false; if (this.phase === 'talk') return this.begin(); }
+    else this.narrator.resume();
+    this.emit();
+  }
+  toggle() { this.paused ? this.resume() : this.pause(); }
+  replay() {
+    if (this.phase === 'idle') return;
+    this.silence();
+    if (this.phase === 'wait' || this.phase === 'end') this.step = Math.max(0, this.step - 1);
+    this.beat = 0; this.paused = false; this.begin();
+  }
+  setMuted(m) {
+    if (m === this.muted) return;
+    const talking = this.phase === 'talk';
+    this.silence(); this.muted = m;
+    if (!talking) return this.emit();
+    if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin();
+  }
+  setSpeed(s) { this.speed = s; }
+  stop() { this.silence(); this.phase = 'idle'; this.paused = false; this.sub = null; this.emit(); }
+  begin() {
+    const b = this.steps[this.step].beats[this.beat];
+    this.phase = 'talk'; this.bp = 0; this.restart = false;
+    this.say(b.say, b.speech || spoken(b.say));
+  }
+  say(subtitle, speech) { this.token++; this.sub = subtitle; this.subP = 0; this.emit(); this.narrator.speak(speech, this.speed, this.token); }
+  silence() { this.token++; this.voice.stop(); this.silent.stop(); this.restart = false; }
+  handle(e) {
+    if (e.token !== this.token) return;              // late event from speech we cancelled
+    if (e.type === 'progress') { const f = Math.min(1, Math.max(0, e.f)); this.subP = f; if (this.phase === 'talk') this.bp = f; this.emit(); }
+    else { this.subP = 1; this.phase === 'talk' ? this.next() : this.emit(); }   // a finished question just waits
+  }
+  next() {
+    this.bp = 1;
+    if (this.beat + 1 < this.steps[this.step].beats.length) { this.beat++; return this.begin(); }
+    this.step++; this.beat = 0; this.bp = 0;
+    if (this.step >= this.steps.length) this.finish();
+    else if (this.steps[this.step].pauseBefore) { this.phase = 'wait'; const q = this.prompt; this.say(q, spoken(q)); }
+    else this.begin();
+  }
+  finish() { this.step = this.steps.length; this.beat = 0; this.phase = 'end'; this.sub = null; this.done.add(this.seg); this.emit(); }
+}
+
+/* ============ Settings (remembered in this browser) ============ */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('chalkwise.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('chalkwise.' + k, JSON.stringify(v)); } catch {} }
+};
+const settings = {subs: store.get('subs', true), muted: store.get('muted', false), speed: store.get('speed', 1)};
+
+/* ============ Views ============ */
+const courses = DATA.curriculum.courses;
+const available = c => c.concepts.some(x => x.lesson);
+const seed = s => { let h = 5381; for (const ch of s) h = (h * 33 + ch.codePointAt(0)) | 0; return h; };
+const jitter = (s, amt) => { const x = Math.sin(seed(s)) * 10000; return ((x - Math.floor(x)) * 2 - 1) * amt; };
+
+$('courses').innerHTML = courses.map(c => available(c)
+  ? `<a class="tile" href="#${esc(c.id)}"><b>${esc(c.title)}</b><small>${esc(c.tagline)}</small></a>`
+  : `<div class="tile soon" aria-label="${esc(c.title)}, coming soon"><b>${esc(c.title)}</b><small>Coming soon</small></div>`).join('');
+
+function showCourse(c) {
+  $('courseT').textContent = c.title;
+  $('courseL').textContent = c.tagline;
+  $('concepts').innerHTML = c.concepts.map((x, i) => x.lesson
+    ? `<li><a href="#${esc(x.lesson)}"><span class="n">${i + 1}.</span><span><b>${esc(x.title)}</b><p>${esc(x.blurb)}</p></span><span class="go" aria-hidden="true">→</span></a></li>`
+    : `<li class="soon"><span class="row"><span class="n">${i + 1}.</span><span><b>${esc(x.title)}</b><p>Coming soon</p></span></span></li>`).join('');
+}
+
+/* ============ Lesson screen ============ */
+let player = null;
+const voice = new SpeechNarrator(), silent = new SilentNarrator();
+const segLabel = (lesson, i) => {
+  const k = lesson.segments[i].kind;
+  return k === 'basic' ? 'Problem' : k === 'rule' ? 'Rule' : 'Harder ' + lesson.segments.slice(0, i + 1).filter(s => s.kind === 'challenge').length;
+};
+
+function itemHTML(item) {
+  if (item.math != null) return `<div class="math">${mathHTML(item.label ? `${item.label} = ${item.math}` : item.math)}</div>`;
+  if (item.answer != null) return `<div class="math">${mathHTML(item.answer)}</div>`;
+  if (item.note != null) return `→ ${mathHTML(item.note)}`;
+  if (item.text != null) return hasFrac(item.text) ? `<div class="math">${mathHTML(item.text)}</div>` : esc(item.text);
+  if (item.rule != null) return `<small>The rule</small><div class="math">${mathHTML(item.rule)}</div>`;
+  return '';
+}
+const kindOf = item => item.math != null ? 'm' : item.answer != null ? 'ans' : item.note != null ? 'note' : item.text != null ? 'text' : item.rule != null ? 'rule' : 'graph';
+
+/* A coordinate grid drawn in stages as progress goes 0→1: grid, points, line, run, rise. */
+function graphSVG(g, p) {
+  const U = 44, [x0, x1] = g.xRange, [y0, y1] = g.yRange, pad = 34;
+  const W = (x1 - x0) * U + pad * 2, H = (y1 - y0) * U + pad * 2;
+  const X = x => pad + (x - x0) * U, Y = y => H - pad - (y - y0) * U;
+  const stage = (a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('-', '−');
+  const gA = stage(0, .15);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spoken(`Graph of points ${g.points.map(q => `(${fmt(q.x)}, ${fmt(q.y)})`).join(' and ')}`))}" style="font-family:var(--hand);font-size:17px">`;
+  let grid = '';
+  for (let x = Math.ceil(x0); x <= x1; x++) grid += `M${X(x)} ${Y(y0)}V${Y(y1)}`;
+  for (let y = Math.ceil(y0); y <= y1; y++) grid += `M${X(x0)} ${Y(y)}H${X(x1)}`;
+  s += `<path d="${grid}" stroke="var(--faint)" stroke-width="1.2" opacity="${gA}"/>`;
+  const ax = (y0 <= 0 && y1 >= 0 ? `M${X(x0)} ${Y(0)}H${X(x1)}` : '') + (x0 <= 0 && x1 >= 0 ? `M${X(0)} ${Y(y0)}V${Y(y1)}` : '');
+  s += `<path d="${ax}" stroke="var(--ink)" stroke-width="2" opacity="${.55 * gA}" stroke-linecap="round"/>`;
+  const ay = y0 <= 0 && y1 >= 0 ? 0 : y0, axx = x0 <= 0 && x1 >= 0 ? 0 : x0;
+  for (let x = Math.ceil(x0); x <= x1; x++) if (x && x % 2 === 0) s += `<text x="${X(x)}" y="${Y(ay) + 20}" text-anchor="middle" fill="var(--ink)" opacity="${.55 * gA}">${fmt(x)}</text>`;
+  for (let y = Math.ceil(y0); y <= y1; y++) if (y && y % 2 === 0) s += `<text x="${X(axx) - 10}" y="${Y(y) + 6}" text-anchor="end" fill="var(--ink)" opacity="${.55 * gA}">${fmt(y)}</text>`;
+  const [a, b] = g.points;
+  if (g.drawLine && a && b) {
+    const m = (b.y - a.y) / (b.x - a.x);
+    let lx = x0, rx = x1;
+    if (m) { const xa = (y0 - a.y) / m + a.x, xb = (y1 - a.y) / m + a.x; lx = Math.max(x0, Math.min(xa, xb)); rx = Math.min(x1, Math.max(xa, xb)); }
+    const t = stage(.45, .8), P = [X(lx), Y(m * (lx - a.x) + a.y)], Q = [X(rx), Y(m * (rx - a.x) + a.y)];
+    if (t > 0) s += `<line x1="${P[0]}" y1="${P[1]}" x2="${P[0] + (Q[0] - P[0]) * t}" y2="${P[1] + (Q[1] - P[1]) * t}" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>`;
+  }
+  if (g.showRiseRun && a && b) {
+    const run = stage(.8, .9), rise = stage(.9, 1), cx = X(b.x), cy = Y(a.y);
+    if (run > 0) s += `<line x1="${X(a.x)}" y1="${cy}" x2="${X(a.x) + (cx - X(a.x)) * run}" y2="${cy}" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round"/>
+      <text x="${(X(a.x) + cx) / 2}" y="${cy + (b.y > a.y ? 24 : -12)}" text-anchor="middle" fill="var(--accent)" opacity="${run}" font-weight="700">run ${fmt(b.x - a.x)}</text>`;
+    if (rise > 0) s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy + (Y(b.y) - cy) * rise}" stroke="var(--accent)" stroke-width="2.6" stroke-dasharray="6 7" stroke-linecap="round"/>
+      <text x="${cx + 12}" y="${(cy + Y(b.y)) / 2 + 6}" fill="var(--accent)" opacity="${rise}" font-weight="700">rise ${fmt(b.y - a.y)}</text>`;
+  }
+  g.points.forEach((q, i) => {
+    const t = stage(.2 + i * .12, .3 + i * .12);
+    if (t > 0) s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="7" fill="var(--ok)" opacity="${t}"/><text x="${X(q.x) - 13}" y="${Y(q.y) + (b && (b.y - a.y) / (b.x - a.x) < 0 ? -10 : 18)}" text-anchor="end" fill="var(--ink)" opacity="${t}" font-weight="700">(${fmt(q.x)}, ${fmt(q.y)})</text>`;
+  });
+  return s + '</svg>';
+}
+
+// Shrink a math line that's wider than the board instead of wrapping mid-equation.
+function fit(el) {
+  const m = el.querySelector('.math'); if (!m) return;
+  m.style.fontSize = '';
+  const room = el.parentElement.clientWidth - 30, w = m.scrollWidth;
+  if (w > room && room > 0) m.style.fontSize = (parseFloat(getComputedStyle(m).fontSize) * room / w) + 'px';
+}
+
+let raf = 0, lastCount = -1, lastPhase = '', lastSeg = -1;
+const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+
+function render() {
+  if (!player) return;
+  const L = player.lesson;
+  // Outline (sidebar on wide screens, strip on narrow ones)
+  if (lastSeg !== player.seg || lastPhase !== player.phase) {
+    $('outline').innerHTML = `<h2>${esc(L.title)}</h2><p>${esc(L.summary)}</p>` + L.segments.map((sg, i) =>
+      `<button class="seg${i === player.seg ? ' cur' : ''}" data-seg="${i}" aria-current="${i === player.seg}"><i>${player.done.has(i) ? '✓' : i === player.seg ? '✎' : '○'}</i><span><b>${segLabel(L, i)}</b><span>${esc(sg.title)}</span></span></button>`).join('');
+    $('strip').innerHTML = L.segments.map((sg, i) =>
+      `<button class="${i === player.seg ? 'cur' : ''}" data-seg="${i}" aria-label="${esc(segLabel(L, i) + ': ' + sg.title)}">${player.done.has(i) ? '✓ ' : ''}${segLabel(L, i)}</button>`).join('');
+    $('segt').textContent = player.segment.title;
+  }
+  // Board lines: keep existing nodes, update their progress, add new ones
+  const lines = $('lines'), entries = player.board(), keep = new Set(entries.map(e => e.id));
+  if (lastSeg !== player.seg) lines.innerHTML = '';
+  [...lines.children].forEach(n => keep.has(n.dataset.id) || n.remove());
+  for (const e of entries) {
+    let n = lines.querySelector(`[data-id="${e.id}"]`);
+    const k = kindOf(e.item);
+    if (!n) {
+      n = document.createElement('div');
+      n.dataset.id = e.id; n.className = 'ln ' + k;
+      n.style.setProperty('--r', jitter(e.id, .6).toFixed(2) + 'deg');
+      n.style.setProperty('--x', jitter(e.id + 'x', 5).toFixed(1) + 'px');
+      if (k === 'graph') n.className = 'ln graph';
+      else { n.innerHTML = `<span class="ink">${itemHTML(e.item)}</span>`; n.setAttribute('aria-label', spoken(Object.values(e.item)[0] + '')); }
+      lines.appendChild(n);
+      if (k !== 'graph') fit(n);
+    }
+    if (k === 'graph') { if (n._p !== e.p) { n.innerHTML = graphSVG(e.item.graph, e.p); n._p = e.p; } }
+    else { const ink = n.firstChild; ink.style.setProperty('--p', Math.min(1, e.p * 1.08)); ink.style.setProperty('--o', e.p > 0 ? 1 : 0); }
+  }
+  // The tail of the board: start button, think prompt, or what-next card
+  if (lastPhase !== player.phase || lastSeg !== player.seg || lastCount === -1) renderTail();
+  $('board').classList.toggle('wait', player.phase === 'wait');
+  // Subtitles, karaoke style
+  const sub = $('sub');
+  sub.hidden = !(settings.subs && player.sub);
+  if (!sub.hidden) {
+    const t = player.sub; let k = Math.round(t.length * player.subP);
+    while (k > 0 && k < t.length && !/\s/.test(t[k - 1])) k++;
+    sub.innerHTML = esc(t.slice(0, k)) + '<em>' + esc(t.slice(k)) + '</em>';
+  }
+  // Controls
+  const canPause = player.phase === 'talk' || player.phase === 'wait';
+  $('pp').disabled = !canPause;
+  $('pp').setAttribute('aria-label', player.paused ? 'Resume' : 'Pause');
+  $('ppI').innerHTML = player.paused ? '<path d="M7 4.5v15l12-7.5z"/>' : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+  $('replay').disabled = player.phase === 'idle';
+  // Keep the newest writing in view
+  if (entries.length !== lastCount || player.phase !== lastPhase) {
+    const b = $('board'); requestAnimationFrame(() => b.scrollTo({top: b.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+  }
+  lastCount = entries.length; lastPhase = player.phase; lastSeg = player.seg;
+}
+
+function renderTail() {
+  const tail = $('tail'), L = player.lesson, sg = player.segment;
+  if (player.phase === 'idle') {
+    tail.innerHTML = `<div class="start"><p>Ready? I'll write it out and talk you through each step.</p><button class="hb big" id="go">Start the lesson</button></div>`;
+  } else if (player.phase === 'wait') {
+    tail.innerHTML = `<button class="card" id="think"><b>${esc(player.prompt)}</b><span>Think it over, then tap to see</span></button>`;
+  } else if (player.phase === 'end') {
+    const others = L.segments.map((s, i) => ({s, i}));
+    let opts, msg;
+    if (sg.kind === 'basic') { opts = others.filter(o => o.s.kind === 'rule').map(o => [o.i, 'Show me the rule']); msg = "Nice work! Now let's name the rule behind what we just did."; }
+    else {
+      opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Harder: ' + o.s.title]);
+      msg = sg.kind === 'rule' ? "That's the core idea. Want to try something a little harder?"
+        : opts.length ? 'Great job on a harder one!' : "You've worked through every problem in this lesson. Well done!";
+    }
+    tail.innerHTML = `<div class="done"><p>${esc(msg)}</p>${opts.map(([i, t]) => `<button class="hb" data-seg="${i}">${esc(t)} →</button>`).join('')}
+      <div><button class="hb plain" data-seg="${player.seg}">↺ Replay this problem</button><button class="hb plain" id="toConcepts">☰ Back to concepts</button></div></div>`;
+  } else tail.innerHTML = '';
+}
+
+function openLesson(lesson) {
+  if (player?.lesson === lesson) return;
+  player?.stop();
+  player = new LessonPlayer(lesson, voice, silent, {muted: settings.muted, speed: settings.speed});
+  player.onChange = schedule;
+  lastCount = -1; lastPhase = ''; lastSeg = -1;
+  $('lines').innerHTML = '';
+  render();
+}
+
+/* ============ Controls ============ */
+const syncButtons = () => {
+  $('cc').classList.toggle('on', settings.subs);
+  $('cc').setAttribute('aria-pressed', settings.subs);
+  $('mute').setAttribute('aria-label', settings.muted ? 'Unmute voice' : 'Mute voice');
+  $('waves').style.display = settings.muted ? 'none' : '';
+  $('xx').style.display = settings.muted ? '' : 'none';
+  $('speed').value = String(settings.speed);
+};
+$('cc').onclick = () => { settings.subs = !settings.subs; store.set('subs', settings.subs); syncButtons(); render(); };
+$('mute').onclick = () => { settings.muted = !settings.muted; store.set('muted', settings.muted); syncButtons(); player?.setMuted(settings.muted); };
+$('pp').onclick = () => player?.toggle();
+$('replay').onclick = () => player?.replay();
+$('speed').onchange = e => { settings.speed = +e.target.value; store.set('speed', settings.speed); player?.setSpeed(settings.speed); };
+
+$('lesson').addEventListener('click', e => {
+  if (!player) return;
+  const t = e.target.closest('[data-seg],#go,#think,#toConcepts');
+  if (t?.id === 'go') return player.start(0);
+  if (t?.id === 'think') return player.cont();
+  if (t?.id === 'toConcepts') return void (location.hash = courseOf(player.lesson.id)?.id || '');
+  if (t?.dataset.seg != null) return player.start(+t.dataset.seg);
+  if (e.target.closest('#board') && player.phase === 'wait') player.cont();   // tap anywhere on the board
+});
+addEventListener('keydown', e => {
+  if (!player || !$('lesson').classList.contains('on') || /select|input/i.test(e.target.tagName)) return;
+  if (e.key === ' ' ) { e.preventDefault(); player.phase === 'idle' ? player.start(0) : player.toggle(); }
+  else if (e.key === 'Enter' || e.key === 'ArrowRight') { if (player.phase === 'wait') { e.preventDefault(); player.cont(); } }
+  else if (e.key === 'r' || e.key === 'R') player.replay();
+});
+addEventListener('resize', () => document.querySelectorAll('#lines .ln').forEach(fit));
+document.addEventListener('visibilitychange', () => { if (document.hidden) player?.pause(); });
+
+/* ============ Routing: #algebra, #linear-equations, … ============ */
+const courseOf = lessonId => courses.find(c => c.concepts.some(x => x.lesson === lessonId));
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const course = courses.find(c => c.id === h && available(c));
+  const lesson = DATA.lessons[h];
+  for (const v of document.querySelectorAll('.view')) v.classList.remove('on');
+  const back = $('back');
+  if (lesson) {
+    $('lesson').classList.add('on'); openLesson(lesson);
+    const c = courseOf(h); back.hidden = false; $('backT').textContent = c ? c.title : 'Home'; back.onclick = () => location.hash = c ? c.id : '';
+  } else {
+    if (player) { player.stop(); player = null; }
+    if (course) { showCourse(course); $('course').classList.add('on'); back.hidden = false; $('backT').textContent = 'Classes'; back.onclick = () => location.hash = ''; }
+    else { $('home').classList.add('on'); back.hidden = true; }
+  }
+}
+addEventListener('hashchange', route);
+syncButtons();
+route();
+}
+</script>
+</body>
+</html>
