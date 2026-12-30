@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. A marker writes each algebra problem out step by step while the tutor talks, numbering the steps, circling and crossing out as it goes, and pausing before each major step to ask what comes next. It looks like a real whiteboard with a marker tray, and a chalkboard in dark mode. It covers linear equations, slope and factoring quadratics, with subtitles, mute, pause, replay, step dots and speed controls.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"> <!-- "print", then "all": the page never waits for the fonts -->
 <style>
 :root{color-scheme:light;--wall:#d9d8d2;--wall2:#cbc9c1;--board:#fbfbf9;--board2:#eef0ee;--frame:#e4e6e5;--frameEdge:#b9bdbd;
   --ink:#24272c;--blue:#2356c4;--red:#cf3a2f;--green:#1f8a4c;--soon:#9a9ea6;--note:#fff1a8;--noteInk:#3b3520;
@@ -48,30 +48,19 @@ body.dark .surface{background:radial-gradient(ellipse 30% 9% at 30% 60%,#ffffff0
 body.dark .tray i{background:var(--c);width:52px;height:11px;border-radius:5px}
 body.dark .tray i::after{display:none}
 body.dark .tray .er{background:linear-gradient(#c9b79c 0 45%,#4a3b2b 45%)}
-#ink{position:absolute;inset:0}
-.it{position:absolute;font-family:var(--hand);color:var(--ink);line-height:1.2;white-space:nowrap;transform:rotate(var(--r,0deg));transform-origin:left center}
-.it .ink{display:inline-block;clip-path:inset(-40% calc((1 - var(--p,0))*100%) -40% -8%);transition:clip-path .35s linear}
-.it.wrap{white-space:normal}
-.it .ink{-webkit-text-stroke:.022em currentColor}
-sup{font-size:.6em;line-height:0;position:relative;top:-.12em;margin-left:.04em}
-.it.note,.it.label{color:var(--blue)}
-.it.ans .ink{color:var(--green)}
-.it.rule .ink{border:3px solid var(--red);border-radius:14px 255px 18px 225px/225px 18px 255px 14px;padding:12px 26px 18px}
-.it.rule small{display:block;color:var(--red);font-size:.55em}
-.it.head{font-size:66px;color:var(--ink)}
-.it.head .ink{border-bottom:4px solid var(--ink);padding-bottom:2px}
-.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.74em;margin:0 .12em;line-height:1.1}
-.frac>span:first-child{border-bottom:.08em solid currentColor;padding:0 .1em}
-.it.graph svg{width:100%;height:100%;display:block;overflow:visible}
-a.it{text-decoration:none;cursor:pointer}
-a.it:hover .ink{color:var(--blue)}
-.it.soon{color:var(--soon)}
-.it.sub2{font-size:30px;color:var(--muted)}
-#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#ov path,#ov circle.dr{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset .35s linear}
-#ov text{font-family:var(--hand);transition:opacity .3s}
-#pen{position:absolute;width:0;height:0;transition:left .32s linear,top .32s linear,opacity .25s;pointer-events:none;z-index:4}
-#pen svg{position:absolute;left:-3px;bottom:-3px;width:150px;height:150px;overflow:visible;filter:drop-shadow(4px 8px 6px #0003)}
+/* what's written: strokes is the ink, words holds links, hidden text and the graph */
+#words,#strokes{position:absolute;inset:0;width:100%;height:100%}
+#strokes{pointer-events:none;overflow:visible}
+#strokes path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.link{position:absolute;border-radius:18px;transition:background .15s}
+.link:hover,.link:focus-visible{background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.graph{position:absolute;font-family:var(--hand)}
+.graph svg{width:100%;height:100%;display:block;overflow:visible}
+/* the pen: #pen is a point, and the tip of the marker is drawn exactly on it */
+#pen{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .15s;pointer-events:none;z-index:4}
+#pen.off{opacity:0;transition:opacity .25s .2s}
+#pen svg{position:absolute;left:0;top:0;width:110px;height:110px;overflow:visible;filter:drop-shadow(2px 4px 3px #0004);transition:transform .08s}
+#pen.up svg{transform:translate(3px,-8px);filter:drop-shadow(5px 14px 6px #0003)}
 #pen .chalk{display:none}
 body.dark #pen .marker{display:none}
 body.dark #pen .chalk{display:inline}
@@ -112,7 +101,7 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
 @media(max-height:500px){.top{min-height:40px;padding-top:2px}.back,.tabs button{min-height:34px;padding-top:2px;padding-bottom:2px}#stage{padding:2px 8px}
   .cap{flex-wrap:nowrap;padding:0 12px 6px;gap:10px}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}#sub{font-size:14px}
   .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}select{height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
-@media(prefers-reduced-motion:reduce){.it .ink{transition:none}#ov path{transition:none}#pen{transition:none}.sticky{animation:none}}
+@media(prefers-reduced-motion:reduce){#pen,#pen svg{transition:none}.sticky{animation:none}}
 </style>
 </head>
 <body>
@@ -125,11 +114,11 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
   <div id="stage">
     <div id="fit"><div id="scaler">
       <div class="surface" id="surface">
-        <div id="ink"></div>
-        <svg id="ov" aria-hidden="true"></svg>
-        <div id="pen" style="opacity:0"><svg viewBox="0 0 150 150">
-          <g class="marker" transform="translate(0 150) rotate(-38)"><path d="M0 0 L14 -9 L14 9 Z" fill="var(--pc)"/><rect x="14" y="-11" width="22" height="22" rx="3" fill="#cfd2d4"/><rect x="36" y="-13" width="92" height="26" rx="6" fill="#2b2e33"/><rect x="104" y="-14" width="36" height="28" rx="6" fill="var(--pc)"/></g>
-          <g class="chalk" transform="translate(0 150) rotate(-38)"><rect x="0" y="-9" width="86" height="18" rx="7" fill="var(--pc)"/><rect x="0" y="-9" width="14" height="18" rx="7" fill="#fff" opacity=".5"/></g>
+        <svg id="strokes" aria-hidden="true"></svg>
+        <div id="words"></div>
+        <div id="pen" class="off" aria-hidden="true"><svg viewBox="0 0 110 110">
+          <g class="marker" transform="rotate(48) scale(.78)"><path d="M0 0 L14 -8 L14 8 Z" fill="var(--pc)"/><rect x="14" y="-11" width="20" height="22" rx="3" fill="#cfd2d4"/><rect x="34" y="-13" width="86" height="26" rx="6" fill="#2b2e33"/><rect x="98" y="-14" width="34" height="28" rx="6" fill="var(--pc)"/></g>
+          <g class="chalk" transform="rotate(48) scale(.78)"><path d="M0 0 L10 -8 H84 Q90 -8 90 0 Q90 8 84 8 H10 Z" fill="var(--pc)"/><path d="M0 0 L10 -8 H18 V8 H10 Z" fill="#fff" opacity=".5"/></g>
         </svg></div>
         <div id="eraser"></div>
         <div id="stickyHost"></div>
@@ -153,9 +142,525 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
 </div>
 
 <script type="application/json" id="data">{"curriculum": {"courses": [{"id": "algebra", "title": "Algebra", "tagline": "Equations, lines and factoring", "concepts": [{"id": "linear-equations", "title": "Linear equations", "blurb": "Solve for x by keeping both sides balanced.", "lesson": "linear-equations"}, {"id": "slope", "title": "Slope", "blurb": "Measure how steep a line is.", "lesson": "slope"}, {"id": "factoring-quadratics", "title": "Factoring quadratics", "blurb": "Turn x² + bx + c into two factors.", "lesson": "factoring-quadratics"}, {"id": "inequalities", "title": "Inequalities", "blurb": "When both sides aren't equal.", "lesson": null}, {"id": "systems", "title": "Systems of equations", "blurb": "Two equations, two unknowns.", "lesson": null}]}, {"id": "algebra-2", "title": "Algebra 2", "tagline": "Functions, logs and more", "concepts": []}, {"id": "geometry", "title": "Geometry", "tagline": "Shapes, angles and proofs", "concepts": []}, {"id": "precalculus", "title": "Precalculus", "tagline": "Trig and functions", "concepts": []}, {"id": "calculus-1", "title": "Calculus 1", "tagline": "Limits and derivatives", "concepts": []}, {"id": "calculus-2", "title": "Calculus 2", "tagline": "Integrals and series", "concepts": []}, {"id": "linear-algebra", "title": "Linear Algebra", "tagline": "Vectors and matrices", "concepts": []}, {"id": "calculus-3", "title": "Calculus 3", "tagline": "Many variables", "concepts": []}, {"id": "differential-equations", "title": "Differential Equations", "tagline": "Change over time", "concepts": []}]}, "lessons": {"factoring-quadratics": {"id": "factoring-quadratics", "title": "Factoring quadratics", "summary": "Rewrite x² + bx + c as two simple factors multiplied together.", "segments": [{"id": "basic", "kind": "basic", "title": "Factor x² + 5x + 6", "verify": {"reference": "x² + 5x + 6", "cases": [{"x": -3}, {"x": -1}, {"x": 0}, {"x": 1}, {"x": 2.5}, {"x": 7}]}, "steps": [{"title": "The problem", "beats": [{"say": "Factoring means rewriting something as a multiplication, the way you can write 12 as 3 times 4.", "write": {"math": "x² + 5x + 6"}}, {"say": "We want to write this as two groups in parentheses, multiplied together.", "write": {"text": "(x + __)(x + __)"}}]}, {"title": "The key idea", "pauseBefore": true, "prompt": "What do you think goes in the blanks?", "beats": [{"say": "Here's the key idea. When you multiply x plus p by x plus q, the two numbers multiply to give the last number, and add to give the middle number.", "write": {"note": "p × q = 6   and   p + q = 5"}}, {"say": "So we need two numbers that multiply to 6 and add to 5."}]}, {"title": "Find the pair", "pauseBefore": true, "beats": [{"say": "Let's try pairs that multiply to 6. First, 1 and 6. They add to 7, not 5.", "write": {"math": "1 + 6 = 7", "id": "try1"}, "mark": {"strike": "try1"}}, {"say": "Next, 2 and 3. 2 times 3 is 6, and 2 plus 3 is 5. That's our pair!", "write": {"math": "2 + 3 = 5", "id": "try2"}, "mark": {"tick": "try2"}}]}, {"title": "Write the factors", "pauseBefore": true, "beats": [{"say": "So the numbers are 2 and 3. They go into the blanks.", "write": {"answer": "(x + 2)(x + 3)"}}]}, {"title": "Check by multiplying", "pauseBefore": true, "prompt": "How could we check our factors?", "beats": [{"say": "We check by multiplying back out. x times x is x², x times 3 is 3x, 2 times x is 2x, and 2 times 3 is 6.", "write": {"math": "x² + 3x + 2x + 6"}}, {"say": "3x plus 2x is 5x. We're back to exactly what we started with, so the factoring is right.", "write": {"math": "x² + 5x + 6", "id": "chk"}, "mark": {"tick": "chk"}}]}]}, {"id": "rule", "kind": "rule", "title": "The rule: product and sum", "verify": null, "steps": [{"title": "Why it works", "beats": [{"say": "Here's the rule we used.", "write": {"rule": "x² + bx + c = (x + p)(x + q)"}}, {"say": "where p times q is c, the last number, and p plus q is b, the middle number.", "write": {"note": "p × q = c   and   p + q = b"}}, {"say": "Why? Multiply out x plus p, times x plus q. You get x², then p x plus q x, which is p plus q, times x, and finally p times q.", "speech": "Why? Multiply out, x plus p, times x plus q. You get x squared, then p x plus q x, which is p plus q, times x. And finally, p times q.", "write": {"text": "(x + p)(x + q) = x² + (p + q)x + pq"}}, {"say": "So the middle number is always the sum, and the last number is always the product. Find those two numbers, and you've factored it.", "write": {"note": "Tip: if c is negative, one number is negative"}}]}]}, {"id": "negative", "kind": "challenge", "title": "Negative numbers: x² − x − 12", "verify": {"reference": "x² − x − 12", "cases": [{"x": -3}, {"x": -1}, {"x": 0}, {"x": 1}, {"x": 2.5}, {"x": 7}]}, "steps": [{"title": "The problem", "beats": [{"say": "Let's factor x² minus x minus 12.", "write": {"math": "x² − x − 12"}}, {"say": "The middle number is negative 1, because minus x means minus 1 x. The last number is negative 12.", "write": {"note": "Need: p × q = −12   and   p + q = −1"}}]}, {"title": "Think about signs", "pauseBefore": true, "prompt": "What can the negative product tell us?", "beats": [{"say": "The product is negative. A negative times a positive is negative, so one number must be positive and the other negative.", "write": {"note": "One positive, one negative"}}]}, {"title": "Find the pair", "pauseBefore": true, "beats": [{"say": "Pairs that multiply to 12 are 1 and 12, 2 and 6, and 3 and 4. We need a sum of negative 1, so we want two numbers just 1 apart: 3 and 4.", "write": {"text": "1 & 12     2 & 6     3 & 4"}}, {"say": "The sum is negative, so the bigger one, 4, gets the minus sign. Negative 4 times 3 is negative 12.", "write": {"math": "−4 · 3 = −12"}}, {"say": "And negative 4 plus 3 is negative 1. Both conditions work.", "write": {"math": "−4 + 3 = −1", "id": "sum"}, "mark": {"tick": "sum"}}]}, {"title": "Write the factors", "pauseBefore": true, "beats": [{"say": "So the numbers are negative 4 and 3.", "write": {"answer": "(x − 4)(x + 3)"}}]}, {"title": "Check by multiplying", "pauseBefore": true, "prompt": "How could we check our factors?", "beats": [{"say": "Check by multiplying out: x², plus 3x, minus 4x, minus 12.", "write": {"math": "x² + 3x − 4x − 12"}}, {"say": "3x minus 4x is negative x. That matches what we started with.", "write": {"math": "x² − x − 12", "id": "chk"}, "mark": {"tick": "chk"}}]}]}, {"id": "leading-coefficient", "kind": "challenge", "title": "A number in front: 2x² + 7x + 3", "verify": {"reference": "2x² + 7x + 3", "cases": [{"x": -3}, {"x": -1}, {"x": 0}, {"x": 1}, {"x": 2.5}, {"x": 7}]}, "steps": [{"title": "The problem", "beats": [{"say": "Now x² has a 2 in front of it. This needs one extra idea, called the A C method.", "write": {"math": "2x² + 7x + 3"}}, {"say": "We call the numbers a, b and c: a is 2, b is 7, and c is 3.", "write": {"note": "a = 2,  b = 7,  c = 3"}}]}, {"title": "Multiply a · c", "pauseBefore": true, "beats": [{"say": "Multiply a times c. 2 times 3 is 6.", "write": {"math": "2 · 3 = 6", "label": "a · c"}}, {"say": "Now find two numbers that multiply to 6 and add to b, which is 7. 6 and 1 work: 6 times 1 is 6, and 6 plus 1 is 7.", "write": {"math": "6 + 1 = 7"}}]}, {"title": "Split the middle", "pauseBefore": true, "prompt": "What could we do with 6 and 1?", "beats": [{"say": "Here's the trick. We use 6 and 1 to split the middle term, 7x, into 6x plus x.", "write": {"math": "2x² + 6x + x + 3"}}, {"say": "It's the same amount, just written so we can group it."}]}, {"title": "Group in pairs", "pauseBefore": true, "beats": [{"say": "Group the first two terms and the last two terms. From 2x² plus 6x, we can take out 2x. From x plus 3, we take out 1.", "write": {"math": "2x(x + 3) + 1(x + 3)", "id": "grp"}}]}, {"title": "Pull out the common factor", "pauseBefore": true, "prompt": "What do the two groups have in common?", "beats": [{"say": "Both groups contain x plus 3. We take that out too, and what's left is 2x plus 1.", "write": {"answer": "(2x + 1)(x + 3)"}, "mark": {"circle": "grp", "part": "(x + 3)", "all": true}}]}, {"title": "Check by multiplying", "pauseBefore": true, "prompt": "How could we check our factors?", "beats": [{"say": "Check by multiplying out. 2x times x is 2x², 2x times 3 is 6x, 1 times x is x, and 1 times 3 is 3.", "write": {"math": "2x² + 6x + x + 3"}}, {"say": "6x plus x is 7x. It matches what we started with.", "write": {"math": "2x² + 7x + 3", "id": "chk"}, "mark": {"tick": "chk"}}]}]}]}, "linear-equations": {"id": "linear-equations", "title": "Linear equations", "summary": "Find x by undoing what was done to it, keeping both sides balanced.", "segments": [{"id": "basic", "kind": "basic", "title": "Solve 2x + 3 = 11", "verify": {"cases": [{"x": 4}]}, "steps": [{"title": "The problem", "beats": [{"say": "Let's solve this equation together. We're looking for the number x that makes both sides equal.", "write": {"math": "2x + 3 = 11", "id": "eq"}}, {"say": "Think of the equals sign as a balance. Whatever we do to one side, we must do to the other, so it stays balanced.", "write": {"note": "Goal: get x by itself"}}]}, {"title": "Undo the + 3", "pauseBefore": true, "beats": [{"say": "Right now, x is multiplied by 2, and then 3 is added. To get x alone, we undo those, starting with the last one: the plus 3.", "write": {"note": "Undo + 3: subtract 3 from both sides"}, "mark": {"circle": "eq", "part": "+ 3"}}, {"say": "So we subtract 3 from both sides.", "write": {"math": "2x + 3 − 3 = 11 − 3"}}, {"say": "On the left, plus 3 and minus 3 cancel out. On the right, 11 minus 3 is 8.", "write": {"math": "2x = 8"}}]}, {"title": "Undo the × 2", "pauseBefore": true, "beats": [{"say": "Now x is multiplied by 2. The opposite of multiplying by 2 is dividing by 2, so we divide both sides by 2.", "write": {"math": "{2x}/{2} = {8}/{2}"}}, {"say": "2x divided by 2 is just x, and 8 divided by 2 is 4.", "write": {"answer": "x = 4"}}]}, {"title": "Check the answer", "pauseBefore": true, "prompt": "How could we check that 4 is right?", "beats": [{"say": "We check by putting 4 back in, everywhere we saw x.", "write": {"math": "2(4) + 3 = 11"}}, {"say": "2 times 4 is 8, and 8 plus 3 is 11. Both sides match, so x = 4 is correct.", "write": {"math": "8 + 3 = 11", "id": "chk"}, "mark": {"tick": "chk"}}]}]}, {"id": "rule", "kind": "rule", "title": "The rule: keep the balance", "verify": null, "steps": [{"title": "Why it works", "beats": [{"say": "Here's the idea behind what we just did.", "write": {"rule": "Do the same to both sides, and undo operations in reverse order."}}, {"say": "Why the same to both sides? An equation says two amounts are equal. If you change only one side, they stop being equal, and the equation is no longer true.", "write": {"note": "Same to both sides → still balanced"}}, {"say": "Why reverse order? To build 2x + 3, we multiplied by 2 first, then added 3. To unwrap it, we undo the last thing first, the same way you take off your shoes before your socks.", "write": {"text": "Built:  × 2, then + 3     Undo:  − 3, then ÷ 2"}}, {"say": "And always check by putting your answer back in. If both sides match, you know you're right.", "write": {"note": "Check: substitute your answer back in"}}]}]}, {"id": "both-sides", "kind": "challenge", "title": "x on both sides: 5x − 7 = 2x + 8", "verify": {"cases": [{"x": 5}]}, "steps": [{"title": "The problem", "beats": [{"say": "This time, x shows up on both sides. Don't worry: the same balance rule still works.", "write": {"math": "5x − 7 = 2x + 8", "id": "eq"}}, {"say": "Our plan: gather all the x terms on one side, and all the plain numbers on the other.", "write": {"note": "Plan: x terms together, numbers together"}}]}, {"title": "Move the x terms", "pauseBefore": true, "beats": [{"say": "There's 2x on the right. We subtract 2x from both sides to move it. We take away the smaller x term, so the x's we keep stay positive.", "write": {"math": "5x − 7 − 2x = 2x + 8 − 2x"}, "mark": {"circle": "eq", "part": "2x"}}, {"say": "5x minus 2x is 3x. On the right, the 2x's cancel.", "write": {"math": "3x − 7 = 8"}}]}, {"title": "Undo the − 7", "pauseBefore": true, "beats": [{"say": "Now it looks just like our first problem. To undo minus 7, we add 7 to both sides.", "write": {"math": "3x − 7 + 7 = 8 + 7"}}, {"say": "That leaves 3x equals 15.", "write": {"math": "3x = 15"}}]}, {"title": "Undo the × 3", "pauseBefore": true, "beats": [{"say": "x is multiplied by 3, so we divide both sides by 3.", "write": {"math": "{3x}/{3} = {15}/{3}"}}, {"say": "15 divided by 3 is 5, so x is 5.", "write": {"answer": "x = 5"}}]}, {"title": "Check the answer", "pauseBefore": true, "prompt": "How could we check that 5 is right?", "beats": [{"say": "Put 5 back in. On the left, 5 times 5 is 25, and 25 minus 7 is 18.", "write": {"math": "5(5) − 7 = 25 − 7 = 18"}}, {"say": "On the right, 2 times 5 is 10, and 10 plus 8 is 18. Both sides are 18, so x = 5 is right.", "write": {"math": "2(5) + 8 = 10 + 8 = 18", "id": "chk"}, "mark": {"tick": "chk"}}]}]}, {"id": "parentheses", "kind": "challenge", "title": "Parentheses: 3(x − 4) = x + 6", "verify": {"cases": [{"x": 9}]}, "steps": [{"title": "The problem", "beats": [{"say": "Here, x is inside parentheses: 3 times the whole group, x minus 4.", "write": {"math": "3(x − 4) = x + 6", "id": "eq"}}, {"say": "First we'll clear the parentheses. Then we solve the way we already know.", "write": {"note": "Plan: distribute, then balance"}}]}, {"title": "Distribute", "pauseBefore": true, "beats": [{"say": "To clear the parentheses, we multiply the 3 by each thing inside: 3 times x, then minus 3 times 4. This is called distributing.", "write": {"math": "3 · x − 3 · 4 = x + 6"}, "mark": {"circle": "eq", "part": "3(x − 4)"}}, {"say": "That gives 3x minus 12. Why does this work? 3 groups of x minus 4 is 3 x's, minus 3 fours.", "write": {"math": "3x − 12 = x + 6"}}]}, {"title": "Gather the x terms", "pauseBefore": true, "beats": [{"say": "Now gather the x terms. Subtract x from both sides.", "write": {"math": "3x − 12 − x = x + 6 − x"}}, {"say": "3x minus x is 2x, and on the right, the x's cancel.", "write": {"math": "2x − 12 = 6"}}]}, {"title": "Undo the − 12", "pauseBefore": true, "beats": [{"say": "To undo minus 12, add 12 to both sides.", "write": {"math": "2x − 12 + 12 = 6 + 12"}}, {"say": "6 plus 12 is 18.", "write": {"math": "2x = 18"}}]}, {"title": "Undo the × 2", "pauseBefore": true, "beats": [{"say": "Divide both sides by 2.", "write": {"math": "{2x}/{2} = {18}/{2}"}}, {"say": "18 divided by 2 is 9, so x is 9.", "write": {"answer": "x = 9"}}]}, {"title": "Check the answer", "pauseBefore": true, "prompt": "How could we check that 9 is right?", "beats": [{"say": "Put 9 back in. 9 minus 4 is 5, and 3 times 5 is 15.", "write": {"math": "3(9 − 4) = 3(5) = 15"}}, {"say": "On the right, 9 plus 6 is also 15. Both sides match.", "write": {"math": "9 + 6 = 15", "id": "chk"}, "mark": {"tick": "chk"}}]}]}]}, "slope": {"id": "slope", "title": "Slope", "summary": "Measure how steep a line is: how far it rises for each step to the right.", "segments": [{"id": "basic", "kind": "basic", "title": "Slope through (1, 2) and (3, 6)", "verify": {"cases": [{"m": 2}]}, "steps": [{"title": "The points", "beats": [{"say": "Slope tells us how steep a line is: how far it goes up for each step to the right.", "write": {"text": "Points: (1, 2) and (3, 6)"}}, {"say": "Here are two points on a line, and the line through them.", "write": {"graph": {"xRange": [-1, 5], "yRange": [-1, 7], "points": [{"x": 1, "y": 2}, {"x": 3, "y": 6}], "drawLine": true, "showRiseRun": true}}}]}, {"title": "Find the rise", "pauseBefore": true, "beats": [{"say": "First: how far does the line go up between the points? That's called the rise. We subtract the y values: 6 minus 2.", "write": {"math": "6 − 2 = 4", "label": "rise"}}]}, {"title": "Find the run", "pauseBefore": true, "beats": [{"say": "Next: how far does it go to the right? That's the run. We subtract the x values, in the same order: 3 minus 1.", "write": {"math": "3 − 1 = 2", "label": "run"}}]}, {"title": "Rise over run", "pauseBefore": true, "beats": [{"say": "Slope is rise over run. The line goes up 4 for every 2 across.", "write": {"math": "m = {4}/{2}"}}, {"say": "4 divided by 2 is 2. So the slope is 2: for every 1 step to the right, the line goes up 2.", "write": {"answer": "m = 2"}}]}]}, {"id": "rule", "kind": "rule", "title": "The rule: rise over run", "verify": null, "steps": [{"title": "Why it works", "beats": [{"say": "The rule: slope is the change in y, divided by the change in x.", "write": {"rule": "m = {y₂ − y₁}/{x₂ − x₁}"}}, {"say": "Why does this work? A straight line is equally steep everywhere. So any two points on it give the same answer.", "write": {"note": "Any two points on a line give the same slope"}}, {"say": "Just be consistent. If you start with the second point's y on top, start with the second point's x on the bottom.", "write": {"note": "Same order on top and bottom"}}, {"say": "A positive slope goes uphill from left to right. A negative slope goes downhill.", "write": {"text": "m > 0: uphill      m < 0: downhill"}}]}]}, {"id": "negative", "kind": "challenge", "title": "Negative numbers: (−2, 5) and (4, 2)", "verify": {"cases": [{"m": -0.5}]}, "steps": [{"title": "The points", "beats": [{"say": "Let's find the slope through negative 2, 5 and 4, 2.", "write": {"text": "Points: (−2, 5) and (4, 2)"}}, {"say": "Look at the line before we calculate. It goes downhill, so we should expect a negative slope.", "write": {"graph": {"xRange": [-4, 6], "yRange": [-1, 7], "points": [{"x": -2, "y": 5}, {"x": 4, "y": 2}], "drawLine": true, "showRiseRun": true}}}]}, {"title": "Use the rule", "pauseBefore": true, "beats": [{"say": "Use the rule: second point minus first point, on top and on bottom.", "write": {"math": "m = {2 − 5}/{4 − (−2)}"}}]}, {"title": "Work it out", "pauseBefore": true, "beats": [{"say": "On top, 2 minus 5 is negative 3: the line goes down 3.", "write": {"math": "2 − 5 = −3", "label": "rise"}}, {"say": "On the bottom, subtracting a negative is the same as adding. So 4 minus negative 2 is 4 plus 2, which is 6.", "write": {"math": "4 − (−2) = 4 + 2 = 6", "label": "run", "id": "run"}, "mark": {"circle": "run", "part": "(−2)"}}, {"say": "So the slope is negative 3 over 6.", "write": {"math": "m = {−3}/{6}"}}]}, {"title": "Simplify", "pauseBefore": true, "prompt": "Can negative 3 over 6 be simplified?", "beats": [{"say": "Both 3 and 6 divide by 3, so negative 3 over 6 simplifies to negative one half.", "write": {"answer": "m = −{1}/{2}"}}, {"say": "Negative, just as we expected: the line goes down 1 for every 2 steps to the right.", "write": {"note": "Negative slope: downhill"}}]}]}, {"id": "from-equation", "kind": "challenge", "title": "From an equation: 2x + 3y = 12", "verify": {"cases": [{"x": 0, "y": 4, "m": -0.6666666666666666}, {"x": 6, "y": 0, "m": -0.6666666666666666}, {"x": 3, "y": 2, "m": -0.6666666666666666}]}, "steps": [{"title": "The equation", "beats": [{"say": "Sometimes a line is given as an equation instead of two points. Here's one.", "write": {"math": "2x + 3y = 12"}}, {"say": "The trick is to rearrange it into the form y equals m x plus b. Then the number in front of x is the slope.", "speech": "The trick is to rearrange it into the form, y equals m x, plus b. Then the number in front of x is the slope.", "write": {"text": "Goal:  y = mx + b"}}]}, {"title": "Get the y term alone", "pauseBefore": true, "beats": [{"say": "First, get the y term alone. Subtract 2x from both sides.", "write": {"math": "2x + 3y − 2x = 12 − 2x"}}, {"say": "On the left, the 2x's cancel. On the right, we put the x term first, to match y equals m x plus b.", "speech": "On the left, the 2 x's cancel. On the right, we put the x term first, to match, y equals m x, plus b.", "write": {"math": "3y = −2x + 12"}}]}, {"title": "Divide by 3", "pauseBefore": true, "beats": [{"say": "Now y is multiplied by 3, so we divide every term by 3.", "write": {"math": "y = {−2x}/{3} + {12}/{3}"}}, {"say": "12 divided by 3 is 4.", "write": {"math": "y = −{2}/{3}x + 4"}}]}, {"title": "Read the slope", "pauseBefore": true, "beats": [{"say": "Now it matches y equals m x plus b. The number in front of x is negative two thirds, so that's the slope.", "speech": "Now it matches, y equals m x, plus b. The number in front of x is negative two thirds, so that's the slope.", "write": {"answer": "m = −{2}/{3}"}}]}, {"title": "Double-check", "pauseBefore": true, "prompt": "How could we double-check this slope?", "beats": [{"say": "Let's double-check with two points. When x is 0, y is 4. When x is 6, y is 0.", "write": {"graph": {"xRange": [-1, 7], "yRange": [-1, 5], "points": [{"x": 0, "y": 4}, {"x": 6, "y": 0}], "drawLine": true, "showRiseRun": true}}}, {"say": "Rise over run: 0 minus 4, over 6 minus 0. That's negative 4 over 6, which is negative two thirds. It matches.", "write": {"math": "m = {0 − 4}/{6 − 0} = −{4}/{6} = −{2}/{3}", "id": "chk"}, "mark": {"tick": "chk"}}]}]}]}}}</script>
+<script type="application/json" id="font">{"name":"EMS Tech","em":1000,"ascent":800,"cap":500,"x":300,"glyphs":{" ":{"a":378,"s":[]},"!":{"a":88,"s":[[122,116,118,598],[137,775,115,791]]},"\"":{"a":224,"s":[[142,28,139,211,148,239],[243,28,239,217,246,236]]},"#":{"a":677,"s":[[249,195,258,696],[447,170,472,690],[91,356,375,328,665,315],[123,554,400,516,665,491]]},"$":{"a":586,"s":[[561,208,356,217,246,242,151,290,110,340,107,387,135,435,205,454,384,454,510,441,583,460,598,501,583,548,504,595,419,639,296,661,154,668],[318,-16,387,854]]},"%":{"a":639,"s":[[224,179,158,195,142,255,148,290,176,312,249,309,306,277,312,217,284,192,224,179],[595,129,230,784],[523,649,501,712,523,762,570,765,617,759,674,715,674,665,652,639,598,633,523,649]]},"&":{"a":728,"s":[[750,491,690,567,605,636,488,712,375,768,271,797,186,794,142,772,145,709,170,655,334,438,400,318,416,252,425,183,410,135,381,113,337,120,280,151,239,202,220,246,217,334,233,403,277,469,315,516,391,586,498,677,602,734,662,759,687,759]]},"'":{"a":142,"s":[[148,189,107,321]]},"(":{"a":299,"s":[[299,-13,230,66,173,176,135,283,113,400,104,501,123,608,161,734,217,835]]},")":{"a":353,"s":[[113,12,208,91,268,189,321,315,343,419,346,513,331,605,293,687,265,740,195,819]]},"*":{"a":536,"s":[[324,381,410,132,372,372,573,312,365,403,416,646,315,441,176,633,290,394,135,271,324,356]]},"+":{"a":551,"s":[[306,321,318,494,337,674,346,746],[101,545,192,526,302,507,422,491,558,488]]},",":{"a":167,"s":[[158,750,113,850,85,888]]},"-":{"a":318,"s":[[110,567,227,548,309,539]]},".":{"a":110,"s":[[98,791,113,787]]},"/":{"a":488,"s":[[532,126,410,318,334,447,271,539,195,655,104,794]]},"0":{"a":646,"s":[[400,132,466,138,548,173,611,249,643,334,658,431,643,554,598,652,517,740,428,781,293,791,180,759,120,696,94,617,110,476,148,350,214,233,271,173,337,135,400,132]]},"1":{"a":239,"s":[[173,129,154,784]]},"2":{"a":551,"s":[[117,242,186,183,258,142,346,120,397,120,447,154,466,205,457,277,432,350,375,460,299,583,208,693,129,781,230,781,356,768,463,746,561,721]]},"3":{"a":523,"s":[[101,192,139,186,268,142,362,126,441,123,488,132,513,167,510,220,479,271,391,346,280,422,186,472,309,422,416,406,485,431,513,472,510,535,457,617,372,696,284,753,176,791,139,797]]},"4":{"a":517,"s":[[432,800,428,268,419,161,394,126,324,179,164,384,101,472,406,460,539,438]]},"5":{"a":548,"s":[[580,132,447,173,318,208,230,217,126,227,132,123,110,469,180,463,299,441,413,438,495,447,554,507,564,583,545,649,469,709,372,753,261,778,113,791,113,762]]},"6":{"a":671,"s":[[438,132,356,157,280,214,211,296,161,368,126,466,123,567,139,639,195,718,277,772,337,791,406,794,498,784,595,734,662,655,680,608,677,551,652,513,598,510,513,545,425,614,369,661,318,712,284,753]]},"7":{"a":567,"s":[[98,164,246,161,422,129,576,113,520,179,444,328,384,460,353,592,337,668,331,753]]},"8":{"a":658,"s":[[397,132,293,179,233,239,211,312,224,368,268,406,328,422,419,394,476,378,564,368,649,403,706,485,699,576,633,677,545,746,444,784,321,791,227,772,151,699,139,627,164,561,217,494,284,438,324,419,532,368,611,315,665,271,671,214,646,167,608,142,510,120,397,132]]},"9":{"a":532,"s":[[576,346,454,378,353,394,249,400,167,384,120,353,117,302,145,242,239,170,340,138,435,129,495,157,542,205,573,277,570,400,545,498,504,595,444,693,375,753,318,781]]},":":{"a":161,"s":[[120,457,142,460],[164,683,183,683]]},";":{"a":91,"s":[[94,469,110,469],[117,740,91,857,72,910,50,951]]},"<":{"a":504,"s":[[463,359,265,516,195,576,268,633,391,683,438,702,476,721]]},"=":{"a":498,"s":[[132,501,438,463],[139,642,334,614,460,592]]},">":{"a":498,"s":[[158,381,268,422,346,457,460,494,410,542,331,602,268,649,176,718]]},"?":{"a":517,"s":[[94,154,195,132,306,120,384,120,466,145,520,179,536,224,529,274,485,318,428,362,321,435,214,485,236,510,299,523,353,523],[321,781,346,781]]},"@":{"a":1137,"s":[[718,328,639,315,513,353,457,409,441,454,447,504,491,529,567,507,646,454,690,413,718,365,756,422,810,454,879,444,936,413,951,375,945,299,901,220,838,170,706,120,551,116,419,154,321,211,249,277,189,368,142,463,126,576,167,683,265,753,387,787,513,803,662,791,825,762,958,721,1062,665,1137,595]]},"A":{"a":674,"s":[[107,797,227,482,302,274,356,129,372,132,432,230,520,409,583,567,639,706,687,791],[195,557,312,532,447,491,561,469,668,444]]},"B":{"a":756,"s":[[135,145,139,431,151,608,173,794,334,781,504,743,639,690,734,630,750,570,728,507,639,457,545,444,438,431,315,441,180,454,372,403,495,350,580,299,608,249,602,195,570,170,491,135,378,116,265,113,94,123]]},"C":{"a":747,"s":[[580,154,542,120,447,107,328,145,220,220,154,315,120,397,104,488,101,583,151,671,214,737,290,772,391,784,513,765,611,715,696,649,756,598]]},"D":{"a":684,"s":[[123,126,126,800,217,787,328,753,444,693,539,627,614,551,674,463,693,390,684,309,617,230,507,170,400,142,290,135,208,145,126,164]]},"E":{"a":621,"s":[[539,132,129,145,126,491,548,444,129,491,142,778,627,746]]},"F":{"a":734,"s":[[759,138,542,151,394,176,258,189,154,211,135,120,167,271,195,428,195,516,132,545,252,498,482,460,693,425,249,498,195,523,192,791]]},"G":{"a":747,"s":[[548,120,457,129,359,176,287,239,230,299,170,406,129,520,123,624,142,699,189,753,280,791,375,775,488,721,561,668,617,614,630,589,636,397,331,450,743,381,639,400,639,844]]},"H":{"a":602,"s":[[154,123,142,457,142,611,164,800,145,472,91,491,220,466,365,450,548,441,548,126,545,520,558,671,573,750,592,787]]},"I":{"a":107,"s":[[129,129,126,390,123,523,126,636,126,778]]},"J":{"a":548,"s":[[532,129,539,491,532,627,510,712,479,756,416,781,340,778,268,765,183,737,126,693,88,655,82,627]]},"K":{"a":605,"s":[[142,145,126,378,123,532,123,791],[595,135,428,264,315,350,198,413,145,454,126,535,239,580,387,646,498,699,586,756,627,781]]},"L":{"a":617,"s":[[148,129,148,135,151,409,151,573,142,715,139,772,340,772,627,778]]},"M":{"a":841,"s":[[113,772,145,454,170,227,192,138,211,132,255,164,331,318,410,469,479,611,523,548,639,331,743,129,765,145,788,236,810,390,835,554,860,787]]},"N":{"a":655,"s":[[120,772,129,557,132,372,132,173,148,142,255,258,381,422,545,633,633,753,636,636,636,409,633,123]]},"O":{"a":693,"s":[[403,123,321,138,233,195,164,280,110,390,104,520,148,655,217,721,293,762,400,772,532,759,639,687,706,570,709,450,693,334,630,236,592,183,532,148,460,123,403,123]]},"P":{"a":677,"s":[[145,772,145,595,154,350,161,249,189,179,277,135,413,113,548,116,665,161,699,198,696,274,655,337,564,394,450,428,343,444,151,450]]},"Q":{"a":762,"s":[[633,693,677,642,712,535,724,397,702,277,627,189,510,132,403,135,306,176,239,242,173,337,139,447,113,554,145,683,217,750,302,794,403,809,488,797,561,768,643,702,747,768,586,658,441,526,422,523]]},"R":{"a":693,"s":[[123,135,132,447,139,778,148,378,129,195,230,135,350,116,447,129,523,132,580,145,614,179,624,220,573,261,482,296,397,334,302,365,145,413,139,438,255,501,346,564,485,646,699,787,721,791]]},"S":{"a":674,"s":[[630,135,501,157,369,192,249,227,198,268,173,299,164,328,189,372,321,416,444,460,570,510,639,548,680,583,677,617,624,680,501,743,356,791,249,797,173,787,129,765,113,734]]},"T":{"a":652,"s":[[76,129,268,138,438,148,605,148,684,129],[331,148,309,463,299,630,299,772]]},"U":{"a":580,"s":[[148,145,110,359,91,523,91,627,129,715,176,768,290,778,400,728,488,646,542,494,567,362,561,138,561,775]]},"V":{"a":633,"s":[[85,138,365,756,403,762,526,450,668,129]]},"W":{"a":1017,"s":[[110,129,372,768,450,589,598,249,639,290,709,400,819,624,895,765,945,624,989,431,1040,138]]},"X":{"a":639,"s":[[104,132,284,378,510,614,665,756],[649,116,419,409,261,598,132,765,123,768]]},"Y":{"a":536,"s":[[110,129,180,192,274,299,416,454,536,129,567,101,539,129,403,501,315,781]]},"Z":{"a":658,"s":[[123,132,684,129,602,255,384,516,192,743,173,765,274,791,384,794,709,775]]},"[":{"a":450,"s":[[375,-47,123,12,139,472,170,863,438,822]]},"\\":{"a":517,"s":[[85,211,277,485,416,668,523,787]]},"]":{"a":576,"s":[[101,35,249,6,422,-16,479,-22,488,290,498,504,507,743,513,850,416,872,299,885,205,891]]},"^":{"a":293,"s":[[104,460,129,409,217,346,274,381,340,454]]},"_":{"a":740,"s":[[142,797,306,768,479,756,731,734]]},"`":{"a":142,"s":[[104,195,170,249]]},"a":{"a":532,"s":[[536,523,479,649,387,734,321,772,258,794,170,784,123,753,110,655,158,557,220,463,321,394,397,359,454,359,523,372,536,419,548,797]]},"b":{"a":589,"s":[[145,129,151,759,198,778,280,762,403,712,554,592,614,488,636,406,617,362,570,343,460,353,362,419,255,494,158,633]]},"c":{"a":602,"s":[[536,384,504,356,410,346,309,384,224,447,132,567,104,693,164,765,287,803,419,797,513,775,614,721]]},"d":{"a":558,"s":[[554,148,539,413,532,583,539,721,542,781,536,617,444,715,296,781,192,787,120,746,98,639,151,535,280,447,397,428,485,441,542,501]]},"e":{"a":532,"s":[[139,504,265,501,410,498,504,482,520,447,507,413,425,340,321,340,227,375,161,435,113,557,98,630,94,680,148,750,236,794,337,787,444,762,520,724,548,690]]},"f":{"a":602,"s":[[611,258,523,164,419,116,350,110,268,164,230,249,230,340,246,425,280,617,293,775,268,545,82,573,435,526,598,504]]},"g":{"a":551,"s":[[554,539,488,652,369,746,239,794,148,794,120,746,158,627,252,485,359,397,428,362,498,372,554,416,570,863,558,1014,523,1109,479,1172,438,1206,384,1216,343,1219,230,1216]]},"h":{"a":517,"s":[[139,132,129,444,139,794,164,529,243,428,334,372,416,375,472,422,529,529,539,633,542,772]]},"i":{"a":252,"s":[[180,164,198,164],[205,353,214,756,233,775]]},"j":{"a":167,"s":[[72,167,88,145],[94,309,94,488,107,696,117,995,107,1112,76,1159,38,1172,9,1172,-72,1153,-123,1112]]},"k":{"a":501,"s":[[91,126,110,507,110,787,117,554,205,479,432,328,126,542,246,630,517,778]]},"l":{"a":202,"s":[[167,110,176,551,183,759]]},"m":{"a":847,"s":[[123,337,129,797,167,482,230,387,340,340,406,337,450,365,485,450,472,797,507,476,583,390,690,340,781,340,838,365,850,444,854,592,860,787]]},"n":{"a":485,"s":[[91,350,94,781,91,476,208,400,321,346,394,340,447,346,482,384,507,494,504,791]]},"o":{"a":554,"s":[[346,331,220,387,154,482,110,576,132,702,173,772,306,794,416,765,529,693,592,576,570,431,520,375,463,340,346,331]]},"p":{"a":517,"s":[[107,359,113,1178,110,422,224,359,353,331,498,353,545,422,536,529,491,602,400,680,306,728,117,775]]},"q":{"a":517,"s":[[526,394,498,346,428,337,302,387,211,472,148,573,117,665,126,750,208,797,299,791,406,743,463,687,501,620,529,447,545,1206]]},"r":{"a":523,"s":[[129,331,117,784,148,529,224,431,321,375,400,343,435,340,539,350,551,359]]},"s":{"a":466,"s":[[501,372,469,340,375,340,268,362,170,413,129,479,129,551,170,583,261,583,359,564,422,567,472,586,504,614,495,661,397,737,271,772,198,800,167,797]]},"t":{"a":419,"s":[[277,129,293,794,284,422,91,422,450,419]]},"u":{"a":501,"s":[[135,340,110,485,101,652,139,750,217,791,350,781,425,734,466,715,507,658,536,598,513,328,545,787]]},"v":{"a":539,"s":[[123,334,337,743,362,784,425,633,561,350]]},"w":{"a":775,"s":[[110,340,180,564,249,702,296,775,315,762,403,488,419,428,460,457,621,753,662,778,806,343]]},"x":{"a":485,"s":[[104,353,321,586,523,787,315,586,485,353,321,589,195,731,126,797]]},"y":{"a":589,"s":[[113,375,438,838,617,365,290,1225]]},"z":{"a":504,"s":[[120,346,132,346,520,350,539,365,438,479,255,642,145,750,135,781,239,781,532,781,558,791]]},"{":{"a":350,"s":[[419,-22,369,-19,312,12,280,69,271,145,277,274,271,293,189,362,161,397,158,438,176,482,255,542,299,580,302,706,321,813,365,869,416,898,463,904]]},"|":{"a":139,"s":[[139,85,148,838]]},"}":{"a":413,"s":[[154,-22,233,-3,284,47,299,179,287,302,369,353,425,400,438,444,406,469,284,564,287,661,277,775,239,841,192,876,110,901]]},"~":{"a":450,"s":[[110,516,148,457,192,425,227,425,280,463,346,516,397,507,438,491,491,413]]},"²":{"a":276,"s":[[200,-109,235,-139,271,-159,315,-170,340,-170,365,-153,375,-128,370,-91,358,-55,329,0,291,61,246,116,206,161,257,161,320,154,373,143,422,131]]},"·":{"a":132,"s":[[193,486,212,482]]},"×":{"a":485,"s":[[104,353,321,586,523,787,315,586,485,353,321,589,195,731,126,797]]},"÷":{"a":811,"s":[[520,350,535,346],[508,602,524,598],[281,472,578,454,787,444]]}}}</script>
+<script>/* Ink: turns lesson text into pen strokes.
+ *
+ * Everything on the board is a list of strokes, in the order a hand would draw
+ * them. This file only does geometry: it never touches the page, so the same
+ * code runs in the browser (it defines a global called Ink) and in the tests
+ * (node: const Ink = require('./ink.js')).
+ *
+ * THE BASIC SHAPES
+ *   stroke  {pts: [x0,y0, x1,y1, ...], color, width}
+ *             One pen-down line. color is a name ('ink', 'blue', 'red', 'green'),
+ *             never a CSS colour, so the theme can choose the real one.
+ *   box     {x, y, w, h}        x,y is the top left corner. y grows downwards.
+ *   layout  {strokes, w, h, plain, boxes, lines, x, y, size}   from layoutText
+ *   ink     {strokes, lengths, starts, ends, total}            from make
+ *
+ * TEXT
+ *   Ink.setFont(fontJson)            Call once first, with web/font.json.
+ *   Ink.layoutText(markup, {size, maxWidth, color, width, seed, hang}) -> layout
+ *       size      em size in board units, like CSS font-size. Capitals and digits
+ *                 are about 0.66 x size tall, a line of text is 1.23 x size.
+ *       maxWidth  wrap at spaces to stay within this width, if possible at a wide
+ *                 gap (3+ spaces) or at least not inside brackets. A single word (or
+ *                 fraction) that is wider than maxWidth is not broken.
+ *       color     default 'ink'.
+ *       width     line thickness. Default Ink.penWidth(size).
+ *       seed      any string. Same text + same seed = exactly the same wobble,
+ *                 whatever the size or wrapping. Default: the text itself.
+ *       hang      indent for the 2nd line onwards, in board units. Default 0.
+ *     Result:
+ *       plain     the text without markup. A fraction {top}/{bottom} becomes
+ *                 "top/bottom": "−{2}/{3}x" gives "−2/3x".
+ *       boxes     boxes[i] is the box around the ink of plain[i]. The "/" of a
+ *                 fraction is its bar. A space gets a box as wide as the gap.
+ *       lines     [{y, h, baseline, axis}] one per line. axis is the height of
+ *                 the minus sign and the fraction bar.
+ *       x, y      where the layout is on the board (0,0 until it is moved).
+ *   Ink.partBoxes(layout, part, all) -> [box]
+ *       Boxes around the first match of part (or every match, if all is true).
+ *       part may contain fraction markup. No part, or no match: the whole layout.
+ *   Ink.plainText(markup) -> string  Same rule as layout.plain.
+ *   Ink.missing(text) -> [chars]     Characters we can't draw (they leave a gap).
+ *   Ink.penWidth(size) -> number     Line thickness for text of that size.
+ *
+ * MARKS   All return [stroke]. seed is any string. opts: {color, width}.
+ *   Ink.circle(box, seed, opts)      Loop around the box, ends overlap. red
+ *   Ink.strike(box, seed, opts)      Line through the box. red
+ *   Ink.tick(box, seed, opts)        Check mark just right of the box. green
+ *   Ink.underline(box, seed, opts)   Line just below the box. blue
+ *   Ink.badge(n, cx, cy, r, opts)    Step number in a circle. green
+ *
+ * DRAWING OVER TIME
+ *   Ink.make(strokes) -> ink         Measures the strokes. Moving between strokes
+ *                                    with the pen lifted also takes some time.
+ *   Ink.at(ink, p) -> {done, partial, pen: [x,y], down}      p goes 0..1
+ *       Strokes 0..done-1 are complete. Stroke number `done` is drawn up to the
+ *       fraction `partial` of its length. down is false while the pen is lifted.
+ *       pen is null only if there are no strokes.
+ *   Ink.pointAt(stroke, f) -> [x,y]  The point a fraction f along a stroke.
+ *
+ * HELPERS
+ *   Ink.path(stroke) -> string       'M.. L..' for the d attribute of an SVG path.
+ *   Ink.translate(strokes, dx, dy) and Ink.scale(strokes, k, cx, cy) -> new strokes
+ *   Ink.move(layout, dx, dy) -> layout   Moves strokes, boxes and lines together.
+ *   Ink.bounds(strokes) -> box or null   Ignores line thickness.
+ *
+ * A WHOLE BOARD
+ *   Ink.layoutSegment(segment, {w, h, portrait}) ->
+ *     {fs, fits, title, items, badges, marks}
+ *       fs      how much the text was scaled to fit. fits is false if even the
+ *               smallest size was too big (the tests make sure this never happens).
+ *       title   {ink, box, layout}                  includes the underline
+ *       items   [{id, step, first, kind, write, box, ink, layout}]
+ *                 kind is math, answer, note, text, rule or graph. first is true
+ *                 for the first item of its step. A graph only reserves its box:
+ *                 its ink and layout are null. write is the lesson's own data.
+ *       badges  [{step, box, ink}]                  steps 1 and up
+ *       marks   [{id, step, target, kind, color, ink}]    target is an item id
+ *     Everything is in board units. The ids are the ones LessonPlayer.board()
+ *     uses: segment-step-beat, plus "-m" for a mark.
+ */
+var Ink = (() => {
+  'use strict';
+
+  /* ---------- Sizes, in font units (1000 units = 1 em = `size`) ----------
+     Heights are measured down from the top of the line. */
+  const BASELINE = 800;       // letters stand on this
+  const BOTTOM = 1230;        // the tails of g and y reach here
+  const AXIS = 520;           // the middle of + − = and the fraction bar
+  const FRACTION_SCALE = 0.7; // digits in a fraction, compared with normal ones
+  const FRACTION_GAP = 135;   // space between the bar and the digits
+  const SPACE = 300;          // the font's own space is a bit wide for maths
+  const TRACKING = 22;        // extra room after every character
+  const THIN = 0.82;          // thinner line for small digits, so they stay clear
+  const FALLBACK_ADVANCE = 500;
+  const LIFT_COST = 0.3;      // moving with the pen up, compared with drawing
+
+  let font = null;
+  const setFont = json => { font = json; };
+
+  /* ---------- Repeatable randomness ----------
+     The same seed always gives the same numbers, so writing doesn't change
+     shape when the board is laid out again. Returns a function giving -1..1. */
+  function wobbler(seed) {
+    let h = 2166136261;
+    for (const ch of String(seed)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+    return () => {
+      h = (h + 0x6D2B79F5) | 0;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296 * 2 - 1;
+    };
+  }
+
+  /* ---------- Characters ----------
+     A glyph is {a: how far to move on, s: [strokes]}, as in font.json. */
+
+  // Symbols the font lacks, or draws badly for maths (its × is the letter x).
+  const DRAWN = {
+    '−': {a: 551, s: [[95, 526, 290, 516, 495, 521]]},
+    '→': {a: 760, s: [[70, 526, 350, 516, 660, 520], [510, 395, 665, 520, 520, 650]]},
+    '×': {a: 500, s: [[115, 385, 385, 655], [385, 385, 115, 655]]},
+    '÷': {a: 551, s: [[95, 526, 290, 516, 495, 521], [288, 345, 302, 351], [288, 685, 302, 691]]},
+    '·': {a: 190, s: [[86, 514, 102, 520]]},
+  };
+  // Characters written the same way as another one.
+  const SAME_AS = {'’': "'", '‘': "'", '“': '"', '”': '"', '–': '−', '—': '−', '\u00a0': ' '};
+  const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹', LOWERED = '₀₁₂₃₄₅₆₇₈₉';
+
+  // A small copy of a glyph, moved down by dy.
+  const small = (glyph, k, dy) => ({thin: true, a: glyph.a * k + 30, s: glyph.s.map(s => s.map((v, i) => i % 2 ? v * k + dy : v * k))});
+
+  function glyphFor(ch) {
+    if (!font) throw new Error('Ink.setFont(font) must be called first');
+    ch = SAME_AS[ch] || ch;
+    if (ch === ' ') return {a: SPACE, s: []};
+    if (DRAWN[ch]) return DRAWN[ch];
+    if (RAISED.includes(ch)) return small(font.glyphs[RAISED.indexOf(ch)], 0.55, -30);
+    if (LOWERED.includes(ch)) return small(font.glyphs[LOWERED.indexOf(ch)], 0.5, 520);
+    return font.glyphs[ch] || null;
+  }
+
+  const missing = text => [...new Set(plainText(text))].filter(ch => !glyphFor(ch));
+  const penWidth = size => Math.max(3, size * 0.072);
+
+  /* ---------- Small geometry helpers ---------- */
+  const translate = (strokes, dx, dy) => strokes.map(s => ({...s, pts: s.pts.map((v, i) => v + (i % 2 ? dy : dx))}));
+  const scale = (strokes, k, cx = 0, cy = 0) => strokes.map(s => ({...s, pts: s.pts.map((v, i) => i % 2 ? cy + (v - cy) * k : cx + (v - cx) * k)}));
+  const moveBox = (b, dx, dy) => ({...b, x: b.x + dx, y: b.y + dy});
+  const move = (layout, dx, dy) => ({
+    ...moveBox(layout, dx, dy),
+    strokes: translate(layout.strokes, dx, dy),
+    boxes: layout.boxes.map(b => moveBox(b, dx, dy)),
+    lines: layout.lines.map(l => ({...l, y: l.y + dy, baseline: l.baseline + dy, axis: l.axis + dy})),
+  });
+
+  function bounds(strokes) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const {pts} of strokes) for (let i = 0; i < pts.length; i += 2) {
+      x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]);
+      y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]);
+    }
+    return x0 === Infinity ? null : {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
+  }
+
+  function union(boxes) {
+    const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y));
+    return {x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y};
+  }
+
+  /* ---------- Markup: {top}/{bottom} is a stacked fraction ----------
+     Returns a list of characters and {top, bottom} pairs. */
+  function parse(markup) {
+    const out = [];
+    // The text between the { at `from` and its matching }, and where it ends.
+    const group = from => {
+      if (markup[from] !== '{') return null;
+      for (let j = from, depth = 0; j < markup.length; j++) {
+        if (markup[j] === '{') depth++;
+        if (markup[j] === '}' && --depth === 0) return {inside: markup.slice(from + 1, j), end: j + 1};
+      }
+      return null;
+    };
+    for (let i = 0; i < markup.length;) {
+      const top = group(i), bottom = top && markup[top.end] === '/' && group(top.end + 1);
+      if (bottom) { out.push({top: top.inside, bottom: bottom.inside}); i = bottom.end; }
+      else out.push(markup[i++]);
+    }
+    return out;
+  }
+  const plainText = markup => parse(String(markup)).map(p => p.top == null ? p : `${plainText(p.top)}/${plainText(p.bottom)}`).join('');
+
+  /* ---------- Text ----------
+     First every character or fraction becomes a "piece", drawn as if its
+     baseline were at 0,0. Then the pieces are placed one after another. */
+  function characterPiece(ch, size, style, seed) {
+    const u = size / 1000, glyph = glyphFor(ch) || {a: FALLBACK_ADVANCE, s: []}, advance = (glyph.a + TRACKING) * u;
+    if (glyph.thin) style = {...style, width: style.width * THIN};
+    // No two hand-written letters are alike: nudge, tilt and resize a little.
+    const wobble = wobbler(seed), dx = wobble() * 9, dy = wobble() * 11, tilt = wobble() * 0.028, k = 1 + wobble() * 0.025;
+    const cos = Math.cos(tilt) * k, sin = Math.sin(tilt) * k, midX = glyph.a / 2, midY = AXIS;
+    const strokes = glyph.s.map(s => {
+      const pts = [];
+      for (let i = 0; i < s.length; i += 2) {
+        const x = s[i] - midX, y = s[i + 1] - midY;
+        pts.push((midX + x * cos - y * sin + dx) * u, (midY + x * sin + y * cos + dy - BASELINE) * u);
+      }
+      return {pts, ...style};
+    });
+    const blank = {x: 0, y: (AXIS - BASELINE) * u, w: advance, h: (BASELINE - AXIS) * u};
+    const box = bounds(strokes) || blank;   // a tilted bracket can be a little taller than the line
+    return {space: ch === ' ', plain: ch, advance, strokes, boxes: [box],
+      up: Math.max(BASELINE * u, -box.y), down: Math.max((BOTTOM - BASELINE) * u, box.y + box.h)};
+  }
+
+  function fractionPiece(part, size, style, seed) {
+    const u = size / 1000, axis = (AXIS - BASELINE) * u, gap = FRACTION_GAP * u, side = 70 * u;
+    const inner = {size: size * FRACTION_SCALE, color: style.color, width: style.width * THIN};
+    let top = layoutText(part.top, {...inner, seed: seed + 'top'}), bottom = layoutText(part.bottom, {...inner, seed: seed + 'bottom'});
+    const topInk = bounds(top.strokes) || top, bottomInk = bounds(bottom.strokes) || bottom;
+    const barW = Math.max(topInk.w, bottomInk.w) + 160 * u, middle = side + barW / 2;
+    // Use the real ink, not the line height, so the digits sit close to the bar.
+    top = move(top, middle - topInk.x - topInk.w / 2, axis - gap - topInk.y - topInk.h);
+    bottom = move(bottom, middle - bottomInk.x - bottomInk.w / 2, axis + gap - bottomInk.y);
+    const wobble = wobbler(seed + 'bar');
+    const bar = {pts: [side, axis + wobble() * 8 * u, middle, axis + wobble() * 8 * u, side + barW, axis + wobble() * 8 * u], ...style};
+    return {space: false, plain: `${top.plain}/${bottom.plain}`, advance: barW + 2 * side,
+      up: topInk.h + gap - axis + 40 * u, down: bottomInk.h + gap + axis + 40 * u,
+      strokes: [...top.strokes, bar, ...bottom.strokes], boxes: [...top.boxes, bounds([bar]), ...bottom.boxes]};
+  }
+
+  function layoutText(markup, {size, maxWidth = Infinity, color = 'ink', width = penWidth(size), seed = markup, hang = 0}) {
+    const u = size / 1000, style = {color, width}, slack = 60 * u;   // slack: ink may lean out past its advance
+    const pieces = parse(String(markup)).map((p, i) => p.top == null ? characterPiece(p, size, style, seed + ':' + i) : fractionPiece(p, size, style, seed + ':' + i));
+
+    // Place the pieces line by line. p.x is where each one goes.
+    const rows = [];
+    for (let start = 0; start < pieces.length || !rows.length;) {
+      const room = maxWidth - slack;
+      let x = rows.length ? hang : 0, end = start, brk = null, depth = 0;
+      // Go right until something sticks out, remembering the best space to break at.
+      for (; end < pieces.length; end++) {
+        const p = pieces[end];
+        if (p.space && end > start && !pieces[end - 1].space) {
+          let gap = 1;
+          while (pieces[end + gap]?.space) gap++;
+          // A wide gap is best, then an ordinary space, then one just after a sign
+          // like = or +, then one inside brackets. Later is better.
+          const rank = gap >= 3 ? 3 : depth > 0 ? 0 : '+−=×÷·→'.includes(pieces[end - 1].plain) ? 1 : 2;
+          if (end + gap < pieces.length && (!brk || rank >= brk.rank)) brk = {rank, at: end, next: end + gap};
+        }
+        if (!p.space && x + p.advance > room && brk) break;
+        if (p.plain === '(') depth++;
+        if (p.plain === ')') depth--;
+        p.x = x; x += p.advance;
+      }
+      if (end < pieces.length) {                 // break: the spaces there shrink to nothing
+        for (let i = brk.at; i < brk.next; i++) { pieces[i].x = pieces[brk.at].x; pieces[i].collapsed = true; }
+        end = brk.next;
+      }
+      rows.push({pieces: pieces.slice(start, end)});
+      start = end;
+    }
+
+    // Stack the lines. A line with a fraction is taller.
+    const out = {strokes: [], w: 0, h: 0, plain: pieces.map(p => p.plain).join(''), boxes: [], lines: [], x: 0, y: 0, size};
+    for (const row of rows) {
+      const up = Math.max(BASELINE * u, ...row.pieces.map(p => p.up)), down = Math.max((BOTTOM - BASELINE) * u, ...row.pieces.map(p => p.down));
+      const baseline = out.h + up;
+      for (const p of row.pieces) {
+        out.strokes.push(...translate(p.strokes, p.x, baseline));
+        for (const b of p.boxes) out.boxes.push(moveBox(p.collapsed ? {...b, x: 0, w: 0} : b, p.x, baseline));
+        if (!p.collapsed) out.w = Math.max(out.w, p.x + p.advance);
+      }
+      out.lines.push({y: out.h, h: up + down, baseline, axis: baseline + (AXIS - BASELINE) * u});
+      out.h += up + down;
+    }
+    const ink = bounds(out.strokes);
+    if (ink) out.w = Math.max(out.w, ink.x + ink.w);
+    return out;
+  }
+
+  function partBoxes(layout, part, all = false) {
+    const found = [], text = part ? plainText(part) : '';
+    if (text) for (let at = layout.plain.indexOf(text); at >= 0; at = layout.plain.indexOf(text, at + text.length)) {
+      found.push(union(layout.boxes.slice(at, at + text.length)));
+      if (!all) break;
+    }
+    return found.length ? found : [{x: layout.x, y: layout.y, w: layout.w, h: layout.h}];
+  }
+
+  /* ---------- Marks ---------- */
+  // Points along a smooth bend from a to b, pulled towards c.
+  function bend(a, c, b, n = 10) {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, s = 1 - t;
+      pts.push(s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]);
+    }
+    return pts;
+  }
+
+  // An oval, a bit uneven and slightly squared off (so it hugs text), that drifts outwards so its ends cross instead of meeting.
+  function loop(cx, cy, rx, ry, wobble, square = 1) {
+    const soften = v => Math.sign(v) * Math.abs(v) ** square;   // 1 = true oval, smaller = squarer
+    const n = 48, pts = [], phase = wobble() * 3, start = -1.9 + wobble() * 0.15, turn = Math.PI * 2 + 0.45;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, a = start + t * turn, k = 0.98 + 0.05 * t + 0.015 * Math.sin(2 * a + phase);
+      pts.push(cx + soften(Math.cos(a)) * rx * k, cy + soften(Math.sin(a)) * ry * k);
+    }
+    return pts;
+  }
+
+  function circle(b, seed, {color = 'red', width = 4.5} = {}) {
+    return [{pts: loop(b.x + b.w / 2, b.y + b.h / 2, b.w / 2 + 10, b.h / 2 + 13, wobbler(seed), 0.72), color, width}];
+  }
+  function strike(b, seed, {color = 'red', width = 4.5} = {}) {
+    const wobble = wobbler(seed), y = b.y + b.h * 0.45;
+    return [{pts: bend([b.x - 8, y + 4 + wobble() * 3], [b.x + b.w / 2, y - 5], [b.x + b.w + 10, y + wobble() * 3]), color, width}];
+  }
+  // The tick is as tall as a line of text, within reason. Its right edge is at most TICK_ROOM away.
+  const TICK_ROOM = 85;
+  function tick(b, seed, {color = 'green', width = 6} = {}) {
+    const wobble = wobbler(seed), k = Math.min(1.1, Math.max(0.6, b.h / 75)), x = b.x + b.w + 24, y = b.y + b.h * 0.42;
+    const low = [x + 15 * k, y + 20 * k + wobble() * 2];
+    return [{pts: [...bend([x, y], [x + 9 * k, y + 8 * k], low, 4), ...bend(low, [x + 26 * k, y - 8 * k], [x + 50 * k, y - 28 * k + wobble() * 3], 8).slice(2)], color, width}];
+  }
+  function underline(b, seed, {color = 'blue', width = 4.5} = {}) {
+    const wobble = wobbler(seed), y = b.y + b.h + 4;
+    return [{pts: bend([b.x - 2, y + wobble()], [b.x + b.w / 2, y + 5 + wobble() * 3], [b.x + b.w + 4, y + wobble() * 2], 14), color, width}];
+  }
+  function badge(n, cx, cy, r, {color = 'green', width = 3.5} = {}) {
+    const digits = layoutText(String(n), {size: r * (n > 9 ? 1.3 : 1.65), color, width, seed: 'badge' + n}).strokes, b = bounds(digits);
+    return [{pts: loop(cx, cy, r, r, wobbler('badge' + n)), color, width},
+      ...translate(digits, cx - b.x - b.w / 2, cy - b.y - b.h / 2)];
+  }
+  // A wobbly rounded rectangle, for the box around a rule.
+  function frame(b, seed, {color = 'red', width = 4} = {}) {
+    const wobble = wobbler(seed), r = 18, x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h, j = () => wobble() * 3;
+    return [{pts: [
+      ...bend([x0 + r, y0 + 3], [(x0 + x1) / 2, y0 + 2 + j()], [x1 - r, y0 + 2], 12), ...bend([x1 - r, y0 + 2], [x1 - 2, y0 + 2], [x1 - 2, y0 + r], 6),
+      ...bend([x1 - 2, y0 + r], [x1 - 4 + j(), (y0 + y1) / 2], [x1 - 3, y1 - r], 8), ...bend([x1 - 3, y1 - r], [x1 - 3, y1 - 2], [x1 - r, y1 - 2], 6),
+      ...bend([x1 - r, y1 - 2], [(x0 + x1) / 2, y1 - 4 + j()], [x0 + r, y1 - 3], 12), ...bend([x0 + r, y1 - 3], [x0 + 2, y1 - 3], [x0 + 2, y1 - r], 6),
+      ...bend([x0 + 2, y1 - r], [x0 + 4 + j(), (y0 + y1) / 2], [x0 + 3, y0 + r], 8), ...bend([x0 + 3, y0 + r], [x0 + 3, y0 + 1], [x0 + r + 14, y0 + 1], 6),
+    ], color, width}];
+  }
+
+  /* ---------- Drawing over time ----------
+     Think of the ink as one long journey for the pen. starts[i] and ends[i] say
+     how far along the journey stroke i begins and ends. The gaps between are
+     the pen moving through the air. */
+  const lengthOf = pts => { let sum = 0; for (let i = 2; i < pts.length; i += 2) sum += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]); return sum; };
+
+  function make(strokes) {
+    const ink = {strokes, lengths: [], starts: [], ends: [], total: 0};
+    strokes.forEach((s, i) => {
+      if (i) { const a = strokes[i - 1].pts, b = s.pts; ink.total += LIFT_COST * Math.hypot(b[0] - a[a.length - 2], b[1] - a[a.length - 1]); }
+      const length = lengthOf(s.pts);
+      ink.lengths.push(length);
+      ink.starts.push(ink.total);
+      ink.total += Math.max(length, s.width || 1);   // a dot has almost no length, but still takes a moment
+      ink.ends.push(ink.total);
+    });
+    return ink;
+  }
+
+  function pointAt(stroke, f) {
+    const {pts} = stroke, last = pts.length - 2;
+    if (f >= 1) return [pts[last], pts[last + 1]];
+    let left = Math.max(0, f) * lengthOf(pts);
+    for (let i = 0; i < last; i += 2) {
+      const d = Math.hypot(pts[i + 2] - pts[i], pts[i + 3] - pts[i + 1]);
+      if (left <= d && d > 0) return [pts[i] + (pts[i + 2] - pts[i]) * left / d, pts[i + 1] + (pts[i + 3] - pts[i + 1]) * left / d];
+      left -= d;
+    }
+    return [pts[last], pts[last + 1]];
+  }
+
+  function at(ink, p) {
+    const {strokes, starts, ends, total} = ink, n = strokes.length;
+    if (!n) return {done: 0, partial: 0, pen: null, down: false};
+    if (!(p > 0)) return {done: 0, partial: 0, pen: pointAt(strokes[0], 0), down: false};
+    if (p >= 1) return {done: n, partial: 0, pen: pointAt(strokes[n - 1], 1), down: false};
+    const here = p * total;
+    let i = 0, hi = n - 1;                      // find the first stroke that isn't finished
+    while (i < hi) { const mid = (i + hi) >> 1; if (ends[mid] <= here) i = mid + 1; else hi = mid; }
+    if (here < starts[i]) {                     // in the air, on the way to stroke i
+      const from = pointAt(strokes[i - 1], 1), to = pointAt(strokes[i], 0), t = (here - ends[i - 1]) / (starts[i] - ends[i - 1]);
+      return {done: i, partial: 0, pen: [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t], down: false};
+    }
+    const partial = Math.min(1, (here - starts[i]) / (ends[i] - starts[i]));
+    return {done: i, partial, pen: pointAt(strokes[i], partial), down: true};
+  }
+
+  function path(stroke) {
+    let d = '';
+    for (let i = 0; i < stroke.pts.length; i += 2) d += `${i ? 'L' : 'M'}${stroke.pts[i].toFixed(1)} ${stroke.pts[i + 1].toFixed(1)}`;
+    return d;
+  }
+
+  /* ---------- A whole board ---------- */
+  const TITLE_SIZE = 72;
+  const TEXT = {                                 // size at fs = 1, and marker colour
+    math: {size: 64, color: 'ink'}, answer: {size: 68, color: 'green'}, note: {size: 42, color: 'blue'},
+    text: {size: 46, color: 'ink'}, rule: {size: 54, color: 'ink'},
+  };
+  const NOTE_INDENT = 26, BADGE_R = 24, BADGE_LEFT = 52;   // a badge sits this far left of its column
+  const kindOf = write => ['graph', 'math', 'answer', 'note', 'text', 'rule'].find(k => write[k] != null);
+
+  // Writes one item with its top left corner at 0,0. `room` is the widest it may be.
+  function writeItem(item, fs, room) {
+    const {kind, write, id} = item, {size, color} = TEXT[kind], opts = {size: size * fs, color, seed: id};
+    if (kind === 'math') return finish(layoutText(write.label ? `${write.label} = ${write.math}` : write.math, opts));
+    if (kind === 'answer') return finish(layoutText(write.answer, opts));
+    if (kind === 'text') return finish(layoutText(write.text, {...opts, maxWidth: room}));
+    if (kind === 'note') return finish(layoutText('→ ' + write.note, {...opts, maxWidth: room, hang: layoutText('→ ', opts).w}));
+    // A rule: a small red caption, the rule itself, then a box around both.
+    const padX = 26, padY = 13, caption = move(layoutText('The rule', {size: size * fs * 0.6, color: 'red', seed: id + 'caption'}), padX, padY);
+    const body = move(layoutText(write.rule, {...opts, maxWidth: room - 2 * padX}), padX, padY + caption.h + 6);
+    const box = {x: 0, y: 0, w: Math.max(body.w, caption.w) + 2 * padX, h: body.y + body.h + padY};
+    return {layout: body, box, strokes: [...caption.strokes, ...body.strokes, ...frame(box, id + 'frame')]};
+    function finish(layout) { return {layout, box: {x: 0, y: 0, w: layout.w, h: layout.h}, strokes: layout.strokes}; }
+  }
+
+  // The graph's box: the right shape for its axes. On a wide board it has the right
+  // column to itself, so it stays big even when the text has to shrink.
+  function graphSize(graph, fs, colW, portrait) {
+    const pad = 1.6, ratio = (graph.yRange[1] - graph.yRange[0] + pad) / (graph.xRange[1] - graph.xRange[0] + pad);
+    const [maxW, maxH] = portrait ? [Math.min(colW, 760 * fs), 520 * fs] : [Math.min(colW, 600), 540];
+    const h = Math.min(maxW * ratio, maxH);
+    return {w: h / ratio, h};
+  }
+
+  /* Items flow down the left column, then into the right one. A graph goes at the
+     top of the right column (on a tall board: in line with the text). If anything
+     sticks out, everything is tried again slightly smaller. */
+  function layoutSegment(segment, dims) {
+    const {w: W, h: H, portrait} = dims;
+    const columns = portrait ? [{x: 120, w: 820}] : [{x: 130, w: 690}, {x: 900, w: 670}];
+    const top = 150, bottom = H - 45, last = columns.length - 1;
+
+    // Title, as big as fits on one line, and its underline.
+    const titleAt = size => layoutText(segment.title, {size, seed: segment.id + 'title'});
+    const wide = titleAt(TITLE_SIZE).w, room = W - 140;
+    const titleText = move(titleAt(TITLE_SIZE * Math.min(1, room / wide)), 70, 28);
+    const line = underline({x: 70, y: 0, w: titleText.w, h: titleText.lines[0].baseline + 32}, segment.id + 'underline', {color: 'ink', width: 4});
+    const title = {ink: make([...titleText.strokes, ...line]), box: union([titleText, bounds(line)]), layout: titleText};
+
+    // What has to be written, and which mark goes with which item.
+    const list = [], marks = [], byName = {};
+    segment.steps.forEach((step, s) => {
+      let first = true;
+      step.beats.forEach((beat, b) => {
+        const id = `${segment.id}-${s}-${b}`;
+        if (beat.write) {
+          const item = {id, step: s, first, kind: kindOf(beat.write), write: beat.write};
+          list.push(item); first = false;
+          if (beat.write.id) byName[beat.write.id] = item;
+        }
+        if (beat.mark) { const kind = ['circle', 'strike', 'tick', 'underline'].find(k => beat.mark[k]); marks.push({id: id + '-m', step: s, kind, mark: beat.mark}); }
+      });
+    });
+    const ticked = new Set(marks.filter(m => m.kind === 'tick').map(m => byName[m.mark.tick]));
+
+    // One attempt at a given text scale.
+    function attempt(fs) {
+      const gap = 12 * fs, y = columns.map(() => top), items = [];
+      let column = 0, fits = true;
+      const place = (item, col, size, piece) => {
+        const dx = columns[col].x + (item.kind === 'note' ? NOTE_INDENT : 0) + (item.kind === 'graph' ? (columns[col].w - size.w) / 2 : 0), dy = y[col];
+        y[col] += size.h + gap;
+        if (y[col] - gap > bottom) fits = false;
+        items.push({...item, col, box: {x: dx, y: dy, w: size.w, h: size.h},
+          ink: piece ? make(translate(piece.strokes, dx, dy)) : null, layout: piece ? move(piece.layout, dx, dy) : null});
+      };
+      const graph = item => place(item, last, graphSize(item.write.graph, fs, columns[last].w, portrait), null);
+      if (!portrait) list.filter(i => i.kind === 'graph').forEach(graph);
+      for (const item of list) {
+        if (item.kind === 'graph') { if (portrait) graph(item); continue; }
+        const space = col => columns[col].w - (item.kind === 'note' ? NOTE_INDENT : 0) - (ticked.has(item) ? TICK_ROOM : 0);
+        let piece = writeItem(item, fs, space(column));
+        if (y[column] + piece.box.h > bottom && column < last) piece = writeItem(item, fs, space(++column));
+        if (piece.box.w > space(column)) fits = false;
+        place(item, column, piece.box, piece);
+      }
+      items.sort((a, b) => list.findIndex(i => i.id === a.id) - list.findIndex(i => i.id === b.id));
+      return {fs, fits, items};
+    }
+    let fs = portrait ? 1.3 : 1.12, result = attempt(fs);
+    while (!result.fits && fs > 0.4) result = attempt(fs *= 0.96);
+
+    // Step numbers, level with the first line of each step.
+    const badges = result.items.filter(i => i.first && i.step > 0).map(i => {
+      const cx = (i.kind === 'graph' ? i.box.x : columns[i.col].x) - BADGE_LEFT;
+      const cy = i.layout ? i.layout.lines[0].axis : i.box.y + 35 * fs, strokes = badge(i.step, cx, cy, BADGE_R);
+      return {step: i.step, box: bounds(strokes), ink: make(strokes)};
+    });
+
+    // Marks, measured against the finished items.
+    const draw = {circle, strike, tick, underline}, drawn = [];
+    for (const {id, step, kind, mark} of marks) {
+      const target = kind && result.items.find(i => i.write.id === mark[kind]);
+      if (!target) continue;
+      const boxes = target.layout && mark.part ? partBoxes(target.layout, mark.part, mark.all) : [target.box];
+      const strokes = boxes.flatMap((b, n) => draw[kind](b, id + n, mark.color ? {color: mark.color} : {}));
+      drawn.push({id, step, target: target.id, kind, color: strokes[0].color, ink: make(strokes)});
+    }
+    return {fs, fits: result.fits, title, badges, marks: drawn, items: result.items.map(({col, ...item}) => item)};
+  }
+
+  return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,
+    make, at, pointAt, path, translate, scale, move, bounds, layoutSegment};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Ink;
+</script>
 <script>
 {
 const DATA = JSON.parse(document.getElementById('data').textContent);
+Ink.setFont(JSON.parse(document.getElementById('font').textContent));   // the pen's alphabet
 const DEFAULT_PROMPT = 'What do you think comes next?';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -167,7 +672,7 @@ const applyTheme = () => { const t = document.documentElement.dataset.theme; doc
 applyTheme(); darkQ.addEventListener?.('change', applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
-/* ---------- Math markup: {top}/{bottom} draws a stacked fraction ---------- */
+/* ---------- Math markup: {top}/{bottom} is a stacked fraction ---------- */
 function parseMarkup(src) {
   const out = []; let plain = '', i = 0;
   const group = from => {
@@ -189,9 +694,6 @@ function parseMarkup(src) {
   if (plain) out.push({t: plain});
   return out;
 }
-const sup = h => h.replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>');
-const mathHTML = src => parseMarkup(src).map(p => p.t != null ? sup(esc(p.t)) : `<span class="frac"><span>${sup(esc(p.n))}</span><span>${sup(esc(p.d))}</span></span>`).join('');
-
 /* ---------- Pronunciation: what the voice reads ---------- */
 function spoken(text) {
   let s = parseMarkup(text).map(p => p.t != null ? p.t : `${p.n} over ${p.d}`).join('');
@@ -246,6 +748,8 @@ class SpeechNarrator {
       this.onEvent({type:'progress', token, f: Math.min(0.97, Math.max(st.bf, st.el / dur))});
     }, 50);
   }
+  // Some browsers only let a page talk if it first did so during a click. This says nothing, to get permission.
+  unlock() { if (this.ok) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} } }
   pause() { if (this.cur) this.cur.paused = true; if (this.ok) speechSynthesis.pause(); }
   resume() { if (this.cur) this.cur.paused = false; if (this.ok) speechSynthesis.resume(); }
   stop() { clearInterval(this.t); this.t = null; this.cur = null; if (this.ok) { try { speechSynthesis.cancel(); } catch {} } }
@@ -284,6 +788,8 @@ class LessonPlayer {
     return out;
   }
   emit() { this.onChange(); }
+  // Go to the beginning of a segment without starting it (only the web version needs this, to write the title first).
+  open(i) { this.silence(); this.seg = i; this.step = 0; this.beat = 0; this.bp = 0; this.phase = 'idle'; this.paused = false; this.sub = null; this.emit(); }
   start(i = 0) { if (!this.lesson.segments[i]) return; this.silence(); this.seg = i; this.step = 0; this.beat = 0; this.paused = false; this.steps.length ? this.begin() : this.finish(); }
   goTo(s) { if (s < 0 || s >= this.steps.length) return; this.silence(); this.step = s; this.beat = 0; this.paused = false; this.begin(); }
   cont() { if (this.phase !== 'wait') return; this.silence(); this.paused = false; this.begin(); }
@@ -322,10 +828,10 @@ const settings = {subs: store.get('subs', true), muted: store.get('muted', false
 
 /* ---------- The board: a fixed surface in board units, scaled to fit ---------- */
 let dims = {w: 1600, h: 1000, portrait: false}, scale = 1;
-const seed = s => { let h = 5381; for (const ch of s) h = (h * 33 + ch.codePointAt(0)) | 0; return h; };
-const rnd = (s, amt) => { const x = Math.sin(seed(s)) * 10000; return ((x - Math.floor(x)) * 2 - 1) * amt; };
-const COLORS = {ink: 'var(--ink)', blue: 'var(--blue)', red: 'var(--red)', green: 'var(--green)'};
+// Ink names its colours; the real ones come from the CSS theme, so dark mode recolours everything by itself.
+const COLORS = {ink: 'var(--ink)', blue: 'var(--blue)', red: 'var(--red)', green: 'var(--green)', soon: 'var(--soon)', muted: 'var(--muted)'};
 
+// Returns true if the board changed shape, so what's on it has to be laid out again.
 function fitBoard() {
   const st = $('stage'), aw = st.clientWidth - 34, ah = st.clientHeight - 44;
   const portrait = aw / ah < 0.95;
@@ -339,89 +845,8 @@ function fitBoard() {
   [...tray.children].forEach((m, i) => m.style.left = (dims.w * 0.6 * (i < 4 ? 0.06 + i * 0.12 : 0.78)) + 'px');
   sc.style.transform = `scale(${scale})`;
   $('fit').style.width = dims.w * scale + 'px'; $('fit').style.height = (dims.h + 40) * scale + 'px';
-  $('ov').setAttribute('viewBox', `0 0 ${dims.w} ${dims.h}`);
+  $('strokes').setAttribute('viewBox', `0 0 ${dims.w} ${dims.h}`);
   return changed;
-}
-
-// Board-unit box of an element (ignores the CSS scale).
-const boxOf = el => { const r = el.getBoundingClientRect(), b = $('surface').getBoundingClientRect(); return {x: (r.left - b.left) / scale, y: (r.top - b.top) / scale, w: r.width / scale, h: r.height / scale}; };
-
-/* Hand-drawn shapes as SVG paths (drawn with stroke-dashoffset as progress grows). */
-function circlePath(b, key) {
-  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2 + 16, ry = b.h / 2 + 9, pts = [];
-  for (let i = 0; i <= 44; i++) {
-    const a = -1.9 + (i / 44) * (Math.PI * 2 + 0.5), k = 1 + rnd(key + i, 0.035);
-    pts.push(`${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}`);
-  }
-  return 'M' + pts.join(' L');
-}
-const strikePath = (b, key) => `M${b.x - 8} ${b.y + b.h * 0.55 + rnd(key, 3)} Q ${b.x + b.w / 2} ${b.y + b.h * 0.48} ${b.x + b.w + 10} ${b.y + b.h * 0.5 + rnd(key + 'e', 3)}`;
-const tickPath = b => `M${b.x + b.w + 26} ${b.y + b.h * 0.5} l 14 18 l 34 -44`;
-
-/* Lay out one segment: items flow down a column, then into the next. Text shrinks if it can't fit. */
-function layoutSegment(segment) {
-  const ink = $('ink'); ink.innerHTML = '';
-  const W = dims.w, H = dims.h;
-  const cols = dims.portrait ? [{x: 120, w: 820}] : [{x: 130, w: 690}, {x: 880, w: 650}];
-  const top = 150, bottom = H - 50, gap = 20;
-  const items = [];
-  segment.steps.forEach((st, s) => st.beats.forEach((b, i) => b.write && items.push({id: `${segment.id}-${s}-${i}`, step: s, item: b.write, first: false})));
-  segment.steps.forEach((_, s) => { const f = items.find(x => x.step === s); if (f) f.first = true; });
-
-  const head = document.createElement('div');
-  head.className = 'it head'; head.style.left = '70px'; head.style.top = '36px';
-  head.innerHTML = `<span class="ink" style="--p:1">${mathHTML(segment.title)}</span>`;
-  ink.appendChild(head);
-  const headBox = boxOf(head);
-  if (headBox.w > W - 140) head.style.fontSize = (66 * (W - 140) / headBox.w) + 'px';
-
-  let fs = dims.portrait ? 1.3 : 1.12, placed;
-  for (let attempt = 0; attempt < 8; attempt++, fs *= 0.9) {
-    [...ink.querySelectorAll('.it:not(.head)')].forEach(n => n.remove());
-    placed = {}; let c = 0, ok = true; const ys = cols.map(() => top);
-    for (const e of items) {
-      const el = makeItem(e, fs);
-      ink.appendChild(el);
-      const isGraph = !!e.item.graph;
-      if (isGraph) { const g = e.item.graph, col = cols[cols.length - 1], gw = Math.min(col.w, (dims.portrait ? 760 : 600) * fs), ratio = (g.yRange[1] - g.yRange[0] + 1.6) / (g.xRange[1] - g.xRange[0] + 1.6), gh = Math.min(gw * ratio, (dims.portrait ? 520 : 540) * fs); el.style.width = (gh / ratio) + 'px'; el.style.height = gh + 'px'; }
-      const ci = isGraph ? cols.length - 1 : c, indent = e.item.note != null ? 26 : 0;
-      if (!isGraph) el.style.maxWidth = (cols[ci].w - indent) + 'px';
-      const h = el.offsetHeight + (e.item.answer != null || e.item.rule != null ? 10 : 0);
-      let col = ci;
-      if (ys[col] + h > bottom && ys[col] > top) {
-        if (!isGraph && col + 1 < cols.length) { c = col = col + 1; } else ok = false;
-      }
-      const x = cols[col].x + indent + (isGraph ? Math.max(0, (cols[col].w - el.offsetWidth) / 2) : 0), y = ys[col];
-      el.style.left = x + 'px'; el.style.top = y + 'px';
-      placed[e.id] = {x, y, w: el.offsetWidth, h: el.offsetHeight, step: e.step, first: e.first, col};
-      ys[col] = y + h + gap * fs;
-      if (ys[col] > bottom + 5) ok = false;
-    }
-    if (ok) break;
-  }
-  return {placed, fs};
-}
-
-function itemInner(item) {
-  if (item.math != null) return mathHTML(item.label ? `${item.label} = ${item.math}` : item.math);
-  if (item.answer != null) return mathHTML(item.answer);
-  if (item.note != null) return '→ ' + mathHTML(item.note);
-  if (item.text != null) return mathHTML(item.text);
-  if (item.rule != null) return `<small>The rule</small>${mathHTML(item.rule)}`;
-  return '';
-}
-function makeItem(e, fs) {
-  const el = document.createElement('div'), it = e.item;
-  el.dataset.id = e.id;
-  if (it.graph) { el.className = 'it graph'; return el; }
-  const k = it.math != null ? 'math' : it.answer != null ? 'ans' : it.note != null ? 'note' : it.text != null ? 'text' : 'rule';
-  const size = {math: 56, ans: 58, note: 36, text: 40, rule: 48}[k] * fs;
-  el.className = 'it ' + k + (k === 'note' || k === 'text' ? ' wrap' : '');
-  el.style.fontSize = size + 'px';
-  el.style.setProperty('--r', rnd(e.id, 0.5).toFixed(2) + 'deg');
-  el.innerHTML = `<span class="ink">${itemInner(it)}</span>`;
-  el.setAttribute('aria-label', spoken(String(it.math ?? it.answer ?? it.note ?? it.text ?? it.rule)));
-  return el;
 }
 
 /* The graph, drawn in stages as progress goes 0→1. Returns the SVG and where the pen is. */
@@ -469,172 +894,307 @@ function graphSVG(g, p, w, h) {
   return {svg: `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(spoken('Graph of points ' + g.points.map(q => `(${fmt(q.x)}, ${fmt(q.y)})`).join(' and ')))}">${s}</svg>`, pen};
 }
 
+/* ---------- Things written on the board ----------
+   Every line, mark and step number is one Writing: an ink (a list of pen strokes,
+   see ink.js) with one SVG <path> per stroke. It knows two positions, both 0..1:
+     target  how far it should be written (decided by the voice)
+     shown   how far it is written on screen (the hand below moves it to target)  */
+class Writing {
+  // id, from, to: this writing follows the lesson entry `id` while that goes from `from` to `to`.
+  // pace: write it in this many seconds. Without a pace it keeps up with the voice.
+  constructor(ink, {id = null, from = 0, to = 1, pace = null} = {}) {
+    Object.assign(this, {ink, id, from, to, pace, total: ink.total || 1, shown: 0, target: 0, done: 0});
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.innerHTML = ink.strokes.map(s => `<path d="${Ink.path(s)}" pathLength="1" stroke="${COLORS[s.color] || COLORS.ink}" stroke-width="${s.width.toFixed(1)}" visibility="hidden"/>`).join('');
+    $('strokes').appendChild(g);
+    this.paths = [...g.children];
+  }
+  // Show the writing up to p. Returns where the pen is: {pen: [x, y], down, color}.
+  draw(p) {
+    const {done, partial, pen, down} = Ink.at(this.ink, p);
+    // Only the strokes between the old position and the new one can have changed.
+    for (let i = Math.min(done, this.done); i <= Math.max(done, this.done) && i < this.paths.length; i++) {
+      const part = i < done ? 1 : i === done ? partial : 0, path = this.paths[i];
+      path.setAttribute('visibility', part > 0 ? 'visible' : 'hidden');
+      // Thanks to pathLength="1", a dash of length `part` is exactly the drawn part of the stroke.
+      if (part < 1) path.setAttribute('stroke-dasharray', `${part} 2`); else path.removeAttribute('stroke-dasharray');
+    }
+    this.shown = p; this.done = done;
+    return {pen, down, color: this.ink.strokes[Math.min(done, this.paths.length - 1)].color};
+  }
+}
+
+// The slope graph. It isn't ink yet, but the hand treats it like any other writing.
+class GraphWriting {
+  constructor(item, {from = 0, to = 1} = {}) {
+    Object.assign(this, {id: item.id, from, to, pace: null, total: 4000, shown: 0, target: 0, graph: item.write.graph, box: item.box});
+    this.el = document.createElement('div');
+    this.el.className = 'graph';
+    this.el.style.cssText = `left:${item.box.x}px;top:${item.box.y}px;width:${item.box.w}px;height:${item.box.h}px`;
+    $('words').appendChild(this.el);
+  }
+  draw(p) {
+    const {svg, pen} = graphSVG(this.graph, p, this.box.w, this.box.h);
+    this.el.innerHTML = p > 0 ? svg : '';
+    this.shown = p;
+    return {pen: [this.box.x + pen[0], this.box.y + pen[1]], down: true, color: 'ink'};
+  }
+}
+
+/* ---------- The hand ----------
+   There is one pen, so writings are drawn one at a time, in the order of hand.list.
+   Every frame the hand moves the first unfinished one closer to its target. */
+const hand = {list: [], now: null, glide: null, pen: null, seen: 0, last: 0, raf: 0};
+const CATCH_UP = 0.15;    // seconds the pen trails behind the voice, which moves in jumps
+const TOP_SPEED = 3000;   // board units per second. Long lines may go faster: at worst 0.4 s for a whole line.
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function speedOf(w) {
+  if (w.pace) return w.total / w.pace;
+  const behind = (w.target - w.shown) * w.total;
+  return clamp(behind / CATCH_UP, 300, Math.max(TOP_SPEED, w.total / 0.4));
+}
+
+const wakeHand = () => { if (!hand.raf) { hand.last = performance.now(); hand.raf = requestAnimationFrame(moveHand); } };
+
+function moveHand(now) {
+  hand.raf = 0;
+  let time = clamp((now - hand.last) / 1000, 0.001, 0.1), w;   // seconds to spend in this frame
+  if (reduced.matches) time = Infinity;                        // no animation: straight to the target
+  hand.last = now;
+  while (time > 0 && (w = hand.list.find(w => w.shown < w.target))) {
+    if (w !== hand.now) startGlide(w, now);
+    if (hand.glide) { time = glide(time); continue; }
+    const speed = speedOf(w), behind = (w.target - w.shown) * w.total;
+    if (speed * time >= behind) { time -= behind / speed; holdPen(w.draw(w.target)); }
+    else { holdPen(w.draw(w.shown + speed * time / w.total)); time = 0; }
+  }
+  const busy = hand.list.some(w => w.shown < w.target), waiting = hand.now && hand.now.shown > 0 && hand.now.shown < 1;
+  if (busy || waiting) hand.seen = now; else hidePen();
+  if (busy) wakeHand();
+  if (starting && hand.list[0]?.shown === 1) begin();          // the title is written: start talking
+}
+
+// Carry the lifted pen to where the next writing begins. If it was hidden, it just appears there.
+function startGlide(w, now) {
+  const to = w.draw(w.shown).pen, from = hand.pen;
+  hand.now = w; hand.glide = null;
+  if (!from || reduced.matches || now - hand.seen > 400) return;
+  const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  hand.glide = {from, to, t: 0, dur: Math.min(0.2, far / Math.max(5000, 2 * speedOf(w)))};
+}
+// Spend `time` seconds on the glide. Returns the time left over.
+function glide(time) {
+  const g = hand.glide, use = Math.min(time, g.dur - g.t);
+  g.t += use;
+  const f = g.dur ? g.t / g.dur : 1;
+  holdPen({pen: [g.from[0] + (g.to[0] - g.from[0]) * f, g.from[1] + (g.to[1] - g.from[1]) * f], down: false, color: null});
+  if (f >= 1) hand.glide = null;
+  return time - use;
+}
+
+// Finish every writing at once, without animation. A half-written line keeps the pen on it.
+function skipAhead() {
+  hand.glide = null; hand.now = null;
+  for (const w of hand.list) {
+    if (w.shown === w.target) { if (w.shown > 0 && w.shown < 1) hand.now = w; continue; }
+    const at = w.draw(w.target);
+    if (w.target < 1) { hand.now = w; holdPen(at); }
+  }
+  wakeHand();
+}
+
+// Set how far a writing should be. Going back (a replay) rubs it out right away.
+function aim(w, target) {
+  w.target = target;
+  if (target < w.shown) { w.draw(target); if (hand.now === w) { hand.now = null; hand.glide = null; } }
+}
+
+// Put the tip of the pen on the board. color null keeps the marker that is in the hand.
+function holdPen({pen: [x, y], down, color}) {
+  const el = $('pen');
+  hand.pen = [x, y];
+  el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  el.classList.remove('off'); el.classList.toggle('up', !down);
+  if (color && color !== hand.color) {
+    hand.color = color;
+    el.style.setProperty('--pc', COLORS[color]);
+  }
+  // the marker in use is missing from the tray (grey writing uses the black one)
+  const marker = document.querySelector(`#tray i[data-c="${hand.color}"]`) || document.querySelector('#tray i[data-c="ink"]');
+  if (!marker.classList.contains('up')) { putMarkersBack(); marker.classList.add('up'); }
+}
+const putMarkersBack = () => document.querySelectorAll('#tray i.up').forEach(m => m.classList.remove('up'));
+function hidePen() { $('pen').classList.add('off'); putMarkersBack(); }
+
+function clearBoard() {
+  $('words').innerHTML = $('strokes').innerHTML = $('stickyHost').innerHTML = '';
+  hand.list = []; hand.now = hand.glide = null; hidePen();
+}
+
 /* ---------- Views ---------- */
 const courses = DATA.curriculum.courses;
 const available = c => c.concepts.some(x => x.lesson);
 const courseOf = lessonId => courses.find(c => c.concepts.some(x => x.lesson === lessonId));
-let player = null, L = null, built = '', wiping = false;
 const voice = new SpeechNarrator(), silent = new SilentNarrator();
+let player = null, L = null;
 
-function clearBoard() { $('ink').innerHTML = ''; $('ov').innerHTML = ''; $('stickyHost').innerHTML = ''; penAt(null); }
-
-// Write a menu onto the board, one line after another.
-function writeMenu(rows) {
-  clearBoard();
-  const ink = $('ink');
-  rows.forEach((r, i) => {
-    const el = document.createElement(r.href ? 'a' : 'div');
-    el.className = 'it ' + (r.cls || '');
-    if (r.href) el.href = r.href;
-    if (r.label) el.setAttribute('aria-label', r.label);
-    el.style.cssText = `left:${r.x}px;top:${r.y}px;font-size:${r.size}px;--r:${rnd(r.text + i, .6).toFixed(2)}deg`;
-    if (r.color) el.style.color = r.color;
-    el.innerHTML = `<span class="ink">${esc(r.text)}</span>`;
-    ink.appendChild(el);
-    if (r.circle) el.dataset.circle = '1';
-  });
-  requestAnimationFrame(() => {
-    const els = [...ink.children];
-    els.forEach((el, i) => setTimeout(() => {
-      el.firstChild.style.setProperty('--p', 1);
-      if (el.dataset.circle) {
-        const d = circlePath(boxOf(el), 'c' + i);
-        $('ov').insertAdjacentHTML('beforeend', `<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="var(--blue)" stroke-width="4"/>`);
-        const p = $('ov').lastElementChild; requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0));
-      }
-    }, reduced.matches ? 0 : 140 + i * 90));
-  });
+// Screen readers can't read strokes, so each written line also exists as hidden text.
+function addWords(tag, text) {
+  const el = document.createElement(tag);
+  el.className = 'sr'; el.textContent = text;
+  $('words').appendChild(el);
+  return el;
 }
 
-function showHome() {
-  const P = dims.portrait, rows = [{x: 70, y: 40, size: P ? 62 : 70, text: 'What do you want to learn?', cls: 'head'}];
-  rows.push({x: 74, y: P ? 140 : 145, size: 32, text: 'Pick a class. I\'ll write it out and talk you through it.', cls: 'sub2'});
-  const n = P ? 2 : 3, cw = P ? 420 : 470;
+/* Write a menu onto the board, one line after another. Each row is
+     {text, x, y, size, color, maxWidth, underline, sub, ...}
+   sub is a smaller line below it. With href the row is a link: a real <a>, invisible, on top of the ink.
+   label is what screen readers say, circle draws a blue loop around the text. */
+const MENU_TIME = 1.2;   // seconds for all the writing. Moving between the lines comes on top.
+function writeMenu(rows, instant) {
+  clearBoard();
+  for (const r of rows) {
+    const write = size => Ink.layoutText(r.text, {size, color: r.color, maxWidth: r.maxWidth, seed: 'menu' + r.text});
+    const fit = Math.min(1, (dims.w - r.x - 60) / write(r.size).w);   // smaller if it would run off the board
+    const text = Ink.move(write(r.size * fit), r.x, r.y);
+    const inks = [text.strokes];
+    let area = {x: r.x, y: r.y, w: text.w, h: text.h};
+    if (r.underline) inks.push(Ink.underline({...area, h: text.lines[0].baseline - r.y + 24}, r.text, {color: 'ink', width: 4}));
+    if (r.circle) { const b = Ink.bounds(text.strokes); inks.push(Ink.circle({x: b.x - 12, y: b.y - 2, w: b.w + 24, h: b.h + 4}, r.text, {color: 'blue'})); }
+    if (r.sub) {
+      const sub = Ink.move(Ink.layoutText(r.sub.text, {size: r.sub.size, color: r.sub.color, maxWidth: r.maxWidth}), r.x + 4, r.y + text.h + (r.circle ? 16 : 0));
+      inks.push(sub.strokes);
+      area = {...area, w: Math.max(area.w, sub.w + 4), h: sub.y + sub.h - r.y};
+    }
+    hand.list.push(...inks.map(strokes => new Writing(Ink.make(strokes))));
+    const said = r.label || (r.sub ? `${r.text}. ${r.sub.text}` : r.text);
+    if (r.href) {
+      const a = document.createElement('a');
+      a.className = 'link'; a.href = r.href; a.setAttribute('aria-label', said);
+      a.style.cssText = `left:${area.x - 24}px;top:${area.y - 12}px;width:${area.w + 48}px;height:${area.h + 20}px`;
+      $('words').appendChild(a);
+    } else addWords(r.underline ? 'h1' : 'p', said);
+  }
+  const total = hand.list.reduce((sum, w) => sum + w.total, 0);
+  for (const w of hand.list) { w.pace = MENU_TIME * w.total / total; w.target = 1; }
+  instant ? skipAhead() : wakeHand();
+}
+
+function showHome(instant) {
+  const P = dims.portrait, columns = P ? 2 : 3, colW = P ? 460 : 490;
+  const rows = [
+    {x: 70, y: 28, size: 72, text: 'What do you want to learn?', underline: true},
+    {x: 74, y: 142, size: 36, color: 'muted', text: 'Pick a class. I\'ll write it out and talk you through it.'},
+  ];
   courses.forEach((c, i) => {
-    const x = 110 + (i % n) * cw, y = (P ? 250 : 270) + Math.floor(i / n) * (P ? 200 : 185), ok = available(c);
-    rows.push({x, y, size: 54, text: c.title, href: ok ? '#' + c.id : null, cls: ok ? '' : 'soon', color: ok ? 'var(--blue)' : null, circle: ok, label: ok ? c.title : c.title + ', coming soon'});
-    rows.push({x: x + 4, y: y + 64, size: 28, text: ok ? c.tagline : 'coming soon', cls: ok ? '' : 'soon', color: ok ? 'var(--red)' : null});
+    const ok = available(c), color = ok ? 'blue' : 'soon';
+    rows.push({x: (P ? 80 : 110) + (i % columns) * colW, y: 235 + Math.floor(i / columns) * 218, size: 60, maxWidth: colW - 10, color, text: c.title,
+      href: ok && '#' + c.id, circle: ok, label: c.title + (ok ? '' : ', coming soon'),
+      sub: {text: ok ? c.tagline : 'coming soon', size: 30, color: ok ? 'red' : 'soon'}});
   });
-  rows.push({x: 110, y: dims.h - 90, size: 32, text: 'New here? Tap Algebra, then Linear equations. The first problem takes about two minutes.', color: 'var(--green)', cls: P ? 'wrap' : ''});
-  if (P) rows[rows.length - 1].text = 'New here? Tap Algebra, then Linear equations.';
-  writeMenu(rows);
+  rows.push({x: 110, y: dims.h - 80, size: 32, color: 'green', text: P ? 'New here? Tap Algebra, then Linear equations.' : 'New here? Tap Algebra, then Linear equations. The first problem takes about two minutes.'});
+  writeMenu(rows, instant);
   $('capL').innerHTML = `<div class="lab"><i></i>Chalkwise</div><div id="sub">A patient math tutor that writes each step on the board and talks you through why.</div>`;
 }
 
-function showCourse(c) {
-  const rows = [{x: 70, y: 40, size: 70, text: c.title, cls: 'head'}, {x: 74, y: 145, size: 32, text: c.tagline, color: 'var(--red)'}];
+function showCourse(c, instant) {
+  const rows = [
+    {x: 70, y: 28, size: 72, text: c.title, underline: true},
+    {x: 74, y: 142, size: 36, color: 'red', text: c.tagline},
+  ];
   c.concepts.forEach((x, i) => {
-    const y = 250 + i * (dims.portrait ? 170 : 140), ok = !!x.lesson;
-    rows.push({x: 110, y, size: 56, text: `${i + 1}.  ${x.title}${ok ? '  →' : ''}`, href: ok ? '#' + x.lesson : null, cls: ok ? '' : 'soon', color: ok ? 'var(--blue)' : null, label: ok ? x.title : x.title + ', coming soon'});
-    rows.push({x: 170, y: y + 68, size: 30, text: ok ? x.blurb : 'coming soon', cls: ok ? '' : 'soon', color: ok ? 'var(--muted)' : null});
+    const ok = !!x.lesson;
+    rows.push({x: 110, y: 240 + i * (dims.portrait ? 180 : 146), size: 60, color: ok ? 'blue' : 'soon', text: `${i + 1}.  ${x.title}${ok ? '  →' : ''}`,
+      href: ok && '#' + x.lesson, label: x.title + (ok ? '' : ', coming soon'),
+      sub: {text: ok ? x.blurb : 'coming soon', size: 34, color: ok ? 'muted' : 'soon'}});
   });
-  writeMenu(rows);
+  writeMenu(rows, instant);
   $('capL').innerHTML = `<div class="lab"><i></i>${esc(c.title)}</div><div id="sub">Pick a concept. Each one starts with the simplest problem, then the rule, then two harder ones.</div>`;
 }
 
 /* ---------- Lesson rendering ---------- */
-let layout = null, lastPhase = '', lastStep = -1, raf = 0;
+let layout = null, wiping = null, starting = false, captionFor = '', raf = 0;
+const TITLE_TIME = 1.2;   // seconds to write and underline the title
 const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+// Only touch the page if something changed: replacing a button would lose its focus or a click.
+const setHTML = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
 
-function penAt(pt, color) {
-  const pen = $('pen');
-  if (!pt) { pen.style.opacity = 0; document.querySelectorAll('#tray i').forEach(m => m.classList.remove('up')); return; }
-  pen.style.opacity = 1; pen.style.left = pt[0] + 'px'; pen.style.top = pt[1] + 'px';
-  pen.style.setProperty('--pc', COLORS[color] || COLORS.ink);
-  document.querySelectorAll('#tray i[data-c]').forEach(m => m.classList.toggle('up', m.dataset.c === (color || 'ink')));
-}
-
+// Lay out the current segment and get everything ready to be written, in the order of the lesson.
 function buildSegment() {
   clearBoard();
-  layout = layoutSegment(player.segment);
-  built = player.segment.id + dims.w;
-  // marks and step badges go in the overlay, measured against the laid-out text
-  const ov = $('ov'), seg = player.segment; let svg = '';
-  layout.marks = {};
-  seg.steps.forEach((st, s) => st.beats.forEach((b, i) => {
-    if (!b.mark) return;
-    const m = b.mark, id = `${seg.id}-${s}-${i}-m`, kind = m.circle ? 'circle' : m.strike ? 'strike' : m.tick ? 'tick' : 'underline';
-    const tgtKey = Object.entries(layout.placed).find(([k]) => { const [ss, bb] = k.split('-').slice(-2).map(Number); return seg.steps[ss]?.beats[bb]?.write?.id === (m.circle || m.strike || m.tick || m.underline); });
-    if (!tgtKey) return;
-    const el = $('ink').querySelector(`[data-id="${tgtKey[0]}"] .ink`);
-    let boxes = [boxOf(el)];
-    if (m.part) {
-      boxes = [];
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      for (let node; (node = walker.nextNode());) {
-        let from = 0, at;
-        while ((at = node.data.indexOf(m.part, from)) >= 0) {
-          const r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + m.part.length);
-          const rr = r.getBoundingClientRect(), sb = $('surface').getBoundingClientRect();
-          boxes.push({x: (rr.left - sb.left) / scale, y: (rr.top - sb.top) / scale, w: rr.width / scale, h: rr.height / scale});
-          from = at + m.part.length; if (!m.all) break;
-        }
-        if (boxes.length && !m.all) break;
-      }
+  const seg = player.segment;
+  layout = Ink.layoutSegment(seg, dims);
+  captionFor = '';
+  const title = new Writing(layout.title.ink, {pace: TITLE_TIME});
+  title.target = 1;
+  hand.list.push(title);
+  addWords('h1', spoken(seg.title));
+  layout.words = {};
+  seg.steps.forEach((step, s) => step.beats.forEach((_, b) => {
+    const id = `${seg.id}-${s}-${b}`, item = layout.items.find(i => i.id === id), mark = layout.marks.find(m => m.id === id + '-m');
+    if (item) {
+      // The step's number comes first and takes its share of the time.
+      const badge = item.first && layout.badges.find(b => b.step === item.step);
+      const share = badge ? badge.ink.total / (badge.ink.total + (item.ink?.total || 2000)) : 0;
+      if (badge) hand.list.push(new Writing(badge.ink, {id, to: share}));
+      hand.list.push(item.ink ? new Writing(item.ink, {id, from: share}) : new GraphWriting(item, {from: share}));
+      const w = item.write, text = w.math != null && w.label ? `${w.label} = ${w.math}` : w.rule != null ? `The rule: ${w.rule}` : w.math ?? w.answer ?? w.note ?? w.text;
+      if (item.ink) { layout.words[id] = addWords('p', spoken(text)); layout.words[id].hidden = true; }
     }
-    const color = m.color || (kind === 'tick' ? 'green' : kind === 'underline' ? 'blue' : 'red');
-    const d = boxes.map((bx, j) => kind === 'circle' ? circlePath(bx, id + j) : kind === 'strike' ? strikePath(bx, id + j) : kind === 'tick' ? tickPath(bx) : `M${bx.x} ${bx.y + bx.h + 4} q ${bx.w / 2} 6 ${bx.w} 0`).join(' ');
-    layout.marks[id] = color;
-    svg += `<path data-id="${id}" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="${COLORS[color]}" stroke-width="${kind === 'tick' ? 6 : 4.5}"/>`;
+    if (mark) hand.list.push(new Writing(mark.ink, {id: mark.id}));
   }));
-  Object.entries(layout.placed).forEach(([id, p]) => {
-    if (!p.first || p.step < 1) return;
-    const cx = p.x - 52 - (seg.steps[p.step]?.beats.find(b => b.write)?.write?.note != null ? 26 : 0), cy = p.y + Math.min(p.h, 70 * layout.fs) / 2;
-    svg += `<g data-badge="${p.step}" opacity="0"><circle class="dr" cx="${cx}" cy="${cy}" r="24" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke="var(--green)" stroke-width="3.5"/><text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="32" fill="var(--green)">${p.step}</text></g>`;
-  });
-  ov.innerHTML = svg;
-  lastPhase = ''; lastStep = -1;
 }
 
+// Wipe the board, then call fn. If a wipe is already going on, only the newest fn is called.
 function eraseThen(fn) {
-  if (reduced.matches || !$('ink').children.length) return fn();
-  wiping = true;
-  const er = $('eraser'), ink = $('ink'), ov = $('ov');
+  if (wiping) { wiping = fn; return; }
+  if (reduced.matches || !$('strokes').children.length) return fn();
+  wiping = fn;
+  hand.list = []; hand.now = hand.glide = null; hidePen(); $('stickyHost').innerHTML = '';
+  const er = $('eraser'), rows = 3, dur = 700;
   er.style.opacity = 1;
-  const rows = 3, dur = 700;
   er.animate(Array.from({length: rows * 2}, (_, i) => ({left: (i % 2 ? dims.w : -240) + 'px', top: (Math.floor(i / 2) + 0.5) * dims.h / rows - 45 + 'px'})), {duration: dur, easing: 'ease-in-out'});
-  for (const el of [ink, ov]) el.animate([{opacity: 1}, {opacity: 0}], {duration: dur, easing: 'ease-in'});
-  setTimeout(() => { er.style.opacity = 0; wiping = false; fn(); }, dur);
+  for (const el of [$('words'), $('strokes')]) el.animate([{opacity: 1}, {opacity: 0}], {duration: dur, easing: 'ease-in'});
+  setTimeout(() => { er.style.opacity = 0; const next = wiping; wiping = null; next(); }, dur);
 }
+
+const showSegment = () => { buildSegment(); render(); };
+
+// Open a part of the lesson on a clean board and start it once its title is written.
+function startSegment(i) {
+  if (player.phase === 'idle' && i === player.seg) return begin();   // the title is already there
+  voice.unlock();
+  player.open(i);
+  starting = true;
+  eraseThen(showSegment);
+}
+function begin() { starting = false; player.start(player.seg); }
 
 function render() {
-  if (!player || wiping) return;
-  const seg = player.segment;
-  if (built !== seg.id + dims.w) { if ($('ink').children.length && !built.startsWith(seg.id)) return eraseThen(() => { buildSegment(); render(); }); buildSegment(); }
-  // tabs
-  $('tabs').innerHTML = L.segments.map((sg, i) => `<button role="tab" aria-selected="${i === player.seg}" class="${i === player.seg ? 'cur' : ''}" data-seg="${i}">${player.done.has(i) ? '<span class="ck">✓</span> ' : ''}${segLabel(i)}</button>`).join('');
-  // written items
-  const entries = player.board(), byId = Object.fromEntries(entries.map(e => [e.id, e]));
-  let pen = null, penColor = 'ink';
-  $('ink').querySelectorAll('.it[data-id]').forEach(el => {
-    const e = byId[el.dataset.id], p = e ? e.p : 0, P = layout.placed[el.dataset.id];
-    if (el.classList.contains('graph')) {
-      if (el._p !== p) { const {svg, pen: gp} = graphSVG(e?.item.graph || findItem(el.dataset.id).graph, p, P.w, P.h); el.innerHTML = svg; el._p = p; if (p > 0 && p < 1) { pen = [P.x + gp[0], P.y + gp[1]]; } }
-    } else {
-      el.firstChild.style.setProperty('--p', Math.min(1, p * 1.06));
-      if (p > 0 && p < 1) { pen = [P.x + P.w * Math.min(1, p * 1.06), P.y + P.h * 0.82]; penColor = el.classList.contains('note') ? 'blue' : el.classList.contains('ans') ? 'green' : el.classList.contains('rule') ? 'red' : 'ink'; }
-    }
-  });
-  $('ov').querySelectorAll('path[data-id]').forEach(path => {
-    const e = byId[path.dataset.id], p = e ? e.p : 0;
-    path.style.strokeDashoffset = 1 - p;
-    if (p > 0 && p < 1) { const len = path.getTotalLength(), q = path.getPointAtLength(len * p); pen = [q.x, q.y]; penColor = layout.marks[path.dataset.id]; }
-  });
-  $('ov').querySelectorAll('g[data-badge]').forEach(g => {
-    const s = +g.dataset.badge, on = entries.some(e => e.step === s && e.p > 0);
-    g.setAttribute('opacity', on ? 1 : 0); g.firstChild.style.strokeDashoffset = on ? 0 : 1;
-  });
-  penAt(player.phase === 'talk' && pen ? pen : null, penColor);
+  if (!player) return;
+  renderControls();
+  if (wiping) return;
+  // Tell the hand how far everything should be written. It does the rest, in moveHand.
+  const progress = Object.fromEntries(player.board().map(e => [e.id, e.p]));
+  for (const w of hand.list) if (w.id) aim(w, clamp(((progress[w.id] || 0) - w.from) / (w.to - w.from), 0, 1));
+  for (const [id, el] of Object.entries(layout.words)) el.hidden = !(progress[id] > 0);
+  if (player.phase !== 'idle') hand.list[0].pace = 0.4;   // already talking: hurry up with the title
+  wakeHand();
   // the "what comes next?" note goes where the next step will be written
-  if (player.phase !== lastPhase || player.step !== lastStep) {
-    const host = $('stickyHost'); host.innerHTML = '';
-    if (player.phase === 'wait') {
-      const first = Object.values(layout.placed).find(p => p.step === player.step) || {x: 130, y: dims.h - 260};
-      const x = Math.min(first.x, dims.w - 560), y = Math.min(first.y, dims.h - 230);
-      host.innerHTML = `<button class="sticky" id="think" style="left:${x}px;top:${y}px"><b>${esc(player.prompt)}</b><span>Think it over, then tap the board</span></button>`;
-    }
-    renderCaption();
+  if (player.phase !== 'wait') setHTML($('stickyHost'), '');
+  else {
+    const box = layout.items.find(i => i.step === player.step)?.box || {x: 130, y: dims.h - 260};
+    const x = Math.min(box.x, dims.w - 560), y = Math.min(box.y, dims.h - 230);
+    setHTML($('stickyHost'), `<button class="sticky" id="think" style="left:${x}px;top:${y}px"><b>${esc(player.prompt)}</b><span>Think it over, then tap the board</span></button>`);
   }
+}
+
+// Everything around the board: tabs, caption, subtitles and buttons.
+function renderControls() {
+  setHTML($('tabs'), L.segments.map((sg, i) => `<button role="tab" aria-selected="${i === player.seg}" class="${i === player.seg ? 'cur' : ''}" data-seg="${i}">${player.done.has(i) ? '<span class="ck">✓</span> ' : ''}${segLabel(i)}</button>`).join(''));
+  const now = [L.id, player.seg, player.phase, player.step, starting].join();
+  if (now !== captionFor) { captionFor = now; renderCaption(); }
   // subtitle karaoke + controls
   const sub = $('sub');
   if (sub && player.sub && (player.phase === 'talk' || player.phase === 'wait')) {
@@ -643,19 +1203,17 @@ function render() {
   }
   const can = player.phase === 'talk' || player.phase === 'wait';
   $('pp').disabled = !can; $('pp').setAttribute('aria-label', player.paused ? 'Resume' : 'Pause');
-  $('ppI').innerHTML = player.paused ? '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3"/>';
+  setHTML($('ppI'), player.paused ? '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3"/>');
   $('replay').disabled = player.phase === 'idle';
-  lastPhase = player.phase; lastStep = player.step;
 }
 
-function findItem(id) { const [s, b] = id.split('-').slice(-2).map(Number); return player.steps[s].beats[b].write; }
 const segLabel = i => { const k = L.segments[i].kind; return k === 'basic' ? 'Problem' : k === 'rule' ? 'Rule' : 'Harder ' + L.segments.slice(0, i + 1).filter(s => s.kind === 'challenge').length; };
 
 function renderCaption() {
   const capL = $('capL'), steps = player.steps, sh = player.shownStep, sg = player.segment;
   const stepName = steps[sh]?.title || '';
   const lab = sg.kind === 'rule' ? 'The rule' : sh === 0 ? `The question · ${stepName}` : `Step ${sh} of ${steps.length - 1} · ${stepName}`;
-  if (player.phase === 'idle') {
+  if (player.phase === 'idle' && !starting) {
     capL.innerHTML = `<div class="lab"><i></i>${esc(L.title)} · ${esc(segLabel(player.seg))}</div><div class="opts" style="margin-top:6px"><button class="pill main" id="go"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Start the lesson</button></div>`;
   } else if (player.phase === 'end') {
     const others = L.segments.map((s, i) => ({s, i}));
@@ -680,11 +1238,11 @@ function renderCaption() {
 function openLesson(lesson) {
   if (player?.lesson === lesson) return;
   player?.stop();
-  L = lesson; built = '';
+  L = lesson; starting = false;
   player = new LessonPlayer(lesson, voice, silent, {muted: settings.muted, speed: settings.speed});
   player.onChange = schedule;
-  clearBoard();
-  render();
+  renderControls();
+  eraseThen(showSegment);
 }
 
 /* ---------- Controls ---------- */
@@ -702,43 +1260,49 @@ $('speed').onchange = e => { settings.speed = +e.target.value; store.set('speed'
 document.addEventListener('click', e => {
   if (!player) return;
   const t = e.target.closest('[data-seg],[data-step],#go,#think,#toConcepts');
-  if (t?.id === 'go') return player.start(player.seg);
+  if (t?.id === 'go') return begin();
   if (t?.id === 'think') return player.cont();
   if (t?.id === 'toConcepts') return void (location.hash = courseOf(L.id)?.id || '');
-  if (t?.dataset.seg != null) return player.start(+t.dataset.seg);
-  if (t?.dataset.step != null) return player.goTo(+t.dataset.step);
+  if (t?.dataset.seg != null) return startSegment(+t.dataset.seg);
+  if (t?.dataset.step != null) { starting = false; player.goTo(+t.dataset.step); render(); if (!wiping) skipAhead(); return; }
   if (e.target.closest('#surface') && player.phase === 'wait') player.cont();
 });
 addEventListener('keydown', e => {
   if (!player || /select|input/i.test(e.target.tagName)) return;
-  if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? player.start(player.seg) : player.toggle(); }
+  if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? begin() : player.toggle(); }
   else if ((e.key === 'Enter' || e.key === 'ArrowRight') && player.phase === 'wait') { e.preventDefault(); player.cont(); }
   else if (e.key === 'r' || e.key === 'R') player.replay();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) player?.pause(); });
-let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { const changed = fitBoard(); if (player) { if (changed) built = ''; else built = ''; render(); } else route(); }, 150); });
+// Turning the phone changes the shape of the board: lay everything out again, already written as far as it was.
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => {
+  if (!fitBoard() || wiping) return;   // same shape: it only had to be scaled. Wiping: the new shape is used right after.
+  if (player) { showSegment(); skipAhead(); } else showMenu(true);
+}, 150); });
 
 /* ---------- Routing: #algebra, #linear-equations, … ---------- */
+const currentHash = () => decodeURIComponent(location.hash.slice(1));
+const currentCourse = () => courses.find(c => c.id === currentHash() && available(c));
+const showMenu = instant => currentCourse() ? showCourse(currentCourse(), instant) : showHome(instant);
+
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  const course = courses.find(c => c.id === h && available(c)), lesson = DATA.lessons[h];
+  const h = currentHash(), course = currentCourse(), lesson = DATA.lessons[h];
   fitBoard();
   const back = $('back');
-  $('dots').innerHTML = ''; $('tabs').innerHTML = '';
+  $('dots').innerHTML = ''; setHTML($('tabs'), '');
   $('capR').style.display = lesson ? '' : 'none';
   if (lesson) {
     const c = courseOf(h); back.hidden = false; $('backT').textContent = c ? c.title : 'Home'; back.onclick = () => location.hash = c ? c.id : '';
     openLesson(lesson);
   } else {
-    if (player) { player.stop(); player = null; L = null; built = ''; }
-    if (course) { back.hidden = false; $('backT').textContent = 'Classes'; back.onclick = () => location.hash = ''; eraseThen(() => showCourse(course)); }
-    else { back.hidden = true; eraseThen(showHome); }
+    if (player) { player.stop(); player = null; L = null; starting = false; }
+    back.hidden = !course; $('backT').textContent = 'Classes'; back.onclick = () => location.hash = '';
+    eraseThen(() => showMenu());
   }
 }
 addEventListener('hashchange', route);
 syncButtons();
-// Wait for the handwriting font so measurements are right (but never more than 2 s).
-Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 2000))]).then(route);
+route();
 }
 </script>
 </body>
