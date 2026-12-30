@@ -58,9 +58,9 @@ button,select{font:inherit;color:inherit}
   box-shadow:0 0 0 1.5px #0000001f,0 0 0 8px var(--frame),0 0 0 9.5px var(--frameEdge),0 26px 46px -8px #00000045,inset 0 2px 7px #00000012}
 body.dark .surface{background:radial-gradient(ellipse 30% 9% at 30% 60%,#ffffff0a,transparent 70%),radial-gradient(ellipse 25% 7% at 75% 25%,#ffffff08,transparent 70%),linear-gradient(var(--board),var(--board2))}
 .tray{position:absolute;height:15px;border-radius:0 0 7px 7px;background:linear-gradient(var(--frame),var(--frameEdge));box-shadow:0 9px 12px -6px #0005}
-/* markers lying down: a white barrel with bands in the ink's colour. The one in the hand is gone from the tray. */
+/* markers lying down: a barrel in the ink's colour with a line where the cap begins. The one in the hand is gone from the tray. */
 .tray i{position:absolute;bottom:13px;height:13px;width:104px;border-radius:3px;transition:opacity .25s;
-  background:linear-gradient(90deg,var(--c) 0 34%,#f6f6f3 34% 46%,var(--c) 46% 76%,#f6f6f3 76% 91%,var(--c) 91%)}
+  background:linear-gradient(#ffffff59,#ffffff59) 8px 3px/84px 2px no-repeat,linear-gradient(#ffffff73,#ffffff73) 36px 0/2px 100% no-repeat,var(--c);box-shadow:0 1px 2px #0005}   /* a shine, the edge of the cap, and the colour */
 .tray i.up{opacity:0}
 .tray .er{width:146px;height:26px;border-radius:4px 4px 2px 2px;background:linear-gradient(#f7f7f4 0 52%,#26282b 52%)}
 body.dark .tray i{background:var(--c);width:76px;height:11px;border-radius:5px}
@@ -156,7 +156,7 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
         <svg id="strokes" aria-hidden="true"></svg>
         <div id="words"></div>
         <div id="pen" class="off" aria-hidden="true"><svg viewBox="0 0 110 110">
-          <g class="marker" transform="rotate(46)"><path d="M10 -3 L27 -8.5 H88 Q95 -8.5 95 0 Q95 8.5 88 8.5 H27 L10 3 Z" fill="#f4f4f1" stroke="#0003"/><path d="M0 0 L11 -3.5 V3.5 Z" fill="var(--pc)"/><path d="M29 -9 H59 V9 H29 Z M77 -9 H89 Q96 -9 96 0 Q96 9 89 9 H77 Z" fill="var(--pc)"/><path d="M29 -5 H59 M77 -5 H91" stroke="#fff" stroke-opacity=".28" stroke-width="3"/></g>
+          <g class="marker" transform="rotate(46)"><path d="M10 -3 L27 -8.5 V8.5 L10 3 Z" fill="#8b9096"/><path d="M0 0 L11 -3.5 V3.5 Z" fill="var(--pc)"/><path d="M26 -9 H89 Q96 -9 96 0 Q96 9 89 9 H26 Z" fill="var(--pc)"/><path d="M61 -9 V9" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/><path d="M29 -4.5 H57 M65 -4.5 H90" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/></g>
           <g class="chalk" transform="rotate(48) scale(.78)"><path d="M0 0 L10 -8 H84 Q90 -8 90 0 Q90 8 84 8 H10 Z" fill="var(--pc)"/><path d="M0 0 L10 -8 H18 V8 H10 Z" fill="#fff" opacity=".5"/></g>
         </svg></div>
         <div id="eraser"></div>
