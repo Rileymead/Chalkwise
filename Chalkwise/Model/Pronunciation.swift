@@ -23,6 +23,10 @@ enum Pronunciation {
             (" − ", " minus "),
             ("−", "negative "),      // a leftover minus is a negative sign: "−3"
             (" = ", " equals "),
+            (" < ", " is less than "),
+            (" > ", " is greater than "),
+            (" ≤ ", " is less than or equal to "),
+            (" ≥ ", " is greater than or equal to "),
             (" · ", " times "),
             (" × ", " times "),
             ("₁", " 1"),

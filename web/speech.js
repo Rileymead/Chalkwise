@@ -36,7 +36,7 @@ var Speech = (() => {
   /* ---------- Pronunciation: what the voice reads ---------- */
   function spoken(text) {
     let s = parseMarkup(text).map(p => p.t != null ? p.t : `${p.n} over ${p.d}`).join('');
-    for (const [a, b] of [['²',' squared'],['³',' cubed'],[' + ',' plus '],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
+    for (const [a, b] of [['²',' squared'],['³',' cubed'],[' + ',' plus '],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' < ',' is less than '],[' > ',' is greater than '],[' ≤ ',' is less than or equal to '],[' ≥ ',' is greater than or equal to '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
     return s.replace(/(\d)([a-z])(?![a-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim();
   }
 

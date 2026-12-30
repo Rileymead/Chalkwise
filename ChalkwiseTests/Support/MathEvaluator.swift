@@ -6,7 +6,8 @@ import Foundation
 /// Understands: numbers, single-letter variables (with optional subscripts, y₂),
 /// + − - · × * / ^, superscript powers (x², x³), parentheses, `{…}` groups
 /// (used for stacked fractions), implied multiplication (2x, 3(x − 4), (x + 2)(x + 3)),
-/// and "=" chains ("a = b = c").
+/// chains with "=", "<", ">", "≤" and "≥" ("a = b = c", "−1 ≤ 2x + 3 < 9"),
+/// and several statements separated by commas ("x = 2, y = 3").
 enum MathEvaluator {
     struct Failure: Error, CustomStringConvertible {
         let description: String
@@ -20,20 +21,37 @@ enum MathEvaluator {
         return value
     }
 
-    /// Splits "a = b = c" into its sides and evaluates each one.
-    static func sides(of line: String, _ variables: [String: Double] = [:]) throws -> [Double] {
-        try line.split(separator: "=", omittingEmptySubsequences: false).map {
-            try evaluate(String($0), variables)
+    static let inequalitySigns: Set<Character> = ["<", ">", "≤", "≥"]
+
+    /// True if everything the line says is true: each "=", "<", ">", "≤" or "≥" in it,
+    /// for all statements separated by commas. "Equal" means within `tolerance`.
+    static func holds(_ line: String, _ variables: [String: Double] = [:], tolerance: Double = 1e-9) throws -> Bool {
+        try line.split(separator: ",", omittingEmptySubsequences: false).allSatisfy {
+            try statementHolds(String($0), variables, tolerance)
         }
     }
 
-    /// True if every side of an "=" chain has the same value (within `tolerance`).
-    static func holds(_ line: String, _ variables: [String: Double] = [:], tolerance: Double = 1e-9) throws -> Bool {
-        let values = try sides(of: line, variables)
-        guard values.count >= 2, let first = values.first else {
-            throw Failure(description: "'\(line)' is not an equation")
+    private static func statementHolds(_ line: String, _ variables: [String: Double], _ tolerance: Double) throws -> Bool {
+        let isSign = { (c: Character) in c == "=" || inequalitySigns.contains(c) }
+        let signs = line.filter(isSign)
+        let values = try line.split(omittingEmptySubsequences: false, whereSeparator: isSign).map {
+            try evaluate(String($0), variables)
         }
-        return values.allSatisfy { abs($0 - first) <= tolerance * max(1, abs(first)) }
+        guard !signs.isEmpty else { throw Failure(description: "'\(line)' is not an equation or inequality") }
+
+        for (i, sign) in signs.enumerated() {
+            let (left, right) = (values[i], values[i + 1])
+            let equal = abs(left - right) <= tolerance * max(1, abs(left))
+            let holds = switch sign {
+            case "<": left < right && !equal
+            case ">": left > right && !equal
+            case "≤": left < right || equal
+            case "≥": left > right || equal
+            default: equal
+            }
+            if !holds { return false }
+        }
+        return true
     }
 
     // MARK: - Tokens

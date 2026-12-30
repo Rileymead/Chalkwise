@@ -68,7 +68,7 @@ def say_as(line):
         text = re.sub(pattern, spoken, text)
     # The model silently drops minus signs and can't be trusted with other symbols.
     # A hyphen inside a word ("double-check") is fine.
-    bad = re.search(r"[−+=×÷·²³/^]|(?<![A-Za-z])-|-(?![A-Za-z])", text)
+    bad = re.search(r"[−+=<>≤≥×÷·²³/^$]|(?<![A-Za-z])-|-(?![A-Za-z])", text)
     if bad:
         raise SystemExit(f"Write {bad.group()!r} in words (see Speech.spoken): {line}")
     return text

@@ -12,9 +12,9 @@
         { "id": "factoring-quadratics", "title": "Factoring quadratics",
           "blurb": "Turn x² + bx + c into two factors.", "lesson": "factoring-quadratics" },
         { "id": "inequalities", "title": "Inequalities",
-          "blurb": "When both sides aren't equal.", "lesson": null },
+          "blurb": "When both sides aren't equal.", "lesson": "inequalities" },
         { "id": "systems", "title": "Systems of equations",
-          "blurb": "Two equations, two unknowns.", "lesson": null }
+          "blurb": "Two equations, two unknowns.", "lesson": "systems" }
       ]
     },
     { "id": "algebra-2", "title": "Algebra 2", "tagline": "Functions, logs and more", "concepts": [] },

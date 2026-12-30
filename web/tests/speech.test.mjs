@@ -11,7 +11,8 @@ const lessons = readdirSync(at(LESSONS)).filter(f => f.startsWith('lesson-')).so
 
 test('maths is turned into words', () => {
   // Setup
-  const cases = {'x² − 1': 'x squared minus 1', '2x + 3 = 11': '2 x plus 3 equals 11', '{2x}/{2}': '2 x over 2', '−4 · 3': 'negative 4 times 3'};
+  const cases = {'x² − 1': 'x squared minus 1', '2x + 3 = 11': '2 x plus 3 equals 11', '{2x}/{2}': '2 x over 2', '−4 · 3': 'negative 4 times 3',
+    'x < 3': 'x is less than 3', 'x ≥ −2': 'x is greater than or equal to negative 2'};
 
   for (const [text, words] of Object.entries(cases)) {
     // Execute
@@ -26,7 +27,7 @@ test('maths is turned into words', () => {
 
 test('no line has a symbol a voice could skip', () => {
   // Setup
-  const symbols = /[−+=×÷·²³₁₂^/{}]/;
+  const symbols = /[−+=<>≤≥$×÷·²³₁₂^/{}]/;
 
   // Execute
   const lines = Speech.lines(lessons);

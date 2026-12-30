@@ -168,6 +168,8 @@ var Ink = (() => {
     '×': {a: 500, s: [[115, 385, 385, 655], [385, 385, 115, 655]]},
     '÷': {a: 551, s: [[95, 526, 290, 516, 495, 521], [288, 345, 302, 351], [288, 685, 302, 691]]},
     '·': {a: 190, s: [[86, 514, 102, 520]]},
+    '≤': {a: 520, s: [[455, 285, 290, 385, 140, 465, 300, 540, 465, 610], [135, 735, 300, 728, 470, 731]]},
+    '≥': {a: 520, s: [[140, 285, 300, 370, 465, 455, 310, 535, 140, 610], [135, 735, 300, 728, 470, 731]]},
   };
   // Characters written the same way as another one.
   const SAME_AS = {'’': "'", '‘': "'", '“': '"', '”': '"', '–': '−', '—': '−', '\u00a0': ' '};
@@ -363,7 +365,7 @@ var Ink = (() => {
           while (pieces[end + gap]?.space) gap++;
           // A wide gap is best, then an ordinary space, then one just after a sign
           // like = or +, then one inside brackets. Later is better.
-          const rank = gap >= 3 ? 3 : depth > 0 ? 0 : '+−=×÷·→'.includes(pieces[end - 1].plain) ? 1 : 2;
+          const rank = gap >= 3 ? 3 : depth > 0 ? 0 : '+−=<>≤≥×÷·→'.includes(pieces[end - 1].plain) ? 1 : 2;
           if (end + gap < pieces.length && (!brk || rank >= brk.rank)) brk = {rank, at: end, next: end + gap};
         }
         if (!p.space && x + p.advance > room && brk) break;

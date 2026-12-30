@@ -36,7 +36,7 @@ function distanceToStroke([x, y], {pts}) {
 
 test('every character shown on the board can be drawn', () => {
   // Setup
-  const texts = ['The rule', 'What do you think comes next?', 'coming soon', '0123456789−→×÷·²³₁₂'];
+  const texts = ['The rule', 'What do you think comes next?', 'coming soon', '0123456789−→×÷·²³₁₂<>≤≥'];
   for (const {segment} of segments) {
     texts.push(segment.title);
     for (const step of segment.steps) {
@@ -327,13 +327,13 @@ test('ink.js also works as a plain browser script', () => {
   // Teardown: nothing to clean up
 });
 
-test('there are 12 segments to lay out', () => {
+test('there are 20 segments to lay out', () => {
   // Setup: the lessons are read at the top of the file
   // Execute
   const count = segments.length;
 
   // Test
-  assert.equal(count, 12);
+  assert.equal(count, 20);
 
   // Teardown: nothing to clean up
 });

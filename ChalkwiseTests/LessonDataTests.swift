@@ -37,7 +37,7 @@ struct LessonDataTests {
         // Teardown: nothing to clean up
     }
 
-    @Test("Algebra's three built concepts each have a lesson")
+    @Test("Every Algebra concept has a lesson")
     func algebraLessonsExist() throws {
         // Setup
         let library = try Fixtures.library()
@@ -48,7 +48,8 @@ struct LessonDataTests {
         let lessons = built.compactMap { library.lesson(for: $0) }
 
         // Test
-        #expect(built.map(\.id) == ["linear-equations", "slope", "factoring-quadratics"])
+        #expect(built.map(\.id) == ["linear-equations", "slope", "factoring-quadratics", "inequalities", "systems"])
+        #expect(built.count == algebra.concepts.count, "nothing in Algebra is coming soon")
         #expect(lessons.count == built.count)
 
         // Teardown: nothing to clean up
@@ -160,13 +161,13 @@ struct LessonDataTests {
     @Test("Narration is rewritten so the voice reads math naturally")
     func pronunciation() {
         // Setup
-        let subtitle = "So 2x² − 3 = {4}/{2}, and −5 is 2nd."
+        let subtitle = "So 2x² − 3 = {4}/{2}, and −5 is 2nd. Now x < 3 and x ≥ −2."
 
         // Execute
         let spoken = Pronunciation.spoken(subtitle)
 
         // Test
-        #expect(spoken == "So 2 x squared minus 3 equals 4 over 2, and negative 5 is 2nd.")
+        #expect(spoken == "So 2 x squared minus 3 equals 4 over 2, and negative 5 is 2nd. Now x is less than 3 and x is greater than or equal to negative 2.")
 
         // Teardown: nothing to clean up
     }

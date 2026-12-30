@@ -7,6 +7,8 @@ import Testing
 // For every problem segment, each `math`/`answer` line is evaluated using the
 // segment's `verify` values:
 //   • a line with "=" must balance (every side of a chain equal) in every case;
+//   • an inequality with x must be true for exactly the same cases as the answer;
+//   • a line with only numbers, such as "5 < 7", must simply be true;
 //   • a line without "=" must equal the segment's `reference` expression.
 // A typo such as "2x = 9" or "(x + 2)(x + 4)" fails here, before a learner sees it.
 
@@ -14,16 +16,18 @@ import Testing
 struct MathCheckTests {
 
     /// Every checkable line in every problem segment, labelled for readable failures.
-    static func allCheckableLines() throws -> [(where: String, line: String, verify: Verification)] {
+    static func allCheckableLines() throws -> [(where: String, line: String, verify: Verification, answer: String?)] {
         let library = try Fixtures.library()
-        var lines: [(String, String, Verification)] = []
+        var lines: [(String, String, Verification, String?)] = []
         for lesson in library.lessons.values.sorted(by: { $0.id < $1.id }) {
             for segment in lesson.segments {
-                guard let verify = segment.verify else { continue }
+                // A rule has no values to put in, so only its lines without letters can be checked.
+                let verify = segment.verify ?? Verification(cases: [[:]], reference: nil)
                 for (s, step) in segment.steps.enumerated() {
                     for beat in step.beats {
-                        if let math = beat.write?.checkableMath {
-                            lines.append(("\(lesson.id)/\(segment.id)/step \(s)", math, verify))
+                        if let math = beat.write?.checkableMath,
+                           segment.verify != nil || !math.contains(where: \.isLetter) {
+                            lines.append(("\(lesson.id)/\(segment.id)/step \(s)", math, verify, segment.answer))
                         }
                     }
                 }
@@ -38,11 +42,15 @@ struct MathCheckTests {
         let lines = try Self.allCheckableLines()
         #expect(lines.count > 40, "expected to check every line; found only \(lines.count)")
 
-        for (place, line, verify) in lines {
+        for (place, line, verify, answer) in lines {
             for values in verify.cases {
                 // Execute
                 let correct: Bool
-                if line.contains("=") {
+                if line.contains(where: MathEvaluator.inequalitySigns.contains) {
+                    let expected = try !line.contains(where: \.isLetter)
+                        || MathEvaluator.holds(#require(answer, "\(place) has no answer"), values)
+                    correct = try MathEvaluator.holds(line, values) == expected
+                } else if line.contains("=") {
                     correct = try MathEvaluator.holds(line, values, tolerance: 1e-6)
                 } else {
                     let reference = try #require(verify.reference, "\(place): '\(line)' needs a reference")
@@ -132,7 +140,77 @@ struct MathCheckTests {
         // Teardown: nothing to clean up
     }
 
+    @Test("Inequality answers contain exactly the numbers that work")
+    func inequalityAnswersAreExact() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let lesson = try #require(library.lessons["inequalities"])
+        let numbers = stride(from: -20.0, through: 20, by: 0.5)
+
+        for segment in lesson.segments where segment.kind != .rule {
+            let problem = try #require(segment.beatMath.first)
+            let answer = try #require(segment.answer)
+
+            // Execute
+            let works = try numbers.filter { try MathEvaluator.holds(problem, ["x": $0]) }
+            let promised = try numbers.filter { try MathEvaluator.holds(answer, ["x": $0]) }
+            let tried = try #require(segment.verify).cases.compactMap { $0["x"] }
+
+            // Test
+            #expect(works == promised, "\(segment.id): \(problem) and \(answer) disagree")
+            #expect(tried.contains(where: works.contains) && !tried.allSatisfy(works.contains),
+                    "\(segment.id): verify needs numbers that work and numbers that don't")
+        }
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Each system has its answer as the only solution")
+    func systemAnswersAreUnique() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let lesson = try #require(library.lessons["systems"])
+
+        for segment in lesson.segments where segment.kind != .rule {
+            let system = segment.beatMath.filter { $0.contains("x") && $0.contains("y") }.prefix(2)
+            let answer = try #require(segment.answer)
+
+            // Execute: two straight lines cross once, so any other pair must fail
+            var solutions: [[String: Double]] = []
+            for x in -12...12 {
+                for y in -12...12 {
+                    let pair = ["x": Double(x), "y": Double(y)]
+                    if try system.allSatisfy({ try MathEvaluator.holds($0, pair) }) { solutions.append(pair) }
+                }
+            }
+
+            // Test
+            #expect(system.count == 2, "\(segment.id)")
+            #expect(solutions == segment.verify?.cases, "\(segment.id)")
+            #expect(try solutions.allSatisfy { try MathEvaluator.holds(answer, $0) }, "\(segment.id)")
+        }
+
+        // Teardown: nothing to clean up
+    }
+
     // MARK: The checker checks itself
+
+    @Test("The checker reads inequalities and pairs of answers", arguments: [
+        ("x < 3", 3.0, false), ("x ≤ 3", 3, true), ("x > 3", 4, true), ("x ≥ 3", 2, false),
+        ("−1 ≤ 2x + 3 < 9", -2, true), ("−1 ≤ 2x + 3 < 9", 3, false),
+        ("x = 2, 2x = 4", 2, true), ("x = 2, 2x = 5", 2, false),
+    ])
+    func evaluatorReadsInequalities(line: String, x: Double, expected: Bool) throws {
+        // Setup: arguments above
+
+        // Execute
+        let holds = try MathEvaluator.holds(line, ["x": x])
+
+        // Test
+        #expect(holds == expected)
+
+        // Teardown: nothing to clean up
+    }
 
     @Test("The evaluator reads board notation correctly", arguments: [
         ("2x + 3", ["x": 4.0], 11.0),
@@ -174,5 +252,15 @@ struct MathCheckTests {
         #expect(throws: MathEvaluator.Failure.self) { try MathEvaluator.evaluate("rise = 4") }
 
         // Teardown: nothing to clean up
+    }
+}
+
+private extension Segment {
+    /// Every `math` and `answer` line, in the order they are written.
+    var beatMath: [String] { steps.flatMap(\.beats).compactMap { $0.write?.checkableMath } }
+
+    /// The final answer, as written on the board.
+    var answer: String? {
+        steps.flatMap(\.beats).compactMap { if case .answer(let a) = $0.write { a } else { nil } }.last
     }
 }

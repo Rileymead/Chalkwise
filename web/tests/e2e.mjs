@@ -15,7 +15,7 @@ const args = process.argv.slice(2), partAt = args.indexOf('--part');
 const [PART, PARTS] = partAt < 0 ? [1, 1] : args.splice(partAt, 2)[1].split('/').map(Number);
 const SHOTS = args[0], AT_ONCE = 2;   // pages open at the same time in this run
 if (SHOTS) mkdirSync(SHOTS, {recursive: true});
-const LESSONS = ['linear-equations', 'slope', 'factoring-quadratics'];
+const LESSONS = ['linear-equations', 'slope', 'factoring-quadratics', 'inequalities', 'systems'];
 const WIDE = {width: 1440, height: 900}, TALL = {width: 1024, height: 1366};
 let failed = 0;
 
@@ -394,6 +394,29 @@ check('the pen writes each part when the tutor says it', async () => {
 
   // Teardown
   await page.context().close();
+});
+
+check('every Algebra topic can be opened, and none is coming soon', async () => {
+  for (const viewport of [WIDE, {width: 390, height: 844}]) {
+    // Setup
+    const page = await open(browser, {viewport, hash: 'algebra'});
+    const topics = () => page.evaluate(() => [...document.querySelectorAll('#surface a[href^="#"]')].map(a => ({href: a.getAttribute('href').slice(1), label: a.textContent + (a.getAttribute('aria-label') || '')})));
+
+    // Execute
+    const list = await topics();
+    await page.click('#surface a[href="#systems"]');
+    await page.waitForSelector('#go');
+    const tabs = await page.$$eval('#tabs [data-seg]', all => all.length);
+
+    // Test
+    assert.deepEqual(list.map(t => t.href), LESSONS);
+    assert.ok(list.every(t => !/coming soon/.test(t.label)));
+    assert.equal(tabs, 4, 'problem, rule and two harder ones');
+    assert.deepEqual(page.errors, []);
+
+    // Teardown
+    await page.context().close();
+  }
 });
 
 // What a person can see of a question.

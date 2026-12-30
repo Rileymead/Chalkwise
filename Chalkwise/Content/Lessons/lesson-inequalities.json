@@ -1,0 +1,1086 @@
+{
+  "id": "inequalities",
+  "title": "Inequalities",
+  "summary": "Solve them like equations, and know when the sign flips.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Solve 2x + 1 < 7",
+      "verify": { "cases": [{"x": -4}, {"x": 0}, {"x": 2}, {"x": 2.5}, {"x": 3}, {"x": 3.5}, {"x": 8}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "This looks like an equation, but in the middle there's a less than sign. We want the left side to be smaller than 7.",
+              "when": { "mark": "a less than sign", "draw": "the left side" },
+              "write": { "math": "2x + 1 < 7", "id": "ineq" },
+              "mark": { "circle": "ineq", "part": "<" },
+              "draw": {
+                "id": "scale",
+                "size": [640, 300],
+                "alt": "A tipped scale. Two boxes marked x and 1 small weight on the left are lighter than 7 weights on the right.",
+                "shapes": [
+                  { "line": [41.5, 102.7, 598.5, 161.3] },
+                  { "poly": [320, 136, 372, 234, 268, 234], "closed": true },
+                  { "poly": [79.1, 32.3, 150.7, 39.8, 143.2, 111.4, 71.6, 103.9], "closed": true, "color": "blue" },
+                  { "label": "x", "at": [111.1, 71.8], "size": 48, "color": "blue" },
+                  { "poly": [158.7, 40.6, 230.3, 48.2, 222.7, 119.8, 151.1, 112.2], "closed": true, "color": "blue" },
+                  { "label": "x", "at": [190.7, 80.2], "size": 48, "color": "blue" },
+                  { "circle": [156.6, 22.3, 13] },
+                  { "circle": [436.1, 127.1, 13] },
+                  { "circle": [470.0, 130.7, 13] },
+                  { "circle": [503.8, 134.2, 13] },
+                  { "circle": [537.6, 137.8, 13] },
+                  { "circle": [456.6, 95.1, 13] },
+                  { "circle": [490.4, 98.6, 13] },
+                  { "circle": [524.2, 102.2, 13] },
+                  { "label": "2x + 1", "at": [130, 160] },
+                  { "label": "lighter", "at": [130, 205], "size": 32, "color": "green" },
+                  { "label": "7", "at": [500, 205] },
+                  { "label": "<", "at": [320, 70], "size": 60, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "So the answer won't be just one number. It's every number x that works.",
+              "when": {
+                "write": "It's every number"
+              },
+              "write": { "note": "Goal: find every x that works" },
+              "draw2": {
+                "id": "try",
+                "size": [640, 210],
+                "alt": "A table with the numbers 1, 2, 3 and 4 for x, and an empty row for 2x + 1.",
+                "shapes": [
+                  { "label": "x", "at": [90, 45] },
+                  { "label": "2x + 1", "at": [90, 110], "size": 36 },
+                  { "line": [20, 78, 600, 78] },
+                  { "line": [165, 15, 165, 145] },
+                  { "label": "1", "at": [215, 45], "size": 36 },
+                  { "label": "2", "at": [310, 45], "size": 36 },
+                  { "label": "3", "at": [405, 45], "size": 36 },
+                  { "label": "4", "at": [500, 45], "size": 36 }
+                ]
+              },
+              "draw3": {
+                "id": "nl",
+                "size": [640, 190],
+                "alt": "A number line from −1 to 6 with a question mark.",
+                "shapes": [
+                  { "arrow": [15, 95, 625, 95], "both": true },
+                  { "line": [40, 85, 40, 105] },
+                  { "line": [120, 85, 120, 105] },
+                  { "line": [200, 85, 200, 105] },
+                  { "line": [280, 85, 280, 105] },
+                  { "line": [360, 85, 360, 105] },
+                  { "line": [440, 85, 440, 105] },
+                  { "line": [520, 85, 520, 105] },
+                  { "line": [600, 85, 600, 105] },
+                  { "label": "−1", "at": [40, 131], "size": 30 },
+                  { "label": "0", "at": [120, 131], "size": 30 },
+                  { "label": "1", "at": [200, 131], "size": 30 },
+                  { "label": "2", "at": [280, 131], "size": 30 },
+                  { "label": "3", "at": [360, 131], "size": 30 },
+                  { "label": "4", "at": [440, 131], "size": 30 },
+                  { "label": "5", "at": [520, 131], "size": 30 },
+                  { "label": "6", "at": [600, 131], "size": 30 },
+                  { "label": "which ones work?", "at": [320, 30], "size": 34, "color": "blue" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Undo the + 1",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 1 from both sides",
+            "wrong": "Subtract 1 from the left side",
+            "why": "Then only the left side would change, and we couldn't compare the two fairly anymore. Both sides have to change together."
+          },
+          "beats": [
+            {
+              "say": "We work just like in an equation. First we undo the plus 1: subtract 1 from both sides.",
+              "when": {
+                "write": [["2x", "undo"], ["− 1", "subtract 1"], ["<", "both sides"]],
+                "draw": "both sides"
+              },
+              "write": { "math": "2x + 1 − 1 < 7 − 1", "id": "sub" },
+              "draw": {
+                "into": "scale",
+                "alt": "One weight is crossed out on each side.",
+                "shapes": [{"line": [136.8, 38.3, 176.4, 6.3], "color": "red"}, {"line": [436.8, 111.1, 476.4, 79.1], "color": "red"}]
+              },
+              "doodle": [{"note": "sub", "text": "just like before!"}, {"note": "sub", "text": "both sides!"}, {"note": "sub", "text": "same as always"}]
+            },
+            {
+              "say": "That leaves 2x on the left, and 6 on the right. The sign stays the way it is.",
+              "when": {
+                "write": [["2x", "leaves 2x"], ["<", "and 6"]]
+              },
+              "write": { "math": "2x < 6", "id": "two" },
+              "draw": {
+                "into": "scale",
+                "alt": "Below the scale: 2x is less than 6.",
+                "shapes": [{"label": "2x < 6", "at": [320, 272], "size": 44, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Undo the × 2",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Divide both sides by 2",
+            "wrong": "Stop here: x is less than 6",
+            "why": "6 is the limit for 2x, not for x. A single x is only half of that."
+          },
+          "beats": [
+            {
+              "say": "Now x is multiplied by 2, so we divide both sides by 2.",
+              "when": {
+                "write": [["2", "x is multiplied"], ["/", "we divide"], ["<", "both sides"]]
+              },
+              "write": { "math": "{2x}/{2} < {6}/{2}" }
+            },
+            {
+              "say": "2x divided by 2 is x, and 6 divided by 2 is 3. So x is less than 3.",
+              "when": {
+                "write": [["x", "is x"], ["<", "So x is less"]],
+                "draw2": "So x is less"
+              },
+              "write": { "answer": "x < 3", "id": "ans" },
+              "draw2": {
+                "into": "try",
+                "alt": "The row for 2x + 1 is filled in: 3, 5, 7 and 9.",
+                "shapes": [
+                  { "label": "3", "at": [215, 110], "size": 36, "color": "blue" },
+                  { "label": "5", "at": [310, 110], "size": 36, "color": "blue" },
+                  { "label": "7", "at": [405, 110], "size": 36, "color": "blue" },
+                  { "label": "9", "at": [500, 110], "size": 36, "color": "blue" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"rays": "ans"}, {"star": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Draw the answer",
+          "pauseBefore": true,
+          "prompt": "How could we show this on a number line?",
+          "choice": {
+            "right": "With an open circle at 3",
+            "wrong": "With a filled circle at 3",
+            "why": "A filled circle means that 3 works too. But 2 times 3 plus 1 is exactly 7, and 7 isn't less than 7."
+          },
+          "beats": [
+            {
+              "say": "On a number line we put an open circle at 3, because 3 itself doesn't work. Then we shade everything to the left of it.",
+              "when": {
+                "write": "because 3",
+                "draw": [[0, "On a number line"], [17, "an open circle"], [18, "we shade"]],
+                "draw2": [[0, "an open circle"], [1, "3 itself"], [3, "to the left"]],
+                "draw3": [[0, "an open circle"], [1, "we shade"]]
+              },
+              "write": { "note": "Open circle: 3 is not included", "id": "open" },
+              "draw": {
+                "id": "line",
+                "size": [640, 190],
+                "alt": "A number line with an open circle at 3 and everything to the left of it shaded.",
+                "shapes": [
+                  { "arrow": [15, 50, 625, 50], "both": true },
+                  { "line": [40, 40, 40, 60] },
+                  { "line": [120, 40, 120, 60] },
+                  { "line": [200, 40, 200, 60] },
+                  { "line": [280, 40, 280, 60] },
+                  { "line": [360, 40, 360, 60] },
+                  { "line": [440, 40, 440, 60] },
+                  { "line": [520, 40, 520, 60] },
+                  { "line": [600, 40, 600, 60] },
+                  { "label": "−1", "at": [40, 86], "size": 30 },
+                  { "label": "0", "at": [120, 86], "size": 30 },
+                  { "label": "1", "at": [200, 86], "size": 30 },
+                  { "label": "2", "at": [280, 86], "size": 30 },
+                  { "label": "3", "at": [360, 86], "size": 30 },
+                  { "label": "4", "at": [440, 86], "size": 30 },
+                  { "label": "5", "at": [520, 86], "size": 30 },
+                  { "label": "6", "at": [600, 86], "size": 30 },
+                  { "circle": [360, 50, 13], "color": "green" },
+                  { "arrow": [345, 47, 6, 47], "color": "green" },
+                  { "line": [345, 53, 20, 53], "color": "green" },
+                  { "label": "x < 3", "at": [360, 130], "size": 40, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "try",
+                "alt": "3 is circled. 1 and 2 are marked yes, 3 and 4 are marked no.",
+                "shapes": [
+                  { "circle": [405, 45, 24], "color": "red" },
+                  { "label": "no", "at": [405, 180], "size": 34, "color": "red" },
+                  { "label": "no", "at": [500, 180], "size": 34, "color": "red" },
+                  { "label": "yes", "at": [215, 180], "size": 34, "color": "green" },
+                  { "label": "yes", "at": [310, 180], "size": 34, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "nl",
+                "alt": "An open circle at 3 and everything to the left of it shaded.",
+                "shapes": [
+                  { "circle": [360, 95, 13], "color": "green" },
+                  { "arrow": [345, 92, 6, 92], "color": "green" },
+                  { "line": [345, 98, 20, 98], "color": "green" },
+                  { "label": "x < 3", "at": [200, 168], "size": 40, "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check the answer",
+          "pauseBefore": true,
+          "prompt": "How could we check our answer?",
+          "choice": {
+            "right": "Try a number below 3, like 2",
+            "wrong": "Try 7",
+            "why": "7 is what the left side is compared with. We want to test a number for x, one that should work."
+          },
+          "beats": [
+            {
+              "say": "Let's try a number from our answer, like 2. 2 times 2 is 4, plus 1 is 5.",
+              "when": {
+                "write": [["2(2)", "2 times 2"], ["+ 1", "plus 1"], ["= 5", "is 5"]]
+              },
+              "write": { "math": "2(2) + 1 = 5" }
+            },
+            {
+              "say": "5 is less than 7, so 2 works. Our answer makes sense.",
+              "when": { "mark": "so 2 works", "draw3": "so 2 works", "draw": "so 2 works" },
+              "write": { "math": "5 < 7", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "draw": {
+                "into": "line",
+                "alt": "A dot at 2, inside the shaded part.",
+                "shapes": [
+                  { "circle": [280, 50, 13], "color": "blue" },
+                  { "circle": [280, 50, 9], "color": "blue" },
+                  { "circle": [280, 50, 5], "color": "blue" },
+                  { "circle": [280, 50, 2], "color": "blue" },
+                  { "label": "2 works", "at": [200, 130], "size": 34, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "nl",
+                "alt": "A dot at 2, inside the shaded part.",
+                "shapes": [
+                  { "circle": [280, 95, 13], "color": "blue" },
+                  { "circle": [280, 95, 9], "color": "blue" },
+                  { "circle": [280, 95, 5], "color": "blue" },
+                  { "circle": [280, 95, 2], "color": "blue" }
+                ]
+              },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"smile": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: when the sign flips",
+      "steps": [
+        {
+          "title": "Why it works",
+          "beats": [
+            {
+              "say": "Here's the rule: solve an inequality just like an equation, with one difference. If you multiply or divide by a negative number, flip the inequality sign.",
+              "when": {
+                "write": [["Solve", "solve an inequality"], ["Multiply", "If you multiply"], ["Flip", "flip the inequality"]]
+              },
+              "write": { "rule": "Solve it like an equation. Multiply or divide by a negative? Flip the sign: < becomes >.", "id": "r" },
+              "doodle": [{"note": "r", "text": "flip it!"}, {"star": "r"}, {"bang": "r"}]
+            },
+            {
+              "say": "Why does it flip? Start with something we know: 2 is less than 4.",
+              "when": {
+                "write": "2 is less",
+                "draw": [[0, "Start with"], [24, "2 is less"]],
+                "draw2": [[0, "Start with"], [6, "2 is less"]],
+                "draw3": [[0, "Start with"], [1, "2 is less"]]
+              },
+              "write": { "math": "2 < 4", "id": "small" },
+              "draw": {
+                "id": "nl",
+                "size": [640, 225],
+                "alt": "A number line from −5 to 5 with dots at 2 and 4.",
+                "shapes": [
+                  { "arrow": [25, 120, 615, 120], "both": true },
+                  { "line": [50, 110, 50, 130] },
+                  { "line": [104, 110, 104, 130] },
+                  { "line": [158, 110, 158, 130] },
+                  { "line": [212, 110, 212, 130] },
+                  { "line": [266, 110, 266, 130] },
+                  { "line": [320, 110, 320, 130] },
+                  { "line": [374, 110, 374, 130] },
+                  { "line": [428, 110, 428, 130] },
+                  { "line": [482, 110, 482, 130] },
+                  { "line": [536, 110, 536, 130] },
+                  { "line": [590, 110, 590, 130] },
+                  { "label": "−5", "at": [50, 156], "size": 30 },
+                  { "label": "−4", "at": [104, 156], "size": 30 },
+                  { "label": "−3", "at": [158, 156], "size": 30 },
+                  { "label": "−2", "at": [212, 156], "size": 30 },
+                  { "label": "−1", "at": [266, 156], "size": 30 },
+                  { "label": "0", "at": [320, 156], "size": 30 },
+                  { "label": "1", "at": [374, 156], "size": 30 },
+                  { "label": "2", "at": [428, 156], "size": 30 },
+                  { "label": "3", "at": [482, 156], "size": 30 },
+                  { "label": "4", "at": [536, 156], "size": 30 },
+                  { "label": "5", "at": [590, 156], "size": 30 },
+                  { "circle": [428, 120, 6], "color": "blue" },
+                  { "circle": [428, 120, 2], "color": "blue" },
+                  { "circle": [536, 120, 6], "color": "blue" },
+                  { "circle": [536, 120, 2], "color": "blue" }
+                ]
+              },
+              "draw2": {
+                "id": "lift",
+                "size": [560, 330],
+                "alt": "A building. Floor 2 is above the ground floor 0, and floor 4 is above floor 2.",
+                "shapes": [
+                  { "rect": [200, 10, 130, 150] },
+                  { "line": [60, 160, 470, 160] },
+                  { "label": "0", "at": [170, 142], "size": 30, "color": "muted" },
+                  { "line": [200, 134, 330, 134] },
+                  { "line": [200, 98, 330, 98] },
+                  { "line": [200, 62, 330, 62] },
+                  { "label": "2", "at": [170, 98], "size": 34, "color": "blue" },
+                  { "label": "4", "at": [170, 34], "size": 34, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "id": "money",
+                "size": [640, 250],
+                "alt": "Two bars going right from a line in the middle: have 2 and have 4.",
+                "shapes": [
+                  { "line": [320, 10, 320, 235] },
+                  { "rect": [320, 25, 120, 36], "color": "blue" },
+                  { "label": "have 2", "at": [510, 43], "size": 32, "color": "blue" },
+                  { "rect": [320, 75, 240, 36], "color": "blue" },
+                  { "label": "4", "at": [590, 93], "size": 34, "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "Now multiply both sides by negative 1. That gives negative 2 and negative 4.",
+              "when": {
+                "write": [["×", "multiply both"], ["−2", "negative 2"], ["and", "and negative 4"]],
+                "draw": [[0, "negative 2"], [1, "and negative 4"]],
+                "draw2": [[0, "negative 2"], [4, "and negative 4"]],
+                "draw3": [[0, "negative 2"], [2, "and negative 4"]]
+              },
+              "write": { "text": "× (−1):   −2  and  −4" },
+              "draw": {
+                "into": "nl",
+                "alt": "Red arrows jump over 0, from 2 to −2 and from 4 to −4.",
+                "shapes": [
+                  { "curve": [428, 105, 384.8, 69, 320, 60, 255.2, 69, 216, 103], "color": "red" },
+                  { "curve": [536, 105, 449.6, 29, 320, 10, 190.4, 29, 108, 103], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "lift",
+                "alt": "The basement: floor −2 is below the ground, and floor −4 is below floor −2.",
+                "shapes": [
+                  { "rect": [200, 160, 130, 150], "color": "red" },
+                  { "line": [200, 206, 330, 206], "color": "red" },
+                  { "line": [200, 242, 330, 242], "color": "red" },
+                  { "label": "−2", "at": [165, 242], "size": 34, "color": "red" },
+                  { "line": [200, 278, 330, 278], "color": "red" },
+                  { "label": "−4", "at": [165, 304], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "money",
+                "alt": "Two bars going left: owe 2 and owe 4.",
+                "shapes": [
+                  { "rect": [200, 140, 120, 36], "color": "red" },
+                  { "label": "owe 2", "at": [130, 158], "size": 32, "color": "red" },
+                  { "rect": [80, 190, 240, 36], "color": "red" },
+                  { "label": "4", "at": [50, 208], "size": 34, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "On a number line, they've switched sides. Negative 2 is further to the right than negative 4, so now it's the bigger one.",
+              "when": {
+                "write": "so now it's",
+                "draw": "further to the right",
+                "draw2": "so now it's",
+                "draw3": "so now it's"
+              },
+              "write": { "math": "−2 > −4", "id": "big" },
+              "draw": {
+                "into": "nl",
+                "alt": "−4 is on the left and −2 is to the right of it.",
+                "shapes": [{"circle": [212, 156, 24], "color": "green"}, {"label": "−2 is bigger", "at": [212, 203], "size": 32, "color": "green"}]
+              },
+              "draw2": {
+                "into": "lift",
+                "alt": "An arrow from −4 up to −2: higher means bigger.",
+                "shapes": [
+                  { "arrow": [370, 304, 370, 242], "color": "green" },
+                  { "label": "higher", "at": [450, 264], "size": 34, "color": "green" },
+                  { "label": "= bigger", "at": [450, 302], "size": 34, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "money",
+                "alt": "Owing 2 is better than owing 4.",
+                "shapes": [{"label": "owing 2 is better", "at": [480, 185], "size": 32, "color": "green"}]
+              },
+              "doodle": [{"note": "big", "text": "it flipped!"}, {"note": "big", "text": "other way round"}, {"note": "big", "text": "see the flip?"}]
+            },
+            {
+              "say": "That's why the sign has to flip. If you add or subtract, or if you multiply or divide by a positive number, the order stays the same, so there's no flip.",
+              "when": {
+                "write": "If you add"
+              },
+              "write": { "note": "+, −, or × ÷ by a positive: no flip" }
+            },
+            {
+              "say": "One last thing. A line under the sign means \"or equal to\". Then the number itself works too, and we fill in the circle.",
+              "speech": "One last thing. A line under the sign means, or equal to. Then the number itself works too, and we fill in the circle.",
+              "when": {
+                "write": [["x", "One last"], ["x ≤", "A line under"], ["filled", "fill in"]],
+                "draw": [[0, "A line under"], [5, "Then the number"]],
+                "draw3": [[0, "A line under"], [5, "Then the number"]]
+              },
+              "write": { "text": "x < 3: open circle      x ≤ 3: filled circle", "id": "circles" },
+              "draw": {
+                "id": "oc",
+                "size": [640, 120],
+                "alt": "Two short number lines. x < 3 has an open circle at 3, x ≤ 3 has a filled circle at 3.",
+                "shapes": [
+                  { "line": [30, 35, 290, 35] },
+                  { "label": "3", "at": [210, 75], "size": 34 },
+                  { "circle": [210, 35, 13], "color": "green" },
+                  { "arrow": [195, 35, 40, 35], "color": "green" },
+                  { "label": "x < 3", "at": [90, 85], "size": 36 },
+                  { "line": [350, 35, 610, 35] },
+                  { "label": "3", "at": [530, 75], "size": 34 },
+                  { "circle": [530, 35, 13], "color": "green" },
+                  { "circle": [530, 35, 9], "color": "green" },
+                  { "circle": [530, 35, 5], "color": "green" },
+                  { "circle": [530, 35, 2], "color": "green" },
+                  { "arrow": [515, 35, 360, 35], "color": "green" },
+                  { "label": "x ≤ 3", "at": [410, 85], "size": 36 }
+                ]
+              },
+              "draw3": {
+                "id": "oc3",
+                "size": [640, 120],
+                "alt": "Two short number lines. x < 3 has an open circle at 3, x ≤ 3 has a filled circle at 3.",
+                "shapes": [
+                  { "line": [30, 35, 290, 35] },
+                  { "label": "3", "at": [210, 75], "size": 34 },
+                  { "circle": [210, 35, 13], "color": "green" },
+                  { "arrow": [195, 35, 40, 35], "color": "green" },
+                  { "label": "x < 3", "at": [90, 85], "size": 36 },
+                  { "line": [350, 35, 610, 35] },
+                  { "label": "3", "at": [530, 75], "size": 34 },
+                  { "circle": [530, 35, 13], "color": "green" },
+                  { "circle": [530, 35, 9], "color": "green" },
+                  { "circle": [530, 35, 5], "color": "green" },
+                  { "circle": [530, 35, 2], "color": "green" },
+                  { "arrow": [515, 35, 360, 35], "color": "green" },
+                  { "label": "x ≤ 3", "at": [410, 85], "size": 36 }
+                ]
+              },
+              "doodle": [{"smile": "circles"}, {"wave": "circles"}, {"star": "circles"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "challenge",
+      "title": "Negative numbers: 5 − 3x ≤ 11",
+      "verify": { "cases": [{"x": -6}, {"x": -3}, {"x": -2.5}, {"x": -2}, {"x": -1}, {"x": 0}, {"x": 4}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "This time there's a minus in front of the 3x. That's going to matter.",
+              "when": { "mark": "a minus" },
+              "write": { "math": "5 − 3x ≤ 11", "id": "p" },
+              "mark": { "circle": "p", "part": "−" }
+            },
+            {
+              "say": "And the sign has a line under it, so it means less than or equal to. The left side can be smaller than 11, or exactly 11.",
+              "when": {
+                "write": "so it means",
+                "draw": "The left side",
+                "draw2": "The left side"
+              },
+              "write": { "note": "≤ means less than or equal to" },
+              "draw": {
+                "id": "nl",
+                "size": [640, 190],
+                "alt": "A number line from −5 to 3.",
+                "shapes": [
+                  { "arrow": [15, 50, 625, 50], "both": true },
+                  { "line": [40, 40, 40, 60] },
+                  { "line": [110, 40, 110, 60] },
+                  { "line": [180, 40, 180, 60] },
+                  { "line": [250, 40, 250, 60] },
+                  { "line": [320, 40, 320, 60] },
+                  { "line": [390, 40, 390, 60] },
+                  { "line": [460, 40, 460, 60] },
+                  { "line": [530, 40, 530, 60] },
+                  { "line": [600, 40, 600, 60] },
+                  { "label": "−5", "at": [40, 86], "size": 30 },
+                  { "label": "−4", "at": [110, 86], "size": 30 },
+                  { "label": "−3", "at": [180, 86], "size": 30 },
+                  { "label": "−2", "at": [250, 86], "size": 30 },
+                  { "label": "−1", "at": [320, 86], "size": 30 },
+                  { "label": "0", "at": [390, 86], "size": 30 },
+                  { "label": "1", "at": [460, 86], "size": 30 },
+                  { "label": "2", "at": [530, 86], "size": 30 },
+                  { "label": "3", "at": [600, 86], "size": 30 }
+                ]
+              },
+              "draw2": {
+                "id": "try",
+                "size": [640, 205],
+                "alt": "A table with the numbers −4 to 0 for x, and an empty row for 5 − 3x.",
+                "shapes": [
+                  { "label": "x", "at": [80, 45] },
+                  { "label": "5 − 3x", "at": [80, 110], "size": 36 },
+                  { "line": [15, 78, 620, 78] },
+                  { "line": [150, 15, 150, 145] },
+                  { "label": "−4", "at": [205, 45], "size": 36 },
+                  { "label": "−3", "at": [293, 45], "size": 36 },
+                  { "label": "−2", "at": [381, 45], "size": 36 },
+                  { "label": "−1", "at": [469, 45], "size": 36 },
+                  { "label": "0", "at": [557, 45], "size": 36 }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Move the 5",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 5 from both sides",
+            "wrong": "Add 5 to both sides",
+            "why": "The 5 is positive, so adding 5 more would make it 10. To get rid of a 5, we have to take it away."
+          },
+          "beats": [
+            {
+              "say": "The 5 is in the way, so we subtract 5 from both sides.",
+              "when": {
+                "write": [["5 − 3x", "The 5"], ["− 5", "subtract 5"], ["≤", "both sides"]]
+              },
+              "write": { "math": "5 − 3x − 5 ≤ 11 − 5" }
+            },
+            {
+              "say": "On the left, only negative 3x is left. The minus belongs to it, so it stays. On the right, 11 minus 5 is 6.",
+              "when": {
+                "write": [["−3x", "negative 3x"], ["≤", "On the right"], ["6", "is 6"]]
+              },
+              "write": { "math": "−3x ≤ 6", "id": "left" },
+              "doodle": [{"note": "left", "text": "keep the minus!"}, {"note": "left", "text": "watch the minus"}, {"note": "left", "text": "don't lose it!"}]
+            }
+          ]
+        },
+        {
+          "title": "Divide by −3",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Divide by −3, flip the sign",
+            "wrong": "Divide by −3, keep the sign",
+            "why": "Dividing by a negative number switches the order, just like 2 and 4 did in the rule. The sign has to switch too."
+          },
+          "beats": [
+            {
+              "say": "Now we divide both sides by negative 3. That's a negative number, so the sign flips.",
+              "when": {
+                "write": [["−3x", "we divide"], ["/", "by negative 3"], ["≥", "the sign flips"]],
+                "mark": "flips",
+                "draw3": [[0, "both sides"], [2, "the sign flips"]]
+              },
+              "write": { "math": "{−3x}/{−3} ≥ {6}/{−3}", "id": "div" },
+              "mark": { "circle": "div", "part": "≥" },
+              "draw3": {
+                "id": "flip",
+                "size": [640, 300],
+                "alt": "−3x ≤ 6, with a red arrow labelled divided by −3 going to a sign that is turned around.",
+                "shapes": [
+                  { "label": "−3x ≤ 6", "at": [130, 95], "size": 46 },
+                  { "curve": [190, 55, 260, 22, 330, 14, 400, 22, 462, 60], "color": "red" },
+                  { "poly": [443, 56, 462, 60, 464, 40], "color": "red" },
+                  { "label": "÷ (−3): flip!", "at": [326, 48], "size": 32, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "Negative 3x divided by negative 3 is x. 6 divided by negative 3 is negative 2. So x is greater than or equal to negative 2.",
+              "when": {
+                "write": [["x", "is x"], ["≥", "So x is greater"]],
+                "draw2": "So x is greater",
+                "draw3": "So x is greater"
+              },
+              "write": { "answer": "x ≥ −2", "id": "ans" },
+              "draw2": {
+                "into": "try",
+                "alt": "The row for 5 − 3x is filled in: 17, 14, 11, 8 and 5.",
+                "shapes": [
+                  { "label": "17", "at": [205, 110], "size": 36, "color": "blue" },
+                  { "label": "14", "at": [293, 110], "size": 36, "color": "blue" },
+                  { "label": "11", "at": [381, 110], "size": 36, "color": "blue" },
+                  { "label": "8", "at": [469, 110], "size": 36, "color": "blue" },
+                  { "label": "5", "at": [557, 110], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "flip",
+                "alt": "On the other side of the arrow: x ≥ −2.",
+                "shapes": [{"label": "x ≥ −2", "at": [500, 95], "size": 46, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Draw the answer",
+          "pauseBefore": true,
+          "prompt": "Is negative 2 itself part of the answer?",
+          "choice": {
+            "right": "Yes, so we fill in the circle",
+            "wrong": "No, so the circle stays open",
+            "why": "The sign has a line under it. That means equal is allowed, so negative 2 works."
+          },
+          "beats": [
+            {
+              "say": "The sign says \"or equal to\", so negative 2 works too. We fill in the circle, and shade everything to the right.",
+              "speech": "The sign says, or equal to, so negative 2 works too. We fill in the circle, and shade everything to the right.",
+              "when": {
+                "write": "negative 2 works",
+                "draw": [[0, "We fill in"], [4, "shade everything"]],
+                "draw2": [[0, "negative 2 works"], [1, "shade everything"]],
+                "draw3": [[0, "The sign says"], [18, "We fill in"], [22, "shade everything"]]
+              },
+              "write": { "note": "Filled circle: −2 is included" },
+              "draw": {
+                "into": "nl",
+                "alt": "A filled circle at −2 and everything to the right of it shaded.",
+                "shapes": [
+                  { "circle": [250, 50, 13], "color": "green" },
+                  { "circle": [250, 50, 9], "color": "green" },
+                  { "circle": [250, 50, 5], "color": "green" },
+                  { "circle": [250, 50, 2], "color": "green" },
+                  { "arrow": [265, 47, 634, 47], "color": "green" },
+                  { "line": [265, 53, 620, 53], "color": "green" },
+                  { "label": "x ≥ −2", "at": [250, 130], "size": 40, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "try",
+                "alt": "−4 and −3 don't work. −2, −1 and 0 do.",
+                "shapes": [
+                  { "label": "yes", "at": [381, 175], "size": 34, "color": "green" },
+                  { "label": "yes", "at": [469, 175], "size": 34, "color": "green" },
+                  { "label": "yes", "at": [557, 175], "size": 34, "color": "green" },
+                  { "label": "no", "at": [293, 175], "size": 34, "color": "red" },
+                  { "label": "no", "at": [205, 175], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "flip",
+                "alt": "A number line with a filled circle at −2 and everything to the right of it shaded.",
+                "shapes": [
+                  { "arrow": [15, 195, 625, 195], "both": true },
+                  { "line": [40, 185, 40, 205] },
+                  { "line": [110, 185, 110, 205] },
+                  { "line": [180, 185, 180, 205] },
+                  { "line": [250, 185, 250, 205] },
+                  { "line": [320, 185, 320, 205] },
+                  { "line": [390, 185, 390, 205] },
+                  { "line": [460, 185, 460, 205] },
+                  { "line": [530, 185, 530, 205] },
+                  { "line": [600, 185, 600, 205] },
+                  { "label": "−5", "at": [40, 231], "size": 30 },
+                  { "label": "−4", "at": [110, 231], "size": 30 },
+                  { "label": "−3", "at": [180, 231], "size": 30 },
+                  { "label": "−2", "at": [250, 231], "size": 30 },
+                  { "label": "−1", "at": [320, 231], "size": 30 },
+                  { "label": "0", "at": [390, 231], "size": 30 },
+                  { "label": "1", "at": [460, 231], "size": 30 },
+                  { "label": "2", "at": [530, 231], "size": 30 },
+                  { "label": "3", "at": [600, 231], "size": 30 },
+                  { "circle": [250, 195, 13], "color": "green" },
+                  { "circle": [250, 195, 9], "color": "green" },
+                  { "circle": [250, 195, 5], "color": "green" },
+                  { "circle": [250, 195, 2], "color": "green" },
+                  { "arrow": [265, 192, 634, 192], "color": "green" },
+                  { "line": [265, 198, 620, 198], "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check the flip",
+          "pauseBefore": true,
+          "prompt": "How could we check that we flipped the right way?",
+          "choice": {
+            "right": "Try 0, which is above −2",
+            "wrong": "Try −2",
+            "why": "Negative 2 is right on the edge. It gives exactly 11 whichever way the sign points, so it can't tell us if we flipped correctly."
+          },
+          "beats": [
+            {
+              "say": "0 is greater than negative 2, so it should work. 5 minus 3 times 0 is 5.",
+              "when": {
+                "write": [["5", "5 minus"], ["= 5", "is 5"]]
+              },
+              "write": { "math": "5 − 3(0) = 5" }
+            },
+            {
+              "say": "5 is less than 11, so 0 works. We flipped the sign the right way.",
+              "when": { "mark": "so 0 works", "draw": "so 0 works", "draw3": "so 0 works" },
+              "write": { "math": "5 ≤ 11", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "draw": {
+                "into": "nl",
+                "alt": "A dot at 0, inside the shaded part.",
+                "shapes": [
+                  { "circle": [390, 50, 13], "color": "blue" },
+                  { "circle": [390, 50, 9], "color": "blue" },
+                  { "circle": [390, 50, 5], "color": "blue" },
+                  { "circle": [390, 50, 2], "color": "blue" },
+                  { "label": "0 works", "at": [460, 130], "size": 34, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "flip",
+                "alt": "A dot at 0, inside the shaded part.",
+                "shapes": [
+                  { "circle": [390, 195, 13], "color": "blue" },
+                  { "circle": [390, 195, 9], "color": "blue" },
+                  { "circle": [390, 195, 5], "color": "blue" },
+                  { "circle": [390, 195, 2], "color": "blue" },
+                  { "label": "0 works", "at": [390, 272], "size": 32, "color": "blue" }
+                ]
+              },
+              "doodle": [{"smile": "chk"}, {"star": "chk"}, {"wave": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compound",
+      "kind": "challenge",
+      "title": "In between: −1 ≤ 2x + 3 < 9",
+      "verify": { "cases": [{"x": -5}, {"x": -2.5}, {"x": -2}, {"x": 0}, {"x": 2.5}, {"x": 3}, {"x": 6}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Now there are two signs in one line. It says that 2x + 3 is in between: at least negative 1, and less than 9.",
+              "when": {
+                "write": [["−1", "It says"], ["2x", "2x + 3"], ["<", "less than 9"]],
+                "draw2": "in between",
+                "draw3": [[0, "in between"], [5, "at least"], [10, "less than 9"]]
+              },
+              "write": { "math": "−1 ≤ 2x + 3 < 9", "id": "p" },
+              "draw2": {
+                "id": "parts",
+                "size": [640, 300],
+                "alt": "Three parts next to each other: −1, 2x + 3 and 9.",
+                "shapes": [
+                  { "label": "−1", "at": [95, 32], "size": 42 },
+                  { "label": "≤", "at": [207, 32], "size": 42 },
+                  { "label": "2x + 3", "at": [320, 32], "size": 42 },
+                  { "label": "<", "at": [433, 32], "size": 42 },
+                  { "label": "9", "at": [545, 32], "size": 42 }
+                ]
+              },
+              "draw3": {
+                "id": "two",
+                "size": [640, 270],
+                "alt": "A line for 2x + 3. The part from −1, filled, to 9, open, is marked.",
+                "shapes": [
+                  { "arrow": [60, 70, 600, 70] },
+                  { "label": "2x + 3", "at": [50, 25], "size": 34 },
+                  { "label": "−1", "at": [90, 110], "size": 32 },
+                  { "label": "9", "at": [540, 110], "size": 32 },
+                  { "label": "3", "at": [270, 110], "size": 28, "color": "muted" },
+                  { "circle": [90, 70, 13], "color": "blue" },
+                  { "circle": [90, 70, 9], "color": "blue" },
+                  { "circle": [90, 70, 5], "color": "blue" },
+                  { "circle": [90, 70, 2], "color": "blue" },
+                  { "line": [105, 66, 525, 66], "color": "blue" },
+                  { "circle": [540, 70, 13], "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "We can solve both parts at the same time. The goal is to get x alone in the middle.",
+              "when": {
+                "write": "The goal",
+                "draw": "The goal"
+              },
+              "write": { "note": "Goal: x alone in the middle", "id": "goal" },
+              "draw": {
+                "id": "nl",
+                "size": [640, 190],
+                "alt": "A number line from −4 to 5.",
+                "shapes": [
+                  { "arrow": [15, 50, 625, 50], "both": true },
+                  { "line": [40, 40, 40, 60] },
+                  { "line": [102.2, 40, 102.2, 60] },
+                  { "line": [164.4, 40, 164.4, 60] },
+                  { "line": [226.7, 40, 226.7, 60] },
+                  { "line": [288.9, 40, 288.9, 60] },
+                  { "line": [351.1, 40, 351.1, 60] },
+                  { "line": [413.3, 40, 413.3, 60] },
+                  { "line": [475.6, 40, 475.6, 60] },
+                  { "line": [537.8, 40, 537.8, 60] },
+                  { "line": [600, 40, 600, 60] },
+                  { "label": "−4", "at": [40, 86], "size": 30 },
+                  { "label": "−3", "at": [102.2, 86], "size": 30 },
+                  { "label": "−2", "at": [164.4, 86], "size": 30 },
+                  { "label": "−1", "at": [226.7, 86], "size": 30 },
+                  { "label": "0", "at": [288.9, 86], "size": 30 },
+                  { "label": "1", "at": [351.1, 86], "size": 30 },
+                  { "label": "2", "at": [413.3, 86], "size": 30 },
+                  { "label": "3", "at": [475.6, 86], "size": 30 },
+                  { "label": "4", "at": [537.8, 86], "size": 30 },
+                  { "label": "5", "at": [600, 86], "size": 30 }
+                ]
+              },
+              "doodle": [{"note": "goal", "text": "two in one!"}, {"note": "goal", "text": "three parts now"}, {"note": "goal", "text": "squeeze it in"}]
+            }
+          ]
+        },
+        {
+          "title": "Undo the + 3",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 3 from all three parts",
+            "wrong": "Subtract 3 from the middle only",
+            "why": "Then the middle would move, but the two ends would stay where they are. All the parts have to move together."
+          },
+          "beats": [
+            {
+              "say": "Undo the plus 3 first. There are three parts now, so we subtract 3 from all three.",
+              "when": {
+                "write": [["−1", "three parts"], ["− 3", "subtract 3"]],
+                "draw2": "subtract 3"
+              },
+              "write": { "math": "−1 − 3 ≤ 2x + 3 − 3 < 9 − 3", "id": "sub" },
+              "draw2": {
+                "into": "parts",
+                "alt": "Three red arrows down, each labelled −3.",
+                "shapes": [
+                  { "arrow": [95, 62, 95, 110], "color": "red" },
+                  { "arrow": [320, 62, 320, 110], "color": "red" },
+                  { "arrow": [545, 62, 545, 110], "color": "red" },
+                  { "label": "− 3", "at": [137, 84], "size": 32, "color": "red" },
+                  { "label": "− 3", "at": [362, 84], "size": 32, "color": "red" },
+                  { "label": "− 3", "at": [587, 84], "size": 32, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "sub", "text": "all three!"}, {"wave": "sub"}, {"bang": "sub"}]
+            },
+            {
+              "say": "Negative 1 minus 3 is negative 4. In the middle we have 2x, and on the right 9 minus 3 is 6.",
+              "when": {
+                "write": [["−4", "is negative 4"], ["≤", "In the middle"], ["<", "on the right"], ["6", "is 6"]],
+                "draw2": [[0, "is negative 4"], [1, "In the middle"], [3, "on the right"]]
+              },
+              "write": { "math": "−4 ≤ 2x < 6" },
+              "draw2": {
+                "into": "parts",
+                "alt": "The next row: −4 ≤ 2x < 6.",
+                "shapes": [
+                  { "label": "−4", "at": [95, 145], "size": 42 },
+                  { "label": "≤", "at": [207, 145], "size": 42 },
+                  { "label": "2x", "at": [320, 145], "size": 42 },
+                  { "label": "<", "at": [433, 145], "size": 42 },
+                  { "label": "6", "at": [545, 145], "size": 42 }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Undo the × 2",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Divide all three parts by 2",
+            "wrong": "Divide by 2 and flip both signs",
+            "why": "We only flip when we divide by a negative number. 2 is positive, so the order stays the same."
+          },
+          "beats": [
+            {
+              "say": "Now divide all three parts by 2. 2 is positive, so nothing flips.",
+              "when": { "draw2": "all three parts" },
+              "write": { "math": "{−4}/{2} ≤ {2x}/{2} < {6}/{2}" },
+              "draw2": {
+                "into": "parts",
+                "alt": "Three more red arrows down, each labelled ÷2.",
+                "shapes": [
+                  { "arrow": [95, 175, 95, 223], "color": "red" },
+                  { "arrow": [320, 175, 320, 223], "color": "red" },
+                  { "arrow": [545, 175, 545, 223], "color": "red" },
+                  { "label": "÷ 2", "at": [137, 197], "size": 32, "color": "red" },
+                  { "label": "÷ 2", "at": [362, 197], "size": 32, "color": "red" },
+                  { "label": "÷ 2", "at": [587, 197], "size": 32, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "That gives negative 2 on the left, x in the middle, and 3 on the right.",
+              "when": {
+                "write": [["−2", "negative 2"], ["≤", "x in the middle"], ["<", "and 3"]],
+                "draw2": [[0, "negative 2"], [1, "x in the middle"], [3, "and 3"]],
+                "draw3": [[0, "negative 2"], [7, "and 3"]]
+              },
+              "write": { "answer": "−2 ≤ x < 3", "id": "ans" },
+              "draw2": {
+                "into": "parts",
+                "alt": "The last row: −2 ≤ x < 3.",
+                "shapes": [
+                  { "label": "−2", "at": [95, 262], "size": 42, "color": "green" },
+                  { "label": "≤", "at": [207, 262], "size": 42, "color": "green" },
+                  { "label": "x", "at": [320, 262], "size": 42, "color": "green" },
+                  { "label": "<", "at": [433, 262], "size": 42, "color": "green" },
+                  { "label": "3", "at": [545, 262], "size": 42, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "two",
+                "alt": "A second line below, for x. −2 is right below −1, and 3 is right below 9.",
+                "shapes": [
+                  { "arrow": [60, 205, 600, 205] },
+                  { "label": "x", "at": [30, 205], "size": 38 },
+                  { "line": [90, 130, 90, 188], "color": "muted", "dashed": true },
+                  { "circle": [90, 205, 13], "color": "green" },
+                  { "circle": [90, 205, 9], "color": "green" },
+                  { "circle": [90, 205, 5], "color": "green" },
+                  { "label": "−2", "at": [90, 245], "size": 34, "color": "green" },
+                  { "line": [540, 130, 540, 188], "color": "muted", "dashed": true },
+                  { "circle": [540, 205, 13], "color": "green" },
+                  { "label": "3", "at": [540, 245], "size": 34, "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"rays": "ans"}, {"star": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Draw the answer",
+          "pauseBefore": true,
+          "prompt": "What does that look like on a number line?",
+          "choice": {
+            "right": "The piece between −2 and 3",
+            "wrong": "Everything outside −2 and 3",
+            "why": "x has to be at least negative 2, and also less than 3. A number outside only does one of those."
+          },
+          "beats": [
+            {
+              "say": "Negative 2 is included, so its circle is filled. 3 is not, so its circle is open. We shade the piece in between.",
+              "when": {
+                "write": [["−2", "Negative 2 is"], ["3", "3 is not"]],
+                "draw": [[0, "its circle is filled"], [4, "its circle is open"], [5, "We shade"]],
+                "draw3": "We shade"
+              },
+              "write": { "note": "−2 is in, 3 is out" },
+              "draw": {
+                "into": "nl",
+                "alt": "A filled circle at −2, an open circle at 3, and the piece in between shaded.",
+                "shapes": [
+                  { "circle": [164.4, 50, 13], "color": "green" },
+                  { "circle": [164.4, 50, 9], "color": "green" },
+                  { "circle": [164.4, 50, 5], "color": "green" },
+                  { "circle": [164.4, 50, 2], "color": "green" },
+                  { "circle": [475.6, 50, 13], "color": "green" },
+                  { "line": [179.4, 47, 460.6, 47], "color": "green" },
+                  { "line": [179.4, 53, 460.6, 53], "color": "green" },
+                  { "label": "−2 ≤ x < 3", "at": [320, 130], "size": 40, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "two",
+                "alt": "The piece between −2 and 3 is shaded.",
+                "shapes": [{"line": [105, 202, 525, 202], "color": "green"}, {"line": [105, 208, 525, 208], "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check the answer",
+          "pauseBefore": true,
+          "prompt": "How could we check it?",
+          "choice": {
+            "right": "Try 0, which is in between",
+            "wrong": "Try 5, which is above both",
+            "why": "5 is outside our answer, so it shouldn't work. Let's test a number that should."
+          },
+          "beats": [
+            {
+              "say": "0 is between negative 2 and 3. 2 times 0, plus 3, is 3.",
+              "when": {
+                "write": [["2(0)", "2 times 0"], ["+ 3", "plus 3"], ["= 3", "is 3"]]
+              },
+              "write": { "math": "2(0) + 3 = 3" }
+            },
+            {
+              "say": "3 is between negative 1 and 9, so both signs are true. It works.",
+              "when": {
+                "write": [["−1", "3 is between"], ["<", "and 9"]],
+                "mark": "both signs",
+                "draw": "It works",
+                "draw3": "It works"
+              },
+              "write": { "math": "−1 ≤ 3 < 9", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "draw": {
+                "into": "nl",
+                "alt": "A dot at 0, inside the shaded piece.",
+                "shapes": [
+                  { "circle": [288.9, 50, 13], "color": "blue" },
+                  { "circle": [288.9, 50, 9], "color": "blue" },
+                  { "circle": [288.9, 50, 5], "color": "blue" },
+                  { "circle": [288.9, 50, 2], "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "two",
+                "alt": "0 on the lower line is right below 3 on the upper line.",
+                "shapes": [
+                  { "circle": [270, 205, 9], "color": "blue" },
+                  { "circle": [270, 205, 5], "color": "blue" },
+                  { "circle": [270, 205, 2], "color": "blue" },
+                  { "label": "0", "at": [270, 245], "size": 34, "color": "blue" },
+                  { "arrow": [270, 188, 270, 132], "color": "blue" }
+                ]
+              },
+              "doodle": [{"smile": "chk"}, {"smile": "chk"}, {"wave": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

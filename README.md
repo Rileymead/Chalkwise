@@ -7,9 +7,9 @@ major step to ask *"What do you think comes next?"*.
 Built for the 2027 Swift Student Challenge: SwiftUI, Apple frameworks only,
 fully offline, English.
 
-**Status:** prototype. Algebra has three complete concepts (linear equations,
-slope, factoring quadratics), each with a basic problem, the rule, and two
-harder problems. The other eight classes show as "Coming soon".
+**Status:** prototype. Algebra is complete: linear equations, slope, factoring
+quadratics, inequalities and systems of equations. Each has a basic problem, the
+rule, and two harder problems. The other eight classes show as "Coming soon".
 
 ## Try it
 
@@ -92,7 +92,8 @@ A lesson is **Segments → Steps → Beats**:
 - A **segment** is `basic`, `rule` or `challenge`. Each starts on a clean board.
 
 Board items: `math`, `answer` (circled), `note` (margin note), `text`, `rule`
-(boxed) and `graph`. Write `{top}/{bottom}` for a stacked fraction.
+(boxed) and `graph`. Write `{top}/{bottom}` for a stacked fraction, and `<`, `>`, `≤`, `≥`
+for inequalities. An answer with two parts is written `x = 2, y = 3`.
 
 #### Sketches
 
@@ -235,6 +236,9 @@ Every test is laid out as **Setup · Execute · Test · Teardown**.
   board, using each problem's `verify` values. Equations must balance, rewritten
   expressions must equal the original, factorings must expand back, and slopes
   must match their plotted points. A deliberate typo (for example `2x = 9`) fails.
+  Every line of an inequality must be true for exactly the same numbers as its answer
+  (list some that work and some that don't in `verify`), and a system must have its
+  answer as the only solution.
 - **LessonDataTests** covers the curriculum order, "Coming soon" states, lesson
   structure, JSON decoding, fraction markup and pronunciation.
 - **LessonPlayerTests** drives `LessonPlayer` with a fake narrator: pauses, taps,
