@@ -251,6 +251,39 @@ check('the theme button, replay and step dots work in the middle of a sketch', a
   await page.context().close();
 });
 
+// The bar below the board and the board itself stay where they are, however long the sentence is.
+for (const [width, height] of [[1440, 780], [1366, 650], [1024, 768], [390, 844], [844, 390]]) check(`the controls stay still while the tutor talks (${width}x${height})`, async () => {
+  // Setup: this part has the longest sentences
+  const page = await open(browser, {viewport: {width, height}, hash: 'linear-equations'});
+  await page.click('#tabs [data-seg="1"]');
+  await page.waitForSelector('#sub');
+  await page.waitForTimeout(400);
+
+  // Execute: note every place they are in, on every frame until the part ends
+  await page.evaluate(() => {
+    window.places = new Set(); window.unseen = 0;
+    const at = id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); };
+    (function look() {
+      const sub = document.getElementById('sub');
+      if (!sub) return;
+      places.add(['pp', 'speed', 'surface'].map(at).join(' | '));
+      const em = sub.querySelector('em'), box = sub.getBoundingClientRect(), next = em?.getClientRects()[0];
+      if (next && (next.top < box.top - 3 || next.bottom > box.bottom + 3)) unseen++;
+      requestAnimationFrame(look);
+    })();
+  });
+  await playToEnd(page);
+  const {places, unseen} = await page.evaluate(() => ({places: [...window.places], unseen: window.unseen}));
+
+  // Test
+  assert.equal(places.length, 1, 'nothing moves: ' + places.slice(0, 4).join('  ->  '));
+  assert.equal(unseen, 0, 'the words being said are always visible');
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close();
+});
+
 check('with reduced motion, writing appears at once and the lesson still plays', async () => {
   // Setup
   const page = await open(browser, {reducedMotion: 'reduce'});

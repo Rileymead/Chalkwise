@@ -95,13 +95,13 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 @keyframes pop{from{opacity:0;transform:rotate(-1.5deg) scale(.9)}}
 /* caption bar */
 .cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:4px 0 16px;margin:0 auto;width:min(100% - 28px,max(var(--bw,900px),760px));min-height:100px}   /* as wide as the board */
-.capL{flex:1 1 320px}
+.capL{flex:1 1 100%;min-height:var(--capH,0)}   /* room for the longest sentence of the lesson: see holdCaption */
 .lab{font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
 .lab i{display:inline-block;width:18px;height:6px;border-radius:2px;background:var(--pc,var(--ink));transition:background .2s}   /* the marker in use */
-#sub{font-size:clamp(15px,1.5vw,18px);font-weight:700;min-height:1.45em;margin-top:2px}
-#sub em{font-style:normal;color:var(--muted);opacity:.75}
-.capR{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.dots{display:flex;gap:8px;align-items:center;margin-right:4px}
+.sub{font-size:clamp(15px,1.5vw,18px);font-weight:700;min-height:1.45em;margin-top:2px;max-height:var(--subH,none);overflow:hidden;position:relative}
+.sub em{font-style:normal;color:var(--muted);opacity:.75}
+.capR{flex:1 1 100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dots{display:flex;gap:8px;align-items:center;margin-right:auto}
 .dots button{width:32px;height:32px;border-radius:50%;border:2px solid var(--ring);background:none;cursor:pointer;font:700 13px var(--sans);color:var(--muted);padding:0}
 .dots button.done{border:2.5px solid var(--green);color:var(--green)}
 /* the step being worked on: its ring fills up as it goes */
@@ -112,7 +112,7 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 .ib.on{background:var(--chip);box-shadow:0 0 0 1px var(--chipEdge)}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:12px;border:1.5px solid var(--chipEdge);background:var(--chip);cursor:pointer;font-weight:800}
 .pill:disabled{opacity:.4;cursor:default}
-#pp{background:none;border-color:var(--ring);min-width:104px;justify-content:center}
+#pp{background:none;border-color:var(--ring);min-width:118px;justify-content:center}
 .pill.main{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .pill svg{width:16px;height:16px;fill:currentColor}
 .who{display:flex;border:1.5px solid var(--chipEdge);border-radius:12px;background:var(--chip);overflow:hidden}
@@ -135,7 +135,7 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 @media(max-width:560px){.tabs:not(:empty)+.mark{display:none}}
 @media(max-width:560px) and (orientation:portrait){.turn{display:block}.speed{flex:1 0 100%}#speed{flex:1}.dots{flex:1 0 100%}.dots:empty{display:none}}
 @media(max-height:500px){.top{min-height:40px;padding-top:2px}.back,.tabs button{min-height:34px;padding-top:2px;padding-bottom:2px}#stage{padding:2px 8px}
-  .cap{flex-wrap:nowrap;padding:0 0 4px;gap:10px;min-height:0}#pp{min-width:40px;padding:0}#ppT{display:none}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}#sub{font-size:14px}
+  .cap{flex-wrap:nowrap;padding:0 0 4px;gap:10px;min-height:0}#pp{min-width:40px;padding:0}#ppT{display:none}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}.sub{font-size:14px;margin:0}
   .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}.who button{height:34px;padding:0 8px;font-size:14px}#speed{width:96px;height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
 @media(prefers-contrast:more){#strokes g.dim{opacity:1}}
 @media(prefers-reduced-motion:reduce){#pen,#pen svg,#pen.rest svg,#strokes g{transition:none}.sticky{animation:none}}
@@ -1643,6 +1643,36 @@ function fitBoard(keepShape = false) {
   return changed;
 }
 
+// Keeps the bar below the board still. It gets room for the longest sentence of the lesson, before the
+// lesson starts. Otherwise a long sentence would make the bar taller, the board smaller and the bar
+// narrower, so the sentence would break differently, and everything would start jumping.
+function holdCaption() {
+  const root = document.documentElement.style, box = $('capL'), short = innerHeight <= 500;
+  for (const name of ['--subH', '--capH']) root.removeProperty(name);
+  if (!L) return;
+  const lines = L.segments.flatMap(g => g.steps.flatMap(st => [st.prompt || DEFAULT_PROMPT, ...st.beats.map(b => b.say)]));
+  const probe = document.createElement('div');
+  probe.className = 'sub'; probe.style.cssText = 'position:absolute;visibility:hidden;max-height:none';
+  box.append(probe);
+  // Taking room makes the board smaller, and the bar may get narrower with it. So measure again until nothing changes.
+  for (let room = 0, i = 0; i < 5; i++) {
+    fitBoard(true);
+    probe.style.width = box.clientWidth + 'px';
+    const tallest = Math.max(...lines.map(t => { probe.textContent = t; return probe.offsetHeight; }));
+    if (tallest <= room) break;
+    room = tallest;
+    const sub = Math.min(room, short ? 62 : 132);   // never more than this: then the subtitle scrolls along with the voice
+    root.setProperty('--subH', sub + 'px');
+    root.setProperty('--capH', (short ? sub : Math.max(88, sub + 24)) + 'px');
+  }
+  probe.remove();
+}
+// A subtitle that doesn't fit moves up, so the word being said stays in view.
+function followVoice(sub) {
+  if (sub.scrollHeight <= sub.clientHeight + 1) return;
+  sub.scrollTop = Math.max(0, sub.querySelector('em').offsetTop - sub.clientHeight / 2);
+}
+
 // On a small screen the board shrinks so much that lines would nearly vanish. Keep normal
 // lines at least MIN_LINE screen pixels thick. Fine ones (hatching) stay finer than the rest.
 const MIN_LINE = 1.35;
@@ -2018,7 +2048,7 @@ function renderControls() {
   const sub = $('sub');
   if (sub && player.sub && (player.phase === 'talk' || player.phase === 'wait')) {
     if (!settings.subs) sub.textContent = '';
-    else { const t = player.sub; let k = Math.round(t.length * player.subP); while (k > 0 && k < t.length && !/\s/.test(t[k - 1])) k++; sub.innerHTML = esc(t.slice(0, k)) + '<em>' + esc(t.slice(k)) + '</em>'; }
+    else { const t = player.sub; let k = Math.round(t.length * player.subP); while (k > 0 && k < t.length && !/\s/.test(t[k - 1])) k++; sub.innerHTML = esc(t.slice(0, k)) + '<em>' + esc(t.slice(k)) + '</em>'; followVoice(sub); }
   }
   const can = player.phase === 'talk' || player.phase === 'wait';
   $('pp').disabled = !can; $('pp').setAttribute('aria-label', player.paused ? 'Resume' : 'Pause');
@@ -2048,7 +2078,7 @@ function renderCaption() {
     }
     capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(240, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? ' with a new sketch' : ''}</button><button class="pill" id="toConcepts">Back to concepts</button></div>`;
   } else {
-    capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div id="sub"></div>`;
+    capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div class="sub" id="sub"></div>`;
   }
   // step dots: "?" for the question, then 1…n
   $('dots').innerHTML = sg.kind === 'rule' ? '' : steps.map((st, s) => {
@@ -2070,6 +2100,7 @@ function openLesson(lesson) {
   player = new LessonPlayer(lesson, voice, silent, {muted: settings.muted, speed: settings.speed});
   player.onChange = schedule;
   renderControls();
+  holdCaption(); fitBoard();
   eraseThen(showSegment);
 }
 
@@ -2129,11 +2160,12 @@ addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) player?.pause(); });
 // Turning the phone changes the shape of the board: lay everything out again, already written as far as it was.
-// The caption below can also take more or less room. Then the board is only scaled.
+// The bar below can also take more or less room (at the end of a part). Then the board is only scaled.
 let rT, seenSize = innerWidth + 'x' + innerHeight;
 new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => {
   const size = innerWidth + 'x' + innerHeight, turned = size !== seenSize;
   seenSize = size;
+  if (turned) holdCaption();
   if (!fitBoard(!turned) || wiping) return;   // same shape: it only had to be scaled. Wiping: the new shape is used right after.
   if (player) { showSegment(); skipAhead(); } else showMenu(true);
 }, 150); }).observe($('stage'));
@@ -2154,6 +2186,7 @@ function route() {
     openLesson(lesson);
   } else {
     if (player) { player.stop(); player = null; L = null; starting = false; }
+    holdCaption(); fitBoard();
     back.hidden = !course; $('backT').textContent = 'Classes'; back.onclick = () => location.hash = '';
     eraseThen(() => showMenu());
   }
@@ -2161,6 +2194,7 @@ function route() {
 addEventListener('hashchange', route);
 syncButtons();
 route();
+document.fonts?.ready.then(() => { holdCaption(); fitBoard(true); });   // the page's own font may need more room
 }
 </script>
 </body>
