@@ -31,7 +31,7 @@ button,select{font:inherit;color:inherit}
 .tabs button{flex:none;background:none;border:0;cursor:pointer;font-weight:700;color:var(--muted);padding:6px 14px;min-height:40px;border-radius:999px}
 .tabs button.cur{background:var(--chip);color:var(--text);box-shadow:0 0 0 1px var(--chipEdge)}
 .tabs button .ck{color:var(--green)}
-.mark{margin-left:auto;font:22px var(--hand);text-decoration:none;color:var(--muted)}
+.mark{margin-left:auto;margin-right:4px;font:22px var(--hand);text-decoration:none;color:var(--muted)}
 /* stage + board */
 #stage{flex:1;min-height:0;display:grid;place-items:center;padding:8px max(2vw,10px)}
 #fit{position:relative}
@@ -108,6 +108,7 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
     <button class="back" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backT">Back</span></button>
     <div class="tabs" id="tabs" role="tablist" aria-label="Lesson parts"></div>
     <a class="mark" href="#">Chalkwise</a>
+    <button class="ib" id="theme" aria-label="Switch to chalkboard"><svg viewBox="0 0 24 24" id="themeI"></svg></button>
   </div>
   <div id="stage">
     <div id="fit"><div id="scaler">
@@ -754,10 +755,25 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- Theme: whiteboard by day, chalkboard by night ---------- */
+// Which one to show: your own choice (the sun/moon button) if you made one, otherwise
+// what the page hosting us asks for, otherwise the device's setting.
 const darkQ = matchMedia('(prefers-color-scheme: dark)');
-const applyTheme = () => { const t = document.documentElement.dataset.theme; document.body.classList.toggle('dark', t ? t === 'dark' : darkQ.matches); };
-applyTheme(); darkQ.addEventListener?.('change', applyTheme);
-new MutationObserver(applyTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+let themeChoice = null;   // 'light', 'dark' or null. Loaded from storage further down.
+const wantsDark = () => { const t = themeChoice || document.documentElement.dataset.theme; return t ? t === 'dark' : darkQ.matches; };
+const applyTheme = () => {
+  const dark = wantsDark();
+  document.body.classList.toggle('dark', dark);
+  const b = document.getElementById('theme');
+  b.setAttribute('aria-label', dark ? 'Switch to whiteboard' : 'Switch to chalkboard'); b.title = dark ? 'Whiteboard (T)' : 'Chalkboard (T)';
+  // a sun while it is dark, a moon while it is light: the picture shows where the button takes you
+  document.getElementById('themeI').innerHTML = dark
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'
+    : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7.5 7.5 0 1 0 20 14.5z"/>';
+};
+// If the device or the hosting page changes theme later, follow it and forget the earlier choice.
+const followOutside = () => { themeChoice = null; store.set('theme', null); applyTheme(); };
+darkQ.addEventListener?.('change', followOutside);
+new MutationObserver(followOutside).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
 /* ---------- Math markup: {top}/{bottom} is a stacked fraction ---------- */
 function parseMarkup(src) {
@@ -912,6 +928,8 @@ const store = {
   set(k, v) { try { localStorage.setItem('chalkwise.' + k, JSON.stringify(v)); } catch {} }
 };
 const settings = {subs: store.get('subs', true), muted: store.get('muted', false), speed: store.get('speed', 1)};
+themeChoice = store.get('theme', null);
+applyTheme();
 
 /* ---------- The board: a fixed surface in board units, scaled to fit ---------- */
 let dims = {w: 1600, h: 1000, portrait: false}, scale = 1;
@@ -1181,7 +1199,7 @@ function eraseThen(fn) {
   er.style.opacity = 1;
   er.animate(Array.from({length: rows * 2}, (_, i) => ({left: (i % 2 ? dims.w : -240) + 'px', top: (Math.floor(i / 2) + 0.5) * dims.h / rows - 45 + 'px'})), {duration: dur, easing: 'ease-in-out'});
   for (const el of [$('words'), $('strokes')]) el.animate([{opacity: 1}, {opacity: 0}], {duration: dur, easing: 'ease-in'});
-  setTimeout(() => { er.style.opacity = 0; const next = wiping; wiping = null; next(); }, dur);
+  setTimeout(() => { er.style.opacity = 0; const next = wiping; wiping = null; applyTheme(); next(); }, dur);
 }
 
 const showSegment = () => { buildSegment(); render(); };
@@ -1279,6 +1297,14 @@ const syncButtons = () => {
 };
 $('cc').onclick = () => { settings.subs = !settings.subs; store.set('subs', settings.subs); syncButtons(); schedule(); };
 $('mute').onclick = () => { settings.muted = !settings.muted; store.set('muted', settings.muted); syncButtons(); player?.setMuted(settings.muted); };
+// Light/dark: wipe the board, switch, and put back what was on it.
+function toggleTheme() {
+  themeChoice = wantsDark() ? 'light' : 'dark';
+  store.set('theme', themeChoice);
+  if (wiping) return;   // a wipe is under way: it switches the theme when it ends
+  eraseThen(() => { applyTheme(); if (player) { showSegment(); skipAhead(); } else showMenu(true); });
+}
+$('theme').onclick = toggleTheme;
 $('pp').onclick = () => player?.toggle();
 $('replay').onclick = () => player?.replay();
 $('speed').onchange = e => { settings.speed = +e.target.value; store.set('speed', settings.speed); player?.setSpeed(settings.speed); };
@@ -1293,7 +1319,9 @@ document.addEventListener('click', e => {
   if (e.target.closest('#surface') && player.phase === 'wait') player.cont();
 });
 addEventListener('keydown', e => {
-  if (!player || /select|input/i.test(e.target.tagName)) return;
+  if (/select|input/i.test(e.target.tagName)) return;
+  if ((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !e.altKey) return toggleTheme();
+  if (!player) return;
   if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? begin() : player.toggle(); }
   else if ((e.key === 'Enter' || e.key === 'ArrowRight') && player.phase === 'wait') { e.preventDefault(); player.cont(); }
   else if (e.key === 'r' || e.key === 'R') player.replay();
