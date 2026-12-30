@@ -54,8 +54,6 @@ body.dark .tray .er{background:linear-gradient(#c9b79c 0 45%,#4a3b2b 45%)}
 #strokes path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .link{position:absolute;border-radius:18px;transition:background .15s}
 .link:hover,.link:focus-visible{background:color-mix(in srgb,var(--blue) 9%,transparent)}
-.graph{position:absolute;font-family:var(--hand)}
-.graph svg{width:100%;height:100%;display:block;overflow:visible}
 /* the pen: #pen is a point, and the tip of the marker is drawn exactly on it */
 #pen{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .15s;pointer-events:none;z-index:4}
 #pen.off{opacity:0;transition:opacity .25s .2s}
@@ -152,7 +150,7 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
  *
  * THE BASIC SHAPES
  *   stroke  {pts: [x0,y0, x1,y1, ...], color, width}
- *             One pen-down line. color is a name ('ink', 'blue', 'red', 'green'),
+ *             One pen-down line. color is a name ('ink', 'blue', 'red', 'green', 'muted'),
  *             never a CSS colour, so the theme can choose the real one.
  *   box     {x, y, w, h}        x,y is the top left corner. y grows downwards.
  *   layout  {strokes, w, h, plain, boxes, lines, x, y, size}   from layoutText
@@ -208,6 +206,11 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
  *   Ink.move(layout, dx, dy) -> layout   Moves strokes, boxes and lines together.
  *   Ink.bounds(strokes) -> box or null   Ignores line thickness.
  *
+ * THE SLOPE GRAPH
+ *   Ink.graphInk(graph, box, seed) -> [stroke]
+ *       graph is the lesson's {xRange, yRange, points, drawLine, showRiseRun}.
+ *       Axes and their numbers use the colour name 'muted'.
+ *
  * A WHOLE BOARD
  *   Ink.layoutSegment(segment, {w, h, portrait}) ->
  *     {fs, fits, title, items, badges, marks}
@@ -216,8 +219,8 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
  *       title   {ink, box, layout}                  includes the underline
  *       items   [{id, step, first, kind, write, box, ink, layout}]
  *                 kind is math, answer, note, text, rule or graph. first is true
- *                 for the first item of its step. A graph only reserves its box:
- *                 its ink and layout are null. write is the lesson's own data.
+ *                 for the first item of its step. A graph has ink (see graphInk)
+ *                 but no layout. write is the lesson's own data.
  *       badges  [{step, box, ink}]                  steps 1 and up
  *       marks   [{id, step, target, kind, color, ink}]    target is an item id
  *     Everything is in board units. The ids are the ones LessonPlayer.board()
@@ -575,6 +578,90 @@ var Ink = (() => {
     return {w: h / ratio, h};
   }
 
+  /* ---------- The slope graph ----------
+     graph is the lesson's data: {xRange, yRange, points, drawLine, showRiseRun}.
+     The pen draws it in the order a teacher would: axes, numbers, the two points,
+     the line through them, then the dashed "run" and "rise" with their labels.
+     Labels look for a free spot, so they don't sit on the line or on each other. */
+  function graphInk(graph, box, seed = 'graph') {
+    const wobble = wobbler(seed), [x0, x1] = graph.xRange, [y0, y1] = graph.yRange, pad = 0.8;
+    const U = Math.min(box.w / (x1 - x0 + 2 * pad), box.h / (y1 - y0 + 2 * pad));   // board units per 1 on the graph
+    const left = box.x + (box.w - (x1 - x0) * U) / 2, top = box.y + (box.h - (y1 - y0) * U) / 2;
+    const X = x => left + (x - x0) * U, Y = y => top + (y1 - y) * U;
+    const size = Math.min(40, Math.max(24, U * 0.5));
+    const number = v => String(Math.round(v * 10) / 10).replace('-', '−');
+    const line = (a, b, color, width) => ({pts: bend(a, [(a[0] + b[0]) / 2 + wobble() * 2, (a[1] + b[1]) / 2 + wobble() * 2], b, 8), color, width});
+    const dashed = (a, b, color) => {
+      const far = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(far / 24)), out = [];
+      for (let i = 0; i < n; i++) { const f = i / n, g = (i + 0.55) / n; out.push({pts: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g], color, width: 4}); }
+      return out;
+    };
+    // Things a label must keep clear of: small boxes along every line, and other labels.
+    const taken = [];
+    const keepClear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12); for (let i = 0; i <= n; i++) taken.push({x: a[0] + (b[0] - a[0]) * i / n - 7, y: a[1] + (b[1] - a[1]) * i / n - 7, w: 14, h: 14}); };
+    const covered = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    // Writes text next to a point, trying the given sides in turn ([-1,-1] is up and to the left).
+    const label = (text, at, color, sides, k = 1) => {
+      const written = layoutText(text, {size: size * k, color, seed: seed + text}).strokes, b = bounds(written);
+      let best = null;
+      for (const [sx, sy] of sides) {
+        const spot = {x: at[0] + sx * (b.w / 2 + 14) - b.w / 2, y: at[1] + sy * (b.h / 2 + 12) - b.h / 2, w: b.w, h: b.h};
+        const outside = Math.max(0, box.x - 30 - spot.x) + Math.max(0, spot.x + spot.w - box.x - box.w - 30) + Math.max(0, box.y - 20 - spot.y) + Math.max(0, spot.y + spot.h - box.y - box.h - 20);
+        const cost = taken.reduce((sum, t) => sum + covered(spot, t), 0) + outside * 200;
+        if (!best || cost < best.cost - 1) best = {cost, spot};
+      }
+      taken.push(best.spot);
+      return translate(written, best.spot.x - b.x, best.spot.y - b.y);
+    };
+    const AROUND = [[-1, -1], [1, 1], [1, -1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
+
+    // Work out where everything goes first, so labels know what to avoid.
+    const [a, b] = graph.points, slope = a && b ? (b.y - a.y) / (b.x - a.x) : 0;
+    const ax = y0 <= 0 && y1 >= 0 ? 0 : y0, ay = x0 <= 0 && x1 >= 0 ? 0 : x0;        // where the axes cross
+    const xAxis = [[X(x0) - U * 0.4, Y(ax)], [X(x1) + U * 0.4, Y(ax)]], yAxis = [[X(ay), Y(y0) + U * 0.4], [X(ay), Y(y1) - U * 0.4]];
+    keepClear(...xAxis); keepClear(...yAxis);
+    let through = null;
+    if (graph.drawLine && a && b) {
+      let lx = x0, rx = x1;
+      if (slope) { const xa = (y0 - a.y) / slope + a.x, xb = (y1 - a.y) / slope + a.x; lx = Math.max(x0, Math.min(xa, xb)); rx = Math.min(x1, Math.max(xa, xb)); }
+      through = [[X(lx), Y(slope * (lx - a.x) + a.y)], [X(rx), Y(slope * (rx - a.x) + a.y)]];
+      keepClear(...through);
+    }
+    const corner = a && b ? [X(b.x), Y(a.y)] : null, steps = graph.showRiseRun && corner;
+    if (steps) { keepClear([X(a.x), Y(a.y)], corner); keepClear(corner, [X(b.x), Y(b.y)]); }
+
+    // 1. Axes with arrowheads, a tick at every whole number and a number at every second one.
+    const strokes = [], grey = 'muted', head = U * 0.22;
+    strokes.push(line(...xAxis, grey, 3), {pts: [xAxis[1][0] - head, xAxis[1][1] - head * 0.7, ...xAxis[1], xAxis[1][0] - head, xAxis[1][1] + head * 0.7], color: grey, width: 3});
+    strokes.push(line(yAxis[0], yAxis[1], grey, 3), {pts: [yAxis[1][0] - head * 0.7, yAxis[1][1] + head, ...yAxis[1], yAxis[1][0] + head * 0.7, yAxis[1][1] + head], color: grey, width: 3});
+    const onPoint = (x, y) => graph.points.some(q => q.x === x && q.y === y);
+    for (let x = Math.ceil(x0); x <= x1; x++) {
+      if (x === ay) continue;
+      strokes.push({pts: [X(x), Y(ax) - 6, X(x), Y(ax) + 6], color: grey, width: 2.5});
+      if (x % 2 === 0 && !onPoint(x, ax)) strokes.push(...label(number(x), [X(x), Y(ax) + 4], grey, [[0, 1]], 0.8));
+    }
+    for (let y = Math.ceil(y0); y <= y1; y++) {
+      if (y === ax) continue;
+      strokes.push({pts: [X(ay) - 6, Y(y), X(ay) + 6, Y(y)], color: grey, width: 2.5});
+      if (y % 2 === 0 && !onPoint(ay, y)) strokes.push(...label(number(y), [X(ay) - 2, Y(y)], grey, [[-1, 0]], 0.8));
+    }
+    // 2. The points: a fat dot and its coordinates.
+    for (const q of graph.points) {
+      strokes.push({pts: loop(X(q.x), Y(q.y), 4, 4, wobble), color: 'blue', width: 9});
+      strokes.push(...label(`(${number(q.x)}, ${number(q.y)})`, [X(q.x), Y(q.y)], 'blue', slope < 0 ? [[1, -1], [-1, 1], ...AROUND] : AROUND));
+    }
+    // 3. The line through them.
+    if (through) strokes.push(line(...through, 'ink', 5));
+    // 4. Run (across), then rise (up or down), each with its size.
+    if (steps) {
+      strokes.push(...dashed([X(a.x), Y(a.y)], corner, 'red'));
+      strokes.push(...label('run ' + number(b.x - a.x), [(X(a.x) + corner[0]) / 2, corner[1]], 'red', slope < 0 ? [[0, -1], [0, 1]] : [[0, 1], [0, -1]]));
+      strokes.push(...dashed(corner, [X(b.x), Y(b.y)], 'red'));
+      strokes.push(...label('rise ' + number(b.y - a.y), [corner[0], (corner[1] + Y(b.y)) / 2], 'red', [[1, 0], [-1, 0]]));
+    }
+    return strokes;
+  }
+
   /* Items flow down the left column, then into the right one. A graph goes at the
      top of the right column (on a tall board: in line with the text). If anything
      sticks out, everything is tried again slightly smaller. */
@@ -615,7 +702,7 @@ var Ink = (() => {
         y[col] += size.h + gap;
         if (y[col] - gap > bottom) fits = false;
         items.push({...item, col, box: {x: dx, y: dy, w: size.w, h: size.h},
-          ink: piece ? make(translate(piece.strokes, dx, dy)) : null, layout: piece ? move(piece.layout, dx, dy) : null});
+          ink: make(piece ? translate(piece.strokes, dx, dy) : graphInk(item.write.graph, {x: dx, y: dy, w: size.w, h: size.h}, item.id)), layout: piece ? move(piece.layout, dx, dy) : null});
       };
       const graph = item => place(item, last, graphSize(item.write.graph, fs, columns[last].w, portrait), null);
       if (!portrait) list.filter(i => i.kind === 'graph').forEach(graph);
@@ -653,7 +740,7 @@ var Ink = (() => {
   }
 
   return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,
-    make, at, pointAt, path, translate, scale, move, bounds, layoutSegment};
+    make, at, pointAt, path, translate, scale, move, bounds, graphInk, layoutSegment};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Ink;
 </script>
@@ -849,51 +936,6 @@ function fitBoard() {
   return changed;
 }
 
-/* The graph, drawn in stages as progress goes 0→1. Returns the SVG and where the pen is. */
-function graphSVG(g, p, w, h) {
-  const [x0, x1] = g.xRange, [y0, y1] = g.yRange, pad = 0.8;
-  const U = Math.min(w / (x1 - x0 + 2 * pad), h / (y1 - y0 + 2 * pad));
-  const ox = (w - (x1 - x0) * U) / 2, oy = (h - (y1 - y0) * U) / 2;
-  const X = x => ox + (x - x0) * U, Y = y => h - oy - (y - y0) * U;
-  const stage = (a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
-  const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('-', '−');
-  const fsz = Math.max(18, U * 0.42);
-  const gA = stage(0, .15);
-  let pen = [X(x0) + (X(x1) - X(x0)) * gA, Y(y1)], s = '';
-  let grid = '';
-  for (let x = Math.ceil(x0); x <= x1; x++) grid += `M${X(x)} ${Y(y0)}V${Y(y1)}`;
-  for (let y = Math.ceil(y0); y <= y1; y++) grid += `M${X(x0)} ${Y(y)}H${X(x1)}`;
-  s += `<path d="${grid}" stroke="var(--ink)" stroke-opacity=".1" stroke-width="1.5" fill="none" opacity="${gA}"/>`;
-  const ax = (y0 <= 0 && y1 >= 0 ? `M${X(x0)} ${Y(0)}H${X(x1)}` : '') + (x0 <= 0 && x1 >= 0 ? `M${X(0)} ${Y(y0)}V${Y(y1)}` : '');
-  s += `<path d="${ax}" stroke="var(--ink)" stroke-width="3" fill="none" opacity="${.7 * gA}" stroke-linecap="round"/>`;
-  const ay = y0 <= 0 && y1 >= 0 ? 0 : y0, axx = x0 <= 0 && x1 >= 0 ? 0 : x0;
-  for (let x = Math.ceil(x0); x <= x1; x++) if (x && x % 2 === 0) s += `<text x="${X(x)}" y="${Y(ay) + fsz * 1.1}" text-anchor="middle" fill="var(--ink)" opacity="${.6 * gA}" font-size="${fsz}">${fmt(x)}</text>`;
-  for (let y = Math.ceil(y0); y <= y1; y++) if (y && y % 2 === 0) s += `<text x="${X(axx) - 10}" y="${Y(y) + fsz * .35}" text-anchor="end" fill="var(--ink)" opacity="${.6 * gA}" font-size="${fsz}">${fmt(y)}</text>`;
-  const [a, b] = g.points;
-  if (g.drawLine && a && b) {
-    const m = (b.y - a.y) / (b.x - a.x);
-    let lx = x0, rx = x1;
-    if (m) { const xa = (y0 - a.y) / m + a.x, xb = (y1 - a.y) / m + a.x; lx = Math.max(x0, Math.min(xa, xb)); rx = Math.min(x1, Math.max(xa, xb)); }
-    const t = stage(.45, .8), P = [X(lx), Y(m * (lx - a.x) + a.y)], Q = [X(rx), Y(m * (rx - a.x) + a.y)];
-    const E = [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
-    if (t > 0) { s += `<line x1="${P[0]}" y1="${P[1]}" x2="${E[0]}" y2="${E[1]}" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>`; if (t < 1) pen = E; }
-  }
-  if (g.showRiseRun && a && b) {
-    const run = stage(.8, .9), rise = stage(.9, 1), sx = X(a.x), cx = X(b.x), cy = Y(a.y), ey = Y(b.y);
-    if (run > 0) { const ex = sx + (cx - sx) * run; s += `<line x1="${sx}" y1="${cy}" x2="${ex}" y2="${cy}" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="9 10" stroke-linecap="round"/><text x="${(sx + cx) / 2}" y="${cy + (b.y > a.y ? fsz * 1.2 : -fsz * .5)}" text-anchor="middle" fill="var(--red)" opacity="${run}" font-size="${fsz * 1.1}">run ${fmt(b.x - a.x)}</text>`; if (run < 1) pen = [ex, cy]; }
-    if (rise > 0) { const ry = cy + (ey - cy) * rise; s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${ry}" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="9 10" stroke-linecap="round"/><text x="${cx + 12}" y="${(cy + ey) / 2 + fsz * .35}" fill="var(--red)" opacity="${rise}" font-size="${fsz * 1.1}">rise ${fmt(b.y - a.y)}</text>`; pen = [cx, ry]; }
-  }
-  g.points.forEach((q, i) => {
-    const t = stage(.2 + i * .12, .3 + i * .12);
-    if (t > 0) {
-      const up = b && (b.y - a.y) / (b.x - a.x) < 0;
-      s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${U * .16}" fill="var(--blue)" opacity="${t}"/><text x="${X(q.x) - 14}" y="${Y(q.y) + (up ? -12 : fsz)}" text-anchor="end" fill="var(--blue)" opacity="${t}" font-size="${fsz * 1.1}">(${fmt(q.x)}, ${fmt(q.y)})</text>`;
-      if (t < 1) pen = [X(q.x), Y(q.y)];
-    }
-  });
-  return {svg: `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(spoken('Graph of points ' + g.points.map(q => `(${fmt(q.x)}, ${fmt(q.y)})`).join(' and ')))}">${s}</svg>`, pen};
-}
-
 /* ---------- Things written on the board ----------
    Every line, mark and step number is one Writing: an ink (a list of pen strokes,
    see ink.js) with one SVG <path> per stroke. It knows two positions, both 0..1:
@@ -921,23 +963,6 @@ class Writing {
     }
     this.shown = p; this.done = done;
     return {pen, down, color: this.ink.strokes[Math.min(done, this.paths.length - 1)].color};
-  }
-}
-
-// The slope graph. It isn't ink yet, but the hand treats it like any other writing.
-class GraphWriting {
-  constructor(item, {from = 0, to = 1} = {}) {
-    Object.assign(this, {id: item.id, from, to, pace: null, total: 4000, shown: 0, target: 0, graph: item.write.graph, box: item.box});
-    this.el = document.createElement('div');
-    this.el.className = 'graph';
-    this.el.style.cssText = `left:${item.box.x}px;top:${item.box.y}px;width:${item.box.w}px;height:${item.box.h}px`;
-    $('words').appendChild(this.el);
-  }
-  draw(p) {
-    const {svg, pen} = graphSVG(this.graph, p, this.box.w, this.box.h);
-    this.el.innerHTML = p > 0 ? svg : '';
-    this.shown = p;
-    return {pen: [this.box.x + pen[0], this.box.y + pen[1]], down: true, color: 'ink'};
   }
 }
 
@@ -1136,11 +1161,11 @@ function buildSegment() {
     if (item) {
       // The step's number comes first and takes its share of the time.
       const badge = item.first && layout.badges.find(b => b.step === item.step);
-      const share = badge ? badge.ink.total / (badge.ink.total + (item.ink?.total || 2000)) : 0;
+      const share = badge ? badge.ink.total / (badge.ink.total + item.ink.total) : 0;
       if (badge) hand.list.push(new Writing(badge.ink, {id, to: share}));
-      hand.list.push(item.ink ? new Writing(item.ink, {id, from: share}) : new GraphWriting(item, {from: share}));
-      const w = item.write, text = w.math != null && w.label ? `${w.label} = ${w.math}` : w.rule != null ? `The rule: ${w.rule}` : w.math ?? w.answer ?? w.note ?? w.text;
-      if (item.ink) { layout.words[id] = addWords('p', spoken(text)); layout.words[id].hidden = true; }
+      hand.list.push(new Writing(item.ink, {id, from: share}));
+      const w = item.write, text = w.graph ? 'Graph of the points ' + w.graph.points.map(q => `(${q.x}, ${q.y})`).join(' and ') : w.math != null && w.label ? `${w.label} = ${w.math}` : w.rule != null ? `The rule: ${w.rule}` : w.math ?? w.answer ?? w.note ?? w.text;
+      layout.words[id] = addWords('p', spoken(text)); layout.words[id].hidden = true;
     }
     if (mark) hand.list.push(new Writing(mark.ink, {id: mark.id}));
   }));

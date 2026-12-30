@@ -54,8 +54,6 @@ body.dark .tray .er{background:linear-gradient(#c9b79c 0 45%,#4a3b2b 45%)}
 #strokes path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .link{position:absolute;border-radius:18px;transition:background .15s}
 .link:hover,.link:focus-visible{background:color-mix(in srgb,var(--blue) 9%,transparent)}
-.graph{position:absolute;font-family:var(--hand)}
-.graph svg{width:100%;height:100%;display:block;overflow:visible}
 /* the pen: #pen is a point, and the tip of the marker is drawn exactly on it */
 #pen{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .15s;pointer-events:none;z-index:4}
 #pen.off{opacity:0;transition:opacity .25s .2s}
@@ -336,51 +334,6 @@ function fitBoard() {
   return changed;
 }
 
-/* The graph, drawn in stages as progress goes 0→1. Returns the SVG and where the pen is. */
-function graphSVG(g, p, w, h) {
-  const [x0, x1] = g.xRange, [y0, y1] = g.yRange, pad = 0.8;
-  const U = Math.min(w / (x1 - x0 + 2 * pad), h / (y1 - y0 + 2 * pad));
-  const ox = (w - (x1 - x0) * U) / 2, oy = (h - (y1 - y0) * U) / 2;
-  const X = x => ox + (x - x0) * U, Y = y => h - oy - (y - y0) * U;
-  const stage = (a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
-  const fmt = v => (Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('-', '−');
-  const fsz = Math.max(18, U * 0.42);
-  const gA = stage(0, .15);
-  let pen = [X(x0) + (X(x1) - X(x0)) * gA, Y(y1)], s = '';
-  let grid = '';
-  for (let x = Math.ceil(x0); x <= x1; x++) grid += `M${X(x)} ${Y(y0)}V${Y(y1)}`;
-  for (let y = Math.ceil(y0); y <= y1; y++) grid += `M${X(x0)} ${Y(y)}H${X(x1)}`;
-  s += `<path d="${grid}" stroke="var(--ink)" stroke-opacity=".1" stroke-width="1.5" fill="none" opacity="${gA}"/>`;
-  const ax = (y0 <= 0 && y1 >= 0 ? `M${X(x0)} ${Y(0)}H${X(x1)}` : '') + (x0 <= 0 && x1 >= 0 ? `M${X(0)} ${Y(y0)}V${Y(y1)}` : '');
-  s += `<path d="${ax}" stroke="var(--ink)" stroke-width="3" fill="none" opacity="${.7 * gA}" stroke-linecap="round"/>`;
-  const ay = y0 <= 0 && y1 >= 0 ? 0 : y0, axx = x0 <= 0 && x1 >= 0 ? 0 : x0;
-  for (let x = Math.ceil(x0); x <= x1; x++) if (x && x % 2 === 0) s += `<text x="${X(x)}" y="${Y(ay) + fsz * 1.1}" text-anchor="middle" fill="var(--ink)" opacity="${.6 * gA}" font-size="${fsz}">${fmt(x)}</text>`;
-  for (let y = Math.ceil(y0); y <= y1; y++) if (y && y % 2 === 0) s += `<text x="${X(axx) - 10}" y="${Y(y) + fsz * .35}" text-anchor="end" fill="var(--ink)" opacity="${.6 * gA}" font-size="${fsz}">${fmt(y)}</text>`;
-  const [a, b] = g.points;
-  if (g.drawLine && a && b) {
-    const m = (b.y - a.y) / (b.x - a.x);
-    let lx = x0, rx = x1;
-    if (m) { const xa = (y0 - a.y) / m + a.x, xb = (y1 - a.y) / m + a.x; lx = Math.max(x0, Math.min(xa, xb)); rx = Math.min(x1, Math.max(xa, xb)); }
-    const t = stage(.45, .8), P = [X(lx), Y(m * (lx - a.x) + a.y)], Q = [X(rx), Y(m * (rx - a.x) + a.y)];
-    const E = [P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t];
-    if (t > 0) { s += `<line x1="${P[0]}" y1="${P[1]}" x2="${E[0]}" y2="${E[1]}" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/>`; if (t < 1) pen = E; }
-  }
-  if (g.showRiseRun && a && b) {
-    const run = stage(.8, .9), rise = stage(.9, 1), sx = X(a.x), cx = X(b.x), cy = Y(a.y), ey = Y(b.y);
-    if (run > 0) { const ex = sx + (cx - sx) * run; s += `<line x1="${sx}" y1="${cy}" x2="${ex}" y2="${cy}" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="9 10" stroke-linecap="round"/><text x="${(sx + cx) / 2}" y="${cy + (b.y > a.y ? fsz * 1.2 : -fsz * .5)}" text-anchor="middle" fill="var(--red)" opacity="${run}" font-size="${fsz * 1.1}">run ${fmt(b.x - a.x)}</text>`; if (run < 1) pen = [ex, cy]; }
-    if (rise > 0) { const ry = cy + (ey - cy) * rise; s += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${ry}" stroke="var(--red)" stroke-width="3.5" stroke-dasharray="9 10" stroke-linecap="round"/><text x="${cx + 12}" y="${(cy + ey) / 2 + fsz * .35}" fill="var(--red)" opacity="${rise}" font-size="${fsz * 1.1}">rise ${fmt(b.y - a.y)}</text>`; pen = [cx, ry]; }
-  }
-  g.points.forEach((q, i) => {
-    const t = stage(.2 + i * .12, .3 + i * .12);
-    if (t > 0) {
-      const up = b && (b.y - a.y) / (b.x - a.x) < 0;
-      s += `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="${U * .16}" fill="var(--blue)" opacity="${t}"/><text x="${X(q.x) - 14}" y="${Y(q.y) + (up ? -12 : fsz)}" text-anchor="end" fill="var(--blue)" opacity="${t}" font-size="${fsz * 1.1}">(${fmt(q.x)}, ${fmt(q.y)})</text>`;
-      if (t < 1) pen = [X(q.x), Y(q.y)];
-    }
-  });
-  return {svg: `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(spoken('Graph of points ' + g.points.map(q => `(${fmt(q.x)}, ${fmt(q.y)})`).join(' and ')))}">${s}</svg>`, pen};
-}
-
 /* ---------- Things written on the board ----------
    Every line, mark and step number is one Writing: an ink (a list of pen strokes,
    see ink.js) with one SVG <path> per stroke. It knows two positions, both 0..1:
@@ -408,23 +361,6 @@ class Writing {
     }
     this.shown = p; this.done = done;
     return {pen, down, color: this.ink.strokes[Math.min(done, this.paths.length - 1)].color};
-  }
-}
-
-// The slope graph. It isn't ink yet, but the hand treats it like any other writing.
-class GraphWriting {
-  constructor(item, {from = 0, to = 1} = {}) {
-    Object.assign(this, {id: item.id, from, to, pace: null, total: 4000, shown: 0, target: 0, graph: item.write.graph, box: item.box});
-    this.el = document.createElement('div');
-    this.el.className = 'graph';
-    this.el.style.cssText = `left:${item.box.x}px;top:${item.box.y}px;width:${item.box.w}px;height:${item.box.h}px`;
-    $('words').appendChild(this.el);
-  }
-  draw(p) {
-    const {svg, pen} = graphSVG(this.graph, p, this.box.w, this.box.h);
-    this.el.innerHTML = p > 0 ? svg : '';
-    this.shown = p;
-    return {pen: [this.box.x + pen[0], this.box.y + pen[1]], down: true, color: 'ink'};
   }
 }
 
@@ -623,11 +559,11 @@ function buildSegment() {
     if (item) {
       // The step's number comes first and takes its share of the time.
       const badge = item.first && layout.badges.find(b => b.step === item.step);
-      const share = badge ? badge.ink.total / (badge.ink.total + (item.ink?.total || 2000)) : 0;
+      const share = badge ? badge.ink.total / (badge.ink.total + item.ink.total) : 0;
       if (badge) hand.list.push(new Writing(badge.ink, {id, to: share}));
-      hand.list.push(item.ink ? new Writing(item.ink, {id, from: share}) : new GraphWriting(item, {from: share}));
-      const w = item.write, text = w.math != null && w.label ? `${w.label} = ${w.math}` : w.rule != null ? `The rule: ${w.rule}` : w.math ?? w.answer ?? w.note ?? w.text;
-      if (item.ink) { layout.words[id] = addWords('p', spoken(text)); layout.words[id].hidden = true; }
+      hand.list.push(new Writing(item.ink, {id, from: share}));
+      const w = item.write, text = w.graph ? 'Graph of the points ' + w.graph.points.map(q => `(${q.x}, ${q.y})`).join(' and ') : w.math != null && w.label ? `${w.label} = ${w.math}` : w.rule != null ? `The rule: ${w.rule}` : w.math ?? w.answer ?? w.note ?? w.text;
+      layout.words[id] = addWords('p', spoken(text)); layout.words[id].hidden = true;
     }
     if (mark) hand.list.push(new Writing(mark.ink, {id: mark.id}));
   }));

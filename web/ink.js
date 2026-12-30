@@ -7,7 +7,7 @@
  *
  * THE BASIC SHAPES
  *   stroke  {pts: [x0,y0, x1,y1, ...], color, width}
- *             One pen-down line. color is a name ('ink', 'blue', 'red', 'green'),
+ *             One pen-down line. color is a name ('ink', 'blue', 'red', 'green', 'muted'),
  *             never a CSS colour, so the theme can choose the real one.
  *   box     {x, y, w, h}        x,y is the top left corner. y grows downwards.
  *   layout  {strokes, w, h, plain, boxes, lines, x, y, size}   from layoutText
@@ -63,6 +63,11 @@
  *   Ink.move(layout, dx, dy) -> layout   Moves strokes, boxes and lines together.
  *   Ink.bounds(strokes) -> box or null   Ignores line thickness.
  *
+ * THE SLOPE GRAPH
+ *   Ink.graphInk(graph, box, seed) -> [stroke]
+ *       graph is the lesson's {xRange, yRange, points, drawLine, showRiseRun}.
+ *       Axes and their numbers use the colour name 'muted'.
+ *
  * A WHOLE BOARD
  *   Ink.layoutSegment(segment, {w, h, portrait}) ->
  *     {fs, fits, title, items, badges, marks}
@@ -71,8 +76,8 @@
  *       title   {ink, box, layout}                  includes the underline
  *       items   [{id, step, first, kind, write, box, ink, layout}]
  *                 kind is math, answer, note, text, rule or graph. first is true
- *                 for the first item of its step. A graph only reserves its box:
- *                 its ink and layout are null. write is the lesson's own data.
+ *                 for the first item of its step. A graph has ink (see graphInk)
+ *                 but no layout. write is the lesson's own data.
  *       badges  [{step, box, ink}]                  steps 1 and up
  *       marks   [{id, step, target, kind, color, ink}]    target is an item id
  *     Everything is in board units. The ids are the ones LessonPlayer.board()
@@ -430,6 +435,90 @@ var Ink = (() => {
     return {w: h / ratio, h};
   }
 
+  /* ---------- The slope graph ----------
+     graph is the lesson's data: {xRange, yRange, points, drawLine, showRiseRun}.
+     The pen draws it in the order a teacher would: axes, numbers, the two points,
+     the line through them, then the dashed "run" and "rise" with their labels.
+     Labels look for a free spot, so they don't sit on the line or on each other. */
+  function graphInk(graph, box, seed = 'graph') {
+    const wobble = wobbler(seed), [x0, x1] = graph.xRange, [y0, y1] = graph.yRange, pad = 0.8;
+    const U = Math.min(box.w / (x1 - x0 + 2 * pad), box.h / (y1 - y0 + 2 * pad));   // board units per 1 on the graph
+    const left = box.x + (box.w - (x1 - x0) * U) / 2, top = box.y + (box.h - (y1 - y0) * U) / 2;
+    const X = x => left + (x - x0) * U, Y = y => top + (y1 - y) * U;
+    const size = Math.min(40, Math.max(24, U * 0.5));
+    const number = v => String(Math.round(v * 10) / 10).replace('-', '−');
+    const line = (a, b, color, width) => ({pts: bend(a, [(a[0] + b[0]) / 2 + wobble() * 2, (a[1] + b[1]) / 2 + wobble() * 2], b, 8), color, width});
+    const dashed = (a, b, color) => {
+      const far = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(far / 24)), out = [];
+      for (let i = 0; i < n; i++) { const f = i / n, g = (i + 0.55) / n; out.push({pts: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[0] + (b[0] - a[0]) * g, a[1] + (b[1] - a[1]) * g], color, width: 4}); }
+      return out;
+    };
+    // Things a label must keep clear of: small boxes along every line, and other labels.
+    const taken = [];
+    const keepClear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12); for (let i = 0; i <= n; i++) taken.push({x: a[0] + (b[0] - a[0]) * i / n - 7, y: a[1] + (b[1] - a[1]) * i / n - 7, w: 14, h: 14}); };
+    const covered = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    // Writes text next to a point, trying the given sides in turn ([-1,-1] is up and to the left).
+    const label = (text, at, color, sides, k = 1) => {
+      const written = layoutText(text, {size: size * k, color, seed: seed + text}).strokes, b = bounds(written);
+      let best = null;
+      for (const [sx, sy] of sides) {
+        const spot = {x: at[0] + sx * (b.w / 2 + 14) - b.w / 2, y: at[1] + sy * (b.h / 2 + 12) - b.h / 2, w: b.w, h: b.h};
+        const outside = Math.max(0, box.x - 30 - spot.x) + Math.max(0, spot.x + spot.w - box.x - box.w - 30) + Math.max(0, box.y - 20 - spot.y) + Math.max(0, spot.y + spot.h - box.y - box.h - 20);
+        const cost = taken.reduce((sum, t) => sum + covered(spot, t), 0) + outside * 200;
+        if (!best || cost < best.cost - 1) best = {cost, spot};
+      }
+      taken.push(best.spot);
+      return translate(written, best.spot.x - b.x, best.spot.y - b.y);
+    };
+    const AROUND = [[-1, -1], [1, 1], [1, -1], [-1, 1], [0, -1], [0, 1], [1, 0], [-1, 0]];
+
+    // Work out where everything goes first, so labels know what to avoid.
+    const [a, b] = graph.points, slope = a && b ? (b.y - a.y) / (b.x - a.x) : 0;
+    const ax = y0 <= 0 && y1 >= 0 ? 0 : y0, ay = x0 <= 0 && x1 >= 0 ? 0 : x0;        // where the axes cross
+    const xAxis = [[X(x0) - U * 0.4, Y(ax)], [X(x1) + U * 0.4, Y(ax)]], yAxis = [[X(ay), Y(y0) + U * 0.4], [X(ay), Y(y1) - U * 0.4]];
+    keepClear(...xAxis); keepClear(...yAxis);
+    let through = null;
+    if (graph.drawLine && a && b) {
+      let lx = x0, rx = x1;
+      if (slope) { const xa = (y0 - a.y) / slope + a.x, xb = (y1 - a.y) / slope + a.x; lx = Math.max(x0, Math.min(xa, xb)); rx = Math.min(x1, Math.max(xa, xb)); }
+      through = [[X(lx), Y(slope * (lx - a.x) + a.y)], [X(rx), Y(slope * (rx - a.x) + a.y)]];
+      keepClear(...through);
+    }
+    const corner = a && b ? [X(b.x), Y(a.y)] : null, steps = graph.showRiseRun && corner;
+    if (steps) { keepClear([X(a.x), Y(a.y)], corner); keepClear(corner, [X(b.x), Y(b.y)]); }
+
+    // 1. Axes with arrowheads, a tick at every whole number and a number at every second one.
+    const strokes = [], grey = 'muted', head = U * 0.22;
+    strokes.push(line(...xAxis, grey, 3), {pts: [xAxis[1][0] - head, xAxis[1][1] - head * 0.7, ...xAxis[1], xAxis[1][0] - head, xAxis[1][1] + head * 0.7], color: grey, width: 3});
+    strokes.push(line(yAxis[0], yAxis[1], grey, 3), {pts: [yAxis[1][0] - head * 0.7, yAxis[1][1] + head, ...yAxis[1], yAxis[1][0] + head * 0.7, yAxis[1][1] + head], color: grey, width: 3});
+    const onPoint = (x, y) => graph.points.some(q => q.x === x && q.y === y);
+    for (let x = Math.ceil(x0); x <= x1; x++) {
+      if (x === ay) continue;
+      strokes.push({pts: [X(x), Y(ax) - 6, X(x), Y(ax) + 6], color: grey, width: 2.5});
+      if (x % 2 === 0 && !onPoint(x, ax)) strokes.push(...label(number(x), [X(x), Y(ax) + 4], grey, [[0, 1]], 0.8));
+    }
+    for (let y = Math.ceil(y0); y <= y1; y++) {
+      if (y === ax) continue;
+      strokes.push({pts: [X(ay) - 6, Y(y), X(ay) + 6, Y(y)], color: grey, width: 2.5});
+      if (y % 2 === 0 && !onPoint(ay, y)) strokes.push(...label(number(y), [X(ay) - 2, Y(y)], grey, [[-1, 0]], 0.8));
+    }
+    // 2. The points: a fat dot and its coordinates.
+    for (const q of graph.points) {
+      strokes.push({pts: loop(X(q.x), Y(q.y), 4, 4, wobble), color: 'blue', width: 9});
+      strokes.push(...label(`(${number(q.x)}, ${number(q.y)})`, [X(q.x), Y(q.y)], 'blue', slope < 0 ? [[1, -1], [-1, 1], ...AROUND] : AROUND));
+    }
+    // 3. The line through them.
+    if (through) strokes.push(line(...through, 'ink', 5));
+    // 4. Run (across), then rise (up or down), each with its size.
+    if (steps) {
+      strokes.push(...dashed([X(a.x), Y(a.y)], corner, 'red'));
+      strokes.push(...label('run ' + number(b.x - a.x), [(X(a.x) + corner[0]) / 2, corner[1]], 'red', slope < 0 ? [[0, -1], [0, 1]] : [[0, 1], [0, -1]]));
+      strokes.push(...dashed(corner, [X(b.x), Y(b.y)], 'red'));
+      strokes.push(...label('rise ' + number(b.y - a.y), [corner[0], (corner[1] + Y(b.y)) / 2], 'red', [[1, 0], [-1, 0]]));
+    }
+    return strokes;
+  }
+
   /* Items flow down the left column, then into the right one. A graph goes at the
      top of the right column (on a tall board: in line with the text). If anything
      sticks out, everything is tried again slightly smaller. */
@@ -470,7 +559,7 @@ var Ink = (() => {
         y[col] += size.h + gap;
         if (y[col] - gap > bottom) fits = false;
         items.push({...item, col, box: {x: dx, y: dy, w: size.w, h: size.h},
-          ink: piece ? make(translate(piece.strokes, dx, dy)) : null, layout: piece ? move(piece.layout, dx, dy) : null});
+          ink: make(piece ? translate(piece.strokes, dx, dy) : graphInk(item.write.graph, {x: dx, y: dy, w: size.w, h: size.h}, item.id)), layout: piece ? move(piece.layout, dx, dy) : null});
       };
       const graph = item => place(item, last, graphSize(item.write.graph, fs, columns[last].w, portrait), null);
       if (!portrait) list.filter(i => i.kind === 'graph').forEach(graph);
@@ -508,6 +597,6 @@ var Ink = (() => {
   }
 
   return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,
-    make, at, pointAt, path, translate, scale, move, bounds, layoutSegment};
+    make, at, pointAt, path, translate, scale, move, bounds, graphInk, layoutSegment};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Ink;

@@ -308,7 +308,7 @@ for (const board of BOARDS) for (const {name, segment} of segments) {
     // All ink is on the board, and each item's ink is inside its own box (give or take a wobble).
     for (const {ink} of [out.title, ...out.items, ...out.badges, ...out.marks]) if (ink) assert.ok(inside(Ink.bounds(ink.strokes), board));
     for (const {ink, box, id, kind} of out.items) {
-      if (kind === 'graph') { assert.equal(ink, null); continue; }
+      if (kind === 'graph') continue;
       const b = Ink.bounds(ink.strokes);
       assert.ok(b.x >= box.x - 2 && b.y >= box.y - 2 && right(b) <= right(box) + 2 && bottom(b) <= bottom(box) + 2, `${id} stays in its box`);
     }
@@ -316,3 +316,41 @@ for (const board of BOARDS) for (const {name, segment} of segments) {
     // Teardown: nothing to clean up
   });
 }
+
+test('the graph is drawn inside its box, in a teacher\'s order', () => {
+  // Setup
+  const graph = {xRange: [-1, 5], yRange: [-1, 7], points: [{x: 1, y: 2}, {x: 3, y: 6}], drawLine: true, showRiseRun: true};
+  const box = {x: 900, y: 150, w: 420, h: 540};
+
+  // Execute
+  const strokes = Ink.graphInk(graph, box, 'g'), again = Ink.graphInk(graph, box, 'g');
+
+  // Test
+  const b = Ink.bounds(strokes), colors = strokes.map(s => s.color);
+  assert.ok(b.x >= box.x - 40 && b.y >= box.y - 40 && right(b) <= right(box) + 40 && bottom(b) <= bottom(box) + 40, 'ink stays near the box');
+  assert.deepEqual(strokes, again, 'same seed, same graph');
+  assert.equal(colors[0], 'muted', 'axes come first');
+  assert.ok(colors.indexOf('blue') < colors.indexOf('ink') && colors.indexOf('ink') < colors.indexOf('red'), 'points, then the line, then rise and run');
+  assert.ok(Ink.graphInk({...graph, showRiseRun: false}, box, 'g').every(s => s.color !== 'red'), 'no rise and run unless asked');
+
+  // Teardown: nothing to clean up
+});
+
+test('every graph in the lessons gets ink on both boards', () => {
+  // Setup
+  const withGraph = segments.filter(({segment}) => segment.steps.some(s => s.beats.some(b => b.write?.graph)));
+
+  // Execute
+  const results = withGraph.flatMap(({name, segment}) => BOARDS.map(board => ({name, board, layout: Ink.layoutSegment(segment, board)})));
+
+  // Test
+  assert.ok(withGraph.length >= 3);
+  for (const {name, board, layout} of results) {
+    for (const item of layout.items.filter(i => i.kind === 'graph')) {
+      assert.ok(item.ink.strokes.length > 10, name);
+      assert.ok(inside(Ink.bounds(item.ink.strokes), board), `${name}: graph ink is on the board`);
+    }
+  }
+
+  // Teardown: nothing to clean up
+});
