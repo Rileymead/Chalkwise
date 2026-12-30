@@ -11,6 +11,7 @@ const LESSONS = '../../Chalkwise/Content/Lessons/';
 const lessons = readdirSync(new URL(LESSONS, import.meta.url)).filter(f => f.startsWith('lesson-')).map(f => readJSON(LESSONS + f));
 const curriculum = readJSON(LESSONS + 'curriculum.json');
 const segments = lessons.flatMap(l => l.segments.map(s => ({name: `${l.id}/${s.id}`, segment: s})));
+const LOOKS = [0, 1, 2];
 const BOARDS = [{w: 1780, h: 1000, portrait: false}, {w: 1000, h: 1500, portrait: true}];
 Ink.setFont(readJSON('../font.json'));
 
@@ -40,7 +41,7 @@ test('every character shown on the board can be drawn', () => {
     texts.push(segment.title);
     for (const step of segment.steps) {
       texts.push(step.title || '', step.prompt || '');
-      for (const b of step.beats) { if (b.write) texts.push(itemText(b.write)); if (b.mark?.part) texts.push(b.mark.part); for (const shape of b.draw?.shapes || []) if (shape.label) texts.push(shape.label); }
+      for (const b of step.beats) { if (b.write) texts.push(itemText(b.write)); if (b.mark?.part) texts.push(b.mark.part); for (const look of LOOKS) for (const shape of Ink.sketchOf(b, look)?.shapes || []) if (shape.label) texts.push(shape.label); for (const d of [b.doodle || []].flat()) texts.push(d.text || ''); }
     }
   }
   for (const l of lessons) texts.push(l.title, l.summary || '');
@@ -434,9 +435,10 @@ test('every sketch in the lessons is written correctly', () => {
   const counts = {line: [4], rect: [4], circle: [3], ellipse: [4], arc: [5]};   // the others take any number of points
   let sketches = 0;
 
-  for (const {name, segment} of segments) {
-    const sizes = {};   // the sketches so far, by id
-    for (const {draw} of segment.steps.flatMap(s => s.beats)) {
+  for (const {name: part, segment} of segments) for (const look of LOOKS) {
+    const name = `${part} look ${look + 1}`, sizes = {};   // the sketches so far, by id
+    for (const beat of segment.steps.flatMap(s => s.beats)) {
+      const draw = Ink.sketchOf(beat, look);
       if (!draw) continue;
       sketches++;
 
@@ -549,6 +551,89 @@ test('an "into" drawing lands in the box of its sketch', () => {
     assert.ok(last.first && badges.length === 1, 'a step that only draws still gets its number');
     assert.ok(!overlap(first.box, last.box));
   }
+
+  // Teardown: nothing to clean up
+});
+
+/* ---------- Looks, handwriting and doodles ---------- */
+test('every part has three looks, and each look has its own pictures', () => {
+  for (const {name, segment} of segments) {
+    // Setup
+    const beats = segment.steps.flatMap(s => s.beats);
+
+    // Execute
+    const pictures = LOOKS.map(look => beats.map(b => Ink.sketchOf(b, look)).filter(Boolean).map(d => d.alt).join());
+
+    // Test
+    assert.equal(Ink.looks(segment), LOOKS.length, name);
+    assert.equal(new Set(pictures).size, LOOKS.length, `${name}: no look repeats another`);
+  }
+
+  // Teardown: nothing to clean up
+});
+
+test('every look fits both boards however it is written, and nothing overlaps', () => {
+  for (const {name, segment} of segments) for (const board of BOARDS) for (const look of LOOKS) for (let take = 0; take < 6; take++) {
+    // Setup
+    const where = `${name} look ${look + 1} take ${take} ${board.portrait ? 'tall' : 'wide'}`;
+
+    // Execute
+    const out = Ink.layoutSegment(segment, {...board, look, take});
+
+    // Test
+    assert.ok(out.fits && out.fs >= (board.portrait ? 0.7 : 0.85), `${where} is big enough to read (${out.fs.toFixed(2)})`);
+    const boxes = [out.title.box, ...out.items.map(i => i.box), ...out.sketches.filter(k => !k.draw.into).map(k => k.box), ...out.badges.map(b => b.box)];
+    boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => assert.ok(!overlap(a, b), `${where}: overlap`)));
+    const pictures = out.sketches.filter(k => !k.draw.into).map(k => k.box);
+    for (const d of out.doodles) {
+      assert.ok(inside(d.box, board), `${where}: ${d.id} is on the board`);
+      if (!['rays', 'wave'].includes(d.kind)) for (const b of pictures) assert.ok(d.target === out.sketches.find(k => k.box === b)?.id || !overlap(d.box, b), `${where}: ${d.id} is clear of the sketches`);
+    }
+    const planned = segment.steps.flatMap(s => s.beats).filter(b => Ink.doodleOf(b, look)).length;
+    if (!board.portrait) assert.ok(out.doodles.length >= Math.ceil(planned / 2), `${where}: most doodles find room`);
+  }
+
+  // Teardown: nothing to clean up
+});
+
+test('doodles are written correctly', () => {
+  // Setup
+  const ends = {};
+
+  for (const {name, segment} of segments) for (const look of LOOKS) {
+    const beats = segment.steps.flatMap(s => s.beats), ids = beats.flatMap(b => [b.write?.id, Ink.sketchOf(b, look)?.id]).filter(Boolean);
+    let count = 0;
+    beats.forEach((beat, n) => {
+      // Execute
+      const doodle = Ink.doodleOf(beat, look);
+      if (!doodle) return;
+      count++;
+      const kinds = Object.keys(doodle).filter(k => !['text', 'part', 'color'].includes(k)), target = beats.findIndex(b => b.write?.id === doodle[kinds[0]] || Ink.sketchOf(b, look)?.id === doodle[kinds[0]]);
+
+      // Test
+      assert.ok(kinds.length === 1 && Ink.DOODLES.includes(kinds[0]), `${name}: ${JSON.stringify(doodle)} is one known doodle`);
+      assert.ok(ids.includes(doodle[kinds[0]]) && target <= n, `${name}: ${JSON.stringify(doodle)} belongs to something already on the board`);
+      assert.equal(kinds[0] === 'note', !!doodle.text, `${name}: only notes have a text`);
+      if (doodle.part) assert.ok(Ink.plainText(itemText(beats[target].write)).includes(Ink.plainText(doodle.part)), `${name}: "${doodle.part}" is in its target`);
+    });
+    assert.ok(count >= 1, `${name} look ${look + 1} has a doodle`);
+  }
+
+  // Teardown: nothing to clean up
+});
+
+test('no two letters are alike, but the same take is always the same', () => {
+  // Setup
+  const segment = segments[0].segment, shape = b => [b.w.toFixed(1), b.h.toFixed(1)].join('x');
+
+  // Execute
+  const boxes = Ink.layoutText('xxxxxxxxxxxx', {size: 60}).boxes;
+  const [a, again, other] = [1, 1, 2].map(take => JSON.stringify(Ink.layoutSegment(segment, {...BOARDS[0], take}).items[0].ink.strokes));
+
+  // Test
+  assert.ok(new Set(boxes.map(shape)).size >= 11, 'twelve times x, nearly all different');
+  assert.equal(a, again);
+  assert.notEqual(a, other, 'a replay is written once more');
 
   // Teardown: nothing to clean up
 });

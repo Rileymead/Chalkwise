@@ -38,12 +38,32 @@
               "say": "Factoring means rewriting something as a multiplication, the way you can write 12 as 3 times 4.",
               "write": {
                 "math": "x² + 5x + 6"
+              },
+              "draw3": {
+                "id": "bt",
+                "size": [640, 260],
+                "alt": "One big square tile, x by x, labelled x².",
+                "shapes": [
+                  { "rect": [10, 40, 122, 122] },
+                  { "label": "x²", "at": [71, 101], "size": 46 }
+                ]
               }
             },
             {
               "say": "We want to write this as two groups in parentheses, multiplied together.",
               "write": {
                 "text": "(x + __)(x + __)"
+              },
+              "draw3": {
+                "into": "bt",
+                "alt": "Five long thin x tiles lie next to the big square.",
+                "shapes": [
+                  { "rect": [146, 40, 32, 122], "color": "blue" },
+                  { "rect": [186, 40, 32, 122], "color": "blue" },
+                  { "rect": [226, 40, 32, 122], "color": "blue" },
+                  { "rect": [266, 40, 32, 122], "color": "blue" },
+                  { "rect": [306, 40, 32, 122], "color": "blue" }
+                ]
               }
             }
           ]
@@ -56,11 +76,56 @@
             {
               "say": "Here's the key idea. When you multiply x plus p by x plus q, the two numbers multiply to give the last number, and add to give the middle number.",
               "write": {
-                "note": "p × q = 6   and   p + q = 5"
+                "note": "p × q = 6   and   p + q = 5",
+                "id": "need"
+              },
+              "draw2": {
+                "id": "bx",
+                "size": [600, 310],
+                "alt": "A big empty X. The top is for the product and the bottom for the sum.",
+                "shapes": [
+                  { "line": [100, 52, 380, 248] },
+                  { "line": [380, 52, 100, 248] },
+                  { "label": "product", "at": [240, 20], "size": 30, "color": "muted" },
+                  { "label": "sum", "at": [240, 290], "size": 30, "color": "muted" }
+                ]
+              },
+              "draw3": {
+                "into": "bt",
+                "alt": "Six small unit squares lie loose underneath.",
+                "shapes": [
+                  { "rect": [20, 182, 32, 32] },
+                  { "rect": [62, 182, 32, 32] },
+                  { "rect": [104, 182, 32, 32] },
+                  { "rect": [146, 182, 32, 32] },
+                  { "rect": [188, 182, 32, 32] },
+                  { "rect": [230, 182, 32, 32] }
+                ]
               }
             },
             {
-              "say": "So we need two numbers that multiply to 6 and add to 5."
+              "say": "So we need two numbers that multiply to 6 and add to 5.",
+              "draw2": {
+                "into": "bx",
+                "alt": "6 is written on top of the X and 5 below it.",
+                "shapes": [
+                  { "label": "6", "at": [240, 66], "size": 52, "color": "red" },
+                  { "label": "5", "at": [240, 240], "size": 52, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "bt",
+                "alt": "The loose tiles are counted: 5 long tiles and 6 small squares.",
+                "shapes": [
+                  { "label": "5 x tiles", "at": [240, 14], "size": 28, "color": "blue" },
+                  { "label": "6 units", "at": [140, 240], "size": 28 }
+                ]
+              },
+              "doodle": [
+                { "note": "need", "text": "your two clues" },
+                { "wave": "need" },
+                { "note": "need", "text": "two clues, one pair" }
+              ]
             }
           ]
         },
@@ -76,7 +141,21 @@
               },
               "mark": {
                 "strike": "try1"
-              }
+              },
+              "draw2": {
+                "into": "bx",
+                "alt": "Beside the X, a try: 1 and 6 add to 7, and it is crossed out.",
+                "shapes": [
+                  { "label": "1 and 6", "at": [510, 125], "size": 40 },
+                  { "label": "sum 7", "at": [510, 185], "size": 34, "color": "muted" },
+                  { "line": [445, 150, 575, 102], "color": "red" }
+                ]
+              },
+              "doodle": [
+                { "note": "try1", "text": "good try anyway" },
+                { "bang": "try1" },
+                { "note": "try1", "text": "not this one" }
+              ]
             },
             {
               "say": "Next, 2 and 3. 2 times 3 is 6, and 2 plus 3 is 5. That's our pair!",
@@ -86,6 +165,35 @@
               },
               "mark": {
                 "tick": "try2"
+              },
+              "draw2": {
+                "into": "bx",
+                "alt": "2 and 3 are written at the sides of the X, with a tick.",
+                "shapes": [
+                  { "label": "2", "at": [122, 150], "size": 56, "color": "green" },
+                  { "label": "3", "at": [350, 150], "size": 56, "color": "green" },
+                  { "poly": [386, 150, 400, 168, 430, 122], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "bt",
+                "alt": "The same tiles are fitted into one rectangle: the big square, 3 long tiles beside it, 2 under it, and 6 small squares in the corner.",
+                "shapes": [
+                  { "arrow": [346, 132, 378, 132], "color": "muted" },
+                  { "rect": [420, 46, 122, 122] },
+                  { "rect": [542, 46, 32, 122], "color": "blue" },
+                  { "rect": [574, 46, 32, 122], "color": "blue" },
+                  { "rect": [606, 46, 32, 122], "color": "blue" },
+                  { "rect": [420, 168, 122, 32], "color": "blue" },
+                  { "rect": [420, 200, 122, 32], "color": "blue" },
+                  { "rect": [542, 168, 32, 32] },
+                  { "rect": [574, 168, 32, 32] },
+                  { "rect": [606, 168, 32, 32] },
+                  { "rect": [542, 200, 32, 32] },
+                  { "rect": [574, 200, 32, 32] },
+                  { "rect": [606, 200, 32, 32] },
+                  { "label": "x²", "at": [481, 107], "size": 46 }
+                ]
               }
             }
           ]
@@ -97,7 +205,8 @@
             {
               "say": "So the numbers are 2 and 3. They go into the blanks.",
               "write": {
-                "answer": "(x + 2)(x + 3)"
+                "answer": "(x + 2)(x + 3)",
+                "id": "ans"
               },
               "draw": {
                 "id": "area",
@@ -112,7 +221,22 @@
                   { "label": "x", "at": [80, 150], "color": "green" },
                   { "label": "+ 2", "at": [66, 280], "color": "green" }
                 ]
-              }
+              },
+              "draw3": {
+                "into": "bt",
+                "alt": "The top side of the rectangle is x + 3 and the left side is x + 2.",
+                "shapes": [
+                  { "label": "x", "at": [481, 20], "color": "green" },
+                  { "label": "+ 3", "at": [590, 20], "color": "green" },
+                  { "label": "x", "at": [398, 100], "color": "green" },
+                  { "label": "+ 2", "at": [378, 200], "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "wave": "ans" },
+                { "note": "ans", "text": "either order works" },
+                { "star": "ans" }
+              ]
             }
           ]
         },
@@ -154,7 +278,27 @@
                   { "circle": [200, 279, 32], "color": "red" },
                   { "label": "3x + 2x = 5x", "at": [260, 356], "color": "red" }
                 ]
-              }
+              },
+              "draw2": {
+                "into": "bx",
+                "alt": "The 5 below the X is circled: the sum matches the middle number.",
+                "shapes": [
+                  { "circle": [240, 240, 32], "color": "green" },
+                  { "label": "matches!", "at": [375, 278], "size": 32, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "bt",
+                "alt": "A green outline goes round the whole rectangle: its area is x² + 5x + 6.",
+                "shapes": [
+                  { "rect": [415, 41, 224, 196], "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "smile": "ans" },
+                { "star": "ans" },
+                { "note": "ans", "text": "nicely done!" }
+              ]
             }
           ]
         }
@@ -172,13 +316,41 @@
             {
               "say": "Here's the rule we used.",
               "write": {
-                "rule": "x² + bx + c = (x + p)(x + q)"
+                "rule": "x² + bx + c = (x + p)(x + q)",
+                "id": "rl"
+              },
+              "draw2": {
+                "id": "foil",
+                "size": [520, 355],
+                "alt": "The product (x + p)(x + q), written large.",
+                "shapes": [
+                  { "label": "(", "at": [96, 130], "size": 56 },
+                  { "label": "x", "at": [130, 130], "size": 56 },
+                  { "label": "+", "at": [176, 130], "size": 56 },
+                  { "label": "p", "at": [222, 130], "size": 56 },
+                  { "label": ")", "at": [254, 130], "size": 56 },
+                  { "label": "(", "at": [288, 130], "size": 56 },
+                  { "label": "x", "at": [320, 130], "size": 56 },
+                  { "label": "+", "at": [366, 130], "size": 56 },
+                  { "label": "q", "at": [412, 130], "size": 56 },
+                  { "label": ")", "at": [446, 130], "size": 56 }
+                ]
+              },
+              "draw3": {
+                "id": "nf",
+                "size": [520, 360],
+                "alt": "Two overlapping bubbles, a number finder.",
+                "shapes": [
+                  { "circle": [185, 135, 125] },
+                  { "circle": [335, 135, 125] }
+                ]
               }
             },
             {
               "say": "where p times q is c, the last number, and p plus q is b, the middle number.",
               "write": {
-                "note": "p × q = c   and   p + q = b"
+                "note": "p × q = c   and   p + q = b",
+                "id": "pq"
               },
               "draw": {
                 "size": [480, 295],
@@ -191,7 +363,31 @@
                   { "label": "p × q = c", "at": [240, 30], "color": "red" },
                   { "label": "p + q = b", "at": [240, 266], "color": "blue" }
                 ]
-              }
+              },
+              "draw2": {
+                "into": "foil",
+                "alt": "p and q are underlined in green.",
+                "shapes": [
+                  { "line": [204, 180, 240, 180], "color": "green" },
+                  { "line": [394, 180, 430, 180], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "nf",
+                "alt": "One bubble says multiply to c, the other add to b. p and q sit where they overlap.",
+                "shapes": [
+                  { "label": "multiply", "at": [136, 112], "size": 32, "color": "red" },
+                  { "label": "to c", "at": [136, 158], "size": 36, "color": "red" },
+                  { "label": "add", "at": [386, 112], "size": 32, "color": "blue" },
+                  { "label": "to b", "at": [386, 158], "size": 36, "color": "blue" },
+                  { "label": "p, q", "at": [260, 135], "size": 40, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "note": "pq", "text": "two clues!" },
+                { "wave": "pq" },
+                { "bang": "pq" }
+              ]
             },
             {
               "say": "Why? Multiply out x plus p, times x plus q. You get x², then p x plus q x, which is p plus q, times x, and finally p times q.",
@@ -215,13 +411,58 @@
                   { "label": "qx", "at": [350, 150], "size": 46, "color": "blue" },
                   { "label": "pq", "at": [350, 280], "size": 46, "color": "red" }
                 ]
+              },
+              "draw2": {
+                "into": "foil",
+                "alt": "Four arcs join each term of the first bracket with each term of the second, giving x², qx, px and pq.",
+                "shapes": [
+                  { "curve": [134, 100, 226, 66, 316, 100] },
+                  { "curve": [122, 100, 210, 30, 318, 24, 408, 98], "color": "blue" },
+                  { "curve": [224, 192, 270, 216, 318, 192], "color": "blue" },
+                  { "curve": [214, 194, 312, 248, 412, 194], "color": "red" },
+                  { "label": "x²", "at": [140, 282], "size": 44 },
+                  { "label": "+ qx", "at": [225, 282], "size": 44, "color": "blue" },
+                  { "label": "+ px", "at": [325, 282], "size": 44, "color": "blue" },
+                  { "label": "+ pq", "at": [425, 282], "size": 44, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "nf",
+                "alt": "Under the bubbles: the last number is pq and the middle term is (p + q)x.",
+                "shapes": [
+                  { "label": "last: pq", "at": [125, 290], "size": 34, "color": "red" },
+                  { "label": "middle: (p + q)x", "at": [375, 290], "size": 34, "color": "blue" }
+                ]
               }
             },
             {
               "say": "So the middle number is always the sum, and the last number is always the product. Find those two numbers, and you've factored it.",
               "write": {
-                "note": "Tip: if c is negative, one number is negative"
-              }
+                "note": "Tip: if c is negative, one number is negative",
+                "id": "tip"
+              },
+              "draw2": {
+                "into": "foil",
+                "alt": "qx and px are circled as the sum, and pq as the product.",
+                "shapes": [
+                  { "ellipse": [275, 282, 100, 30], "color": "green" },
+                  { "ellipse": [425, 282, 44, 30], "color": "green" },
+                  { "label": "sum", "at": [275, 335], "size": 34, "color": "green" },
+                  { "label": "product", "at": [425, 335], "size": 34, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "nf",
+                "alt": "An example: for 6 and 5, the two numbers are 2 and 3.",
+                "shapes": [
+                  { "label": "c = 6, b = 5:  2 and 3", "at": [260, 338], "size": 34, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "star": "rl" },
+                { "smile": "rl" },
+                { "rays": "rl" }
+              ]
             }
           ]
         }
@@ -281,6 +522,17 @@
                   { "label": "−1", "at": [240, 250], "size": 48, "color": "blue" },
                   { "label": "sum", "at": [240, 298], "size": 32, "color": "muted" }
                 ]
+              },
+              "draw2": {
+                "id": "tb",
+                "size": [460, 315],
+                "alt": "An empty table with two columns: number pairs and their sum.",
+                "shapes": [
+                  { "line": [20, 62, 440, 62] },
+                  { "line": [285, 10, 285, 262] },
+                  { "label": "pairs", "at": [150, 30], "size": 36, "color": "muted" },
+                  { "label": "sum", "at": [365, 30], "size": 36, "color": "muted" }
+                ]
               }
             }
           ]
@@ -293,8 +545,30 @@
             {
               "say": "The product is negative. A negative times a positive is negative, so one number must be positive and the other negative.",
               "write": {
-                "note": "One positive, one negative"
-              }
+                "note": "One positive, one negative",
+                "id": "signs"
+              },
+              "draw2": {
+                "into": "tb",
+                "alt": "Under the table: one number positive, one negative.",
+                "shapes": [
+                  { "label": "one +, one −", "at": [230, 294], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "sc",
+                "size": [500, 350],
+                "alt": "A sign card: plus times minus makes minus.",
+                "shapes": [
+                  { "rect": [95, 4, 310, 58], "color": "muted" },
+                  { "label": "(+) × (−) = −", "at": [250, 33], "size": 40 }
+                ]
+              },
+              "doodle": [
+                { "note": "signs", "text": "watch the signs!" },
+                { "bang": "signs" },
+                { "note": "signs", "text": "careful!" }
+              ]
             }
           ]
         },
@@ -305,8 +579,29 @@
             {
               "say": "Pairs that multiply to 12 are 1 and 12, 2 and 6, and 3 and 4. We need a sum of negative 1, so we want two numbers just 1 apart: 3 and 4.",
               "write": {
-                "text": "1 & 12     2 & 6     3 & 4"
-              }
+                "text": "1 & 12     2 & 6     3 & 4",
+                "id": "pairs"
+              },
+              "draw2": {
+                "into": "tb",
+                "alt": "The rows list 1 and 12, 2 and 6, and 3 and 4.",
+                "shapes": [
+                  { "label": "1", "at": [70, 100], "size": 44 },
+                  { "label": "and", "at": [132, 100], "size": 30, "color": "muted" },
+                  { "label": "12", "at": [224, 100], "size": 44 },
+                  { "label": "2", "at": [70, 165], "size": 44 },
+                  { "label": "and", "at": [132, 165], "size": 30, "color": "muted" },
+                  { "label": "6", "at": [224, 165], "size": 44 },
+                  { "label": "3", "at": [70, 230], "size": 44 },
+                  { "label": "and", "at": [132, 230], "size": 30, "color": "muted" },
+                  { "label": "4", "at": [224, 230], "size": 44 }
+                ]
+              },
+              "doodle": [
+                { "note": "pairs", "text": "list them all" },
+                { "wave": "pairs" },
+                { "note": "pairs", "text": "be systematic" }
+              ]
             },
             {
               "say": "The sum is negative, so the bigger one, 4, gets the minus sign. Negative 4 times 3 is negative 12.",
@@ -320,6 +615,17 @@
                   { "label": "−4", "at": [120, 160], "size": 52, "color": "green" },
                   { "label": "3", "at": [360, 160], "size": 52, "color": "green" }
                 ]
+              },
+              "draw2": {
+                "into": "tb",
+                "alt": "A minus sign goes on the bigger number in each row. The first two sums are −11 and −4.",
+                "shapes": [
+                  { "label": "−", "at": [180, 100], "size": 44, "color": "red" },
+                  { "label": "−", "at": [180, 165], "size": 44, "color": "red" },
+                  { "label": "−", "at": [180, 230], "size": 44, "color": "red" },
+                  { "label": "−11", "at": [365, 100], "size": 44 },
+                  { "label": "−4", "at": [365, 165], "size": 44 }
+                ]
               }
             },
             {
@@ -330,6 +636,14 @@
               },
               "mark": {
                 "tick": "sum"
+              },
+              "draw2": {
+                "into": "tb",
+                "alt": "The last sum, −1, is written and circled in green.",
+                "shapes": [
+                  { "label": "−1", "at": [365, 230], "size": 44, "color": "green" },
+                  { "ellipse": [365, 230, 52, 31], "color": "green" }
+                ]
               }
             }
           ]
@@ -341,7 +655,21 @@
             {
               "say": "So the numbers are negative 4 and 3.",
               "write": {
-                "answer": "(x − 4)(x + 3)"
+                "answer": "(x − 4)(x + 3)",
+                "id": "ans"
+              },
+              "draw3": {
+                "into": "sc",
+                "alt": "A box split into 4 parts. Its top side is x − 4 and its left side is x + 3.",
+                "shapes": [
+                  { "rect": [130, 112, 310, 180] },
+                  { "line": [285, 112, 285, 292] },
+                  { "line": [130, 222, 440, 222] },
+                  { "label": "x", "at": [207, 89], "color": "green" },
+                  { "label": "− 4", "at": [362, 89], "color": "red" },
+                  { "label": "x", "at": [98, 167], "color": "green" },
+                  { "label": "+ 3", "at": [86, 256], "color": "green" }
+                ]
               }
             }
           ]
@@ -355,6 +683,16 @@
               "say": "Check by multiplying out: x², plus 3x, minus 4x, minus 12.",
               "write": {
                 "math": "x² + 3x − 4x − 12"
+              },
+              "draw3": {
+                "into": "sc",
+                "alt": "The four parts are filled in: x², −4x, 3x and −12.",
+                "shapes": [
+                  { "label": "x²", "at": [207, 167], "size": 46 },
+                  { "label": "−4x", "at": [362, 167], "size": 46 },
+                  { "label": "3x", "at": [207, 258], "size": 46 },
+                  { "label": "−12", "at": [362, 258], "size": 46 }
+                ]
               }
             },
             {
@@ -365,7 +703,21 @@
               },
               "mark": {
                 "tick": "chk"
-              }
+              },
+              "draw3": {
+                "into": "sc",
+                "alt": "−4x and 3x are circled. Together they make −x.",
+                "shapes": [
+                  { "ellipse": [362, 167, 56, 34], "color": "red" },
+                  { "ellipse": [207, 258, 48, 32], "color": "red" },
+                  { "label": "3x − 4x = −x", "at": [285, 326], "size": 38, "color": "red" }
+                ]
+              },
+              "doodle": [
+                { "smile": "ans" },
+                { "star": "ans" },
+                { "rays": "ans" }
+              ]
             }
           ]
         }
@@ -406,12 +758,48 @@
               "say": "Now x² has a 2 in front of it. This needs one extra idea, called the A C method.",
               "write": {
                 "math": "2x² + 7x + 3"
+              },
+              "draw3": {
+                "id": "lt",
+                "size": [640, 275],
+                "alt": "Two big square tiles, each x by x.",
+                "shapes": [
+                  { "rect": [10, 40, 90, 90] },
+                  { "rect": [108, 40, 90, 90] },
+                  { "label": "x²", "at": [55, 85], "size": 40 },
+                  { "label": "x²", "at": [153, 85], "size": 40 }
+                ]
               }
             },
             {
               "say": "We call the numbers a, b and c: a is 2, b is 7, and c is 3.",
               "write": {
                 "note": "a = 2,  b = 7,  c = 3"
+              },
+              "draw2": {
+                "id": "ac",
+                "size": [520, 355],
+                "alt": "A big empty X for the A C method.",
+                "shapes": [
+                  { "line": [120, 48, 400, 244] },
+                  { "line": [400, 48, 120, 244] }
+                ]
+              },
+              "draw3": {
+                "into": "lt",
+                "alt": "Seven long x tiles and three small unit squares lie loose.",
+                "shapes": [
+                  { "rect": [212, 40, 24, 90], "color": "blue" },
+                  { "rect": [242, 40, 24, 90], "color": "blue" },
+                  { "rect": [272, 40, 24, 90], "color": "blue" },
+                  { "rect": [302, 40, 24, 90], "color": "blue" },
+                  { "rect": [332, 40, 24, 90], "color": "blue" },
+                  { "rect": [362, 40, 24, 90], "color": "blue" },
+                  { "rect": [30, 148, 24, 90], "color": "blue" },
+                  { "rect": [70, 148, 24, 24] },
+                  { "rect": [104, 148, 24, 24] },
+                  { "rect": [138, 148, 24, 24] }
+                ]
               }
             }
           ]
@@ -424,13 +812,37 @@
               "say": "Multiply a times c. 2 times 3 is 6.",
               "write": {
                 "math": "2 · 3 = 6",
-                "label": "a · c"
-              }
+                "label": "a · c",
+                "id": "acw"
+              },
+              "draw2": {
+                "into": "ac",
+                "alt": "a times c, which is 6, is written on top of the X.",
+                "shapes": [
+                  { "label": "a · c", "at": [260, 18], "size": 30, "color": "muted" },
+                  { "label": "6", "at": [260, 62], "size": 52, "color": "red" }
+                ]
+              },
+              "doodle": [
+                { "note": "acw", "text": "the A C step" },
+                { "wave": "acw" },
+                { "bang": "acw" }
+              ]
             },
             {
               "say": "Now find two numbers that multiply to 6 and add to b, which is 7. 6 and 1 work: 6 times 1 is 6, and 6 plus 1 is 7.",
               "write": {
                 "math": "6 + 1 = 7"
+              },
+              "draw2": {
+                "into": "ac",
+                "alt": "7 is below the X, with 6 and 1 at the sides.",
+                "shapes": [
+                  { "label": "7", "at": [260, 234], "size": 52, "color": "blue" },
+                  { "label": "b", "at": [260, 282], "size": 30, "color": "muted" },
+                  { "label": "6", "at": [142, 146], "size": 56, "color": "green" },
+                  { "label": "1", "at": [378, 146], "size": 56, "color": "green" }
+                ]
               }
             }
           ]
@@ -443,8 +855,33 @@
             {
               "say": "Here's the trick. We use 6 and 1 to split the middle term, 7x, into 6x plus x.",
               "write": {
-                "math": "2x² + 6x + x + 3"
-              }
+                "math": "2x² + 6x + x + 3",
+                "id": "split"
+              },
+              "draw2": {
+                "into": "ac",
+                "alt": "Arrows lead from 6 and 1 down to 6x and x, which together make 7x.",
+                "shapes": [
+                  { "arrow": [126, 180, 84, 268], "color": "green" },
+                  { "arrow": [394, 180, 436, 268], "color": "green" },
+                  { "label": "6x", "at": [72, 300], "size": 44, "color": "green" },
+                  { "label": "x", "at": [448, 300], "size": 44, "color": "green" },
+                  { "label": "7x = 6x + x", "at": [260, 332], "size": 38 }
+                ]
+              },
+              "draw3": {
+                "into": "lt",
+                "alt": "The tiles are in two groups: 2x² + 6x on top, and x + 3 below.",
+                "shapes": [
+                  { "label": "2x² + 6x", "at": [200, 13], "size": 36 },
+                  { "label": "x + 3", "at": [85, 258], "size": 36 }
+                ]
+              },
+              "doodle": [
+                { "note": "split", "text": "7x in disguise" },
+                { "bang": "split" },
+                { "note": "split", "text": "clever split!" }
+              ]
             },
             {
               "say": "It's the same amount, just written so we can group it.",
@@ -482,7 +919,35 @@
                   { "label": "2x", "at": [74, 155], "color": "green" },
                   { "label": "+ 1", "at": [66, 285], "color": "green" }
                 ]
-              }
+              },
+              "draw3": {
+                "into": "lt",
+                "alt": "The same tiles form a rectangle: two squares with 3 long tiles beside each, and a row of 1 long tile and 3 units below. The left side is 2x + 1.",
+                "shapes": [
+                  { "arrow": [270, 190, 375, 190], "color": "muted" },
+                  { "rect": [470, 44, 90, 90] },
+                  { "rect": [470, 134, 90, 90] },
+                  { "rect": [560, 44, 24, 90], "color": "blue" },
+                  { "rect": [584, 44, 24, 90], "color": "blue" },
+                  { "rect": [608, 44, 24, 90], "color": "blue" },
+                  { "rect": [560, 134, 24, 90], "color": "blue" },
+                  { "rect": [584, 134, 24, 90], "color": "blue" },
+                  { "rect": [608, 134, 24, 90], "color": "blue" },
+                  { "rect": [470, 224, 90, 24], "color": "blue" },
+                  { "rect": [560, 224, 24, 24] },
+                  { "rect": [584, 224, 24, 24] },
+                  { "rect": [608, 224, 24, 24] },
+                  { "label": "x²", "at": [515, 89], "size": 40 },
+                  { "label": "x²", "at": [515, 179], "size": 40 },
+                  { "label": "2x", "at": [434, 134], "color": "green" },
+                  { "label": "+ 1", "at": [432, 238], "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "note": "grp", "text": "two little teams" },
+                { "bang": "grp" },
+                { "note": "grp", "text": "pair them up" }
+              ]
             }
           ]
         },
@@ -494,7 +959,8 @@
             {
               "say": "Both groups contain x plus 3. We take that out too, and what's left is 2x plus 1.",
               "write": {
-                "answer": "(2x + 1)(x + 3)"
+                "answer": "(2x + 1)(x + 3)",
+                "id": "ans"
               },
               "mark": {
                 "circle": "grp",
@@ -507,6 +973,14 @@
                 "shapes": [
                   { "label": "x", "at": [180, 30], "color": "green" },
                   { "label": "+ 3", "at": [335, 30], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "lt",
+                "alt": "The top side of the rectangle is x + 3.",
+                "shapes": [
+                  { "label": "x", "at": [515, 20], "color": "green" },
+                  { "label": "+ 3", "at": [596, 20], "color": "green" }
                 ]
               }
             }
@@ -531,7 +1005,26 @@
               },
               "mark": {
                 "tick": "chk"
-              }
+              },
+              "draw2": {
+                "into": "ac",
+                "alt": "The 7 below the X is circled: the middle number is back.",
+                "shapes": [
+                  { "circle": [260, 234, 32], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "lt",
+                "alt": "A green outline goes round the whole rectangle.",
+                "shapes": [
+                  { "rect": [465, 39, 172, 214], "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "star": "ans" },
+                { "smile": "ans" },
+                { "rays": "ans" }
+              ]
             }
           ]
         }

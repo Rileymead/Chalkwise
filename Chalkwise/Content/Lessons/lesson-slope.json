@@ -48,8 +48,38 @@
                   ],
                   "drawLine": true,
                   "showRiseRun": true
-                }
-              }
+                },
+                "id": "line"
+              },
+              "draw2": {
+                "size": [640, 154], "id": "table",
+                "alt": "A table of x and y. When x is 1, y is 2. When x is 3, y is 6.",
+                "shapes": [
+                  {"label": "x", "at": [40, 58], "size": 36},
+                  {"label": "y", "at": [40, 94], "size": 36},
+                  {"line": [20, 76, 490, 76]},
+                  {"line": [78, 42, 78, 112]},
+                  {"label": "1", "at": [160, 58], "size": 34},
+                  {"label": "2", "at": [160, 94], "size": 34},
+                  {"label": "3", "at": [440, 58], "size": 34},
+                  {"label": "6", "at": [440, 94], "size": 34}
+                ]
+              },
+              "draw3": {
+                "size": [640, 230], "id": "stairs",
+                "alt": "Two points, (1, 2) low on the left and (3, 6) high on the right.",
+                "shapes": [
+                  {"circle": [280, 196, 7], "color": "blue"},
+                  {"label": "(1, 2)", "at": [218, 196], "size": 30, "color": "blue"},
+                  {"circle": [370, 16, 7], "color": "blue"},
+                  {"label": "(3, 6)", "at": [436, 16], "size": 30, "color": "blue"}
+                ]
+              },
+              "doodle": [
+                {"note": "line", "text": "going uphill!"},
+                {"note": "line", "text": "picture it first"},
+                {"note": "line", "text": "climbing fast"}
+              ]
             }
           ]
         },
@@ -61,8 +91,29 @@
               "say": "First: how far does the line go up between the points? That's called the rise. We subtract the y values: 6 minus 2.",
               "write": {
                 "math": "6 − 2 = 4",
-                "label": "rise"
-              }
+                "label": "rise",
+                "id": "rise"
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "Next to the y row: rise 4.",
+                "shapes": [
+                  {"label": "rise 4", "at": [568, 94], "size": 34, "color": "blue"}
+                ]
+              },
+              "draw3": {
+                "into": "stairs",
+                "alt": "A height arrow from the bottom point's level to the top point's level: rise 4.",
+                "shapes": [
+                  {"arrow": [524, 16, 524, 196], "both": true},
+                  {"label": "rise 4", "at": [582, 108], "size": 30}
+                ]
+              },
+              "doodle": [
+                {"note": "rise", "text": "how far up"},
+                {"note": "rise", "text": "y values here"},
+                {"note": "rise", "text": "good start!"}
+              ]
             }
           ]
         },
@@ -74,8 +125,29 @@
               "say": "Next: how far does it go to the right? That's the run. We subtract the x values, in the same order: 3 minus 1.",
               "write": {
                 "math": "3 − 1 = 2",
-                "label": "run"
-              }
+                "label": "run",
+                "id": "run"
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "Next to the x row: run 2.",
+                "shapes": [
+                  {"label": "run 2", "at": [568, 58], "size": 34, "color": "blue"}
+                ]
+              },
+              "draw3": {
+                "into": "stairs",
+                "alt": "A width arrow from the left point to the right point: run 2.",
+                "shapes": [
+                  {"arrow": [280, 46, 370, 46], "both": true},
+                  {"label": "run 2", "at": [225, 46], "size": 30}
+                ]
+              },
+              "doodle": [
+                {"note": "run", "text": "same order!"},
+                {"note": "run", "text": "left to right"},
+                {"note": "run", "text": "now sideways"}
+              ]
             }
           ]
         },
@@ -92,8 +164,52 @@
             {
               "say": "4 divided by 2 is 2. So the slope is 2: for every 1 step to the right, the line goes up 2.",
               "write": {
-                "answer": "m = 2"
-              }
+                "answer": "m = 2",
+                "id": "ans"
+              },
+              "draw": {
+                "size": [400, 150], "id": "step",
+                "alt": "One stair step: 1 across, then 2 up.",
+                "shapes": [
+                  {"line": [185, 138, 249, 138], "color": "blue", "dashed": true},
+                  {"label": "1 across", "at": [105, 126], "size": 34, "color": "blue"},
+                  {"line": [249, 138, 249, 10], "color": "blue", "dashed": true},
+                  {"label": "2 up", "at": [305, 74], "size": 34, "color": "blue"},
+                  {"arrow": [185, 138, 249, 10], "color": "green"}
+                ]
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "The middle column, x 2 and y 4, is filled in. Each x goes up by 1 and each y by 2.",
+                "shapes": [
+                  {"label": "2", "at": [300, 58], "size": 34, "color": "green"},
+                  {"label": "4", "at": [300, 94], "size": 34, "color": "green"},
+                  {"arrow": [170, 38, 230, 24, 290, 38], "color": "blue"},
+                  {"label": "+1", "at": [230, 10], "size": 26, "color": "blue"},
+                  {"arrow": [170, 114, 230, 128, 290, 114], "color": "blue"},
+                  {"label": "+2", "at": [230, 141], "size": 26, "color": "blue"},
+                  {"arrow": [310, 38, 370, 24, 430, 38], "color": "blue"},
+                  {"label": "+1", "at": [370, 10], "size": 26, "color": "blue"},
+                  {"arrow": [310, 114, 370, 128, 430, 114], "color": "blue"},
+                  {"label": "+2", "at": [370, 141], "size": 26, "color": "blue"}
+                ]
+              },
+              "draw3": {
+                "into": "stairs",
+                "alt": "A staircase of two steps from (1, 2) to (3, 6). Each step is 1 across and 2 up.",
+                "shapes": [
+                  {"poly": [280, 196, 325, 196, 325, 106, 370, 106, 370, 16], "color": "green"},
+                  {"label": "1 across", "at": [302, 218], "size": 28, "color": "green"},
+                  {"label": "2 up", "at": [365, 152], "size": 28, "color": "green"},
+                  {"label": "1 across", "at": [255, 106], "size": 28, "color": "green"},
+                  {"label": "2 up", "at": [410, 70], "size": 28, "color": "green"}
+                ]
+              },
+              "doodle": [
+                {"star": "ans"},
+                {"smile": "ans"},
+                {"rays": "ans"}
+              ]
             }
           ]
         }
@@ -111,8 +227,14 @@
             {
               "say": "The rule: slope is the change in y, divided by the change in x.",
               "write": {
-                "rule": "m = {y₂ − y₁}/{x₂ − x₁}"
-              }
+                "rule": "m = {y₂ − y₁}/{x₂ − x₁}",
+                "id": "formula"
+              },
+              "doodle": [
+                {"note": "formula", "text": "y goes on top!"},
+                {"note": "formula", "text": "learn this one"},
+                {"note": "formula", "text": "rise over run"}
+              ]
             },
             {
               "say": "Why does this work? A straight line is equally steep everywhere. So any two points on it give the same answer.",
@@ -133,6 +255,33 @@
                   { "line": [520, 170, 520, 50], "color": "blue", "dashed": true },
                   { "label": "rise 2", "at": [576, 112], "size": 34, "color": "blue" },
                   { "label": "{1}/{2} = {2}/{4}", "at": [460, 268], "size": 46, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "size": [600, 250], "id": "ramp",
+                "alt": "A ramp with the same small triangle drawn under it in two places. The ramp is equally steep at both.",
+                "shapes": [
+                  {"line": [20, 230, 580, 230]},
+                  {"line": [40, 230, 560, 20]},
+                  {"line": [560, 20, 560, 230]},
+                  {"line": [120, 198, 250, 198], "color": "blue"},
+                  {"line": [250, 198, 250, 145], "color": "blue"},
+                  {"label": "run", "at": [185, 215], "size": 28, "color": "blue"},
+                  {"label": "rise", "at": [290, 175], "size": 28, "color": "blue"},
+                  {"line": [340, 109, 470, 109], "color": "blue"},
+                  {"line": [470, 109, 470, 56], "color": "blue"},
+                  {"label": "run", "at": [405, 128], "size": 28, "color": "blue"},
+                  {"label": "rise", "at": [512, 90], "size": 28, "color": "blue"},
+                  {"label": "same shape!", "at": [420, 182], "size": 34, "color": "green"}
+                ]
+              },
+              "draw3": {
+                "size": [640, 270], "id": "fan",
+                "alt": "A straight line rising from a point, with m equal to 1.",
+                "shapes": [
+                  {"circle": [60, 230, 7]},
+                  {"line": [60, 230, 250, 40], "color": "blue"},
+                  {"label": "m = 1", "at": [305, 34], "size": 32, "color": "blue"}
                 ]
               }
             },
@@ -155,6 +304,29 @@
                   { "label": "rise 1", "at": [536, 206], "size": 34, "color": "blue" },
                   { "label": "gentle: m = {1}/{2}", "at": [460, 304], "size": 38 }
                 ]
+              },
+              "draw2": {
+                "size": [640, 260], "id": "two",
+                "alt": "Two ramps with the same run. The one with the bigger rise is steeper.",
+                "shapes": [
+                  {"poly": [30, 180, 260, 180, 260, 130], "closed": true},
+                  {"label": "same run", "at": [145, 205], "size": 30, "color": "blue"},
+                  {"label": "gentle", "at": [145, 242], "size": 32},
+                  {"poly": [360, 180, 590, 180, 590, 20], "closed": true},
+                  {"label": "same run", "at": [475, 205], "size": 30, "color": "blue"},
+                  {"label": "steeper!", "at": [475, 242], "size": 32, "color": "green"}
+                ]
+              },
+              "draw3": {
+                "into": "fan",
+                "alt": "Two more lines from the same point: a flat one with m equal to 0, and a steeper one with m equal to 2.",
+                "shapes": [
+                  {"line": [60, 230, 360, 230]},
+                  {"label": "m = 0", "at": [420, 230], "size": 32},
+                  {"line": [60, 230, 155, 40], "color": "green"},
+                  {"label": "m = 2", "at": [150, 18], "size": 32, "color": "green"},
+                  {"label": "steeper", "at": [70, 100], "size": 30, "color": "green"}
+                ]
               }
             },
             {
@@ -166,8 +338,24 @@
             {
               "say": "A positive slope goes uphill from left to right. A negative slope goes downhill.",
               "write": {
-                "text": "m > 0: uphill      m < 0: downhill"
-              }
+                "text": "m > 0: uphill      m < 0: downhill",
+                "id": "signs"
+              },
+              "draw3": {
+                "into": "fan",
+                "alt": "An uphill arrow marked m greater than 0, and a downhill arrow marked m less than 0.",
+                "shapes": [
+                  {"arrow": [478, 112, 590, 36], "color": "green"},
+                  {"label": "m > 0", "at": [548, 130], "size": 32, "color": "green"},
+                  {"arrow": [478, 168, 590, 236], "color": "red"},
+                  {"label": "m < 0", "at": [540, 256], "size": 30, "color": "red"}
+                ]
+              },
+              "doodle": [
+                {"smile": "signs"},
+                {"star": "signs"},
+                {"rays": "signs"}
+              ]
             }
           ]
         }
@@ -218,8 +406,38 @@
                   ],
                   "drawLine": true,
                   "showRiseRun": true
-                }
-              }
+                },
+                "id": "downline"
+              },
+              "draw2": {
+                "size": [640, 154], "id": "table",
+                "alt": "A table of x and y. When x is −2, y is 5. When x is 4, y is 2.",
+                "shapes": [
+                  {"label": "x", "at": [40, 58], "size": 36},
+                  {"label": "y", "at": [40, 94], "size": 36},
+                  {"line": [20, 76, 505, 76]},
+                  {"line": [78, 42, 78, 112]},
+                  {"label": "−2", "at": [140, 58], "size": 34},
+                  {"label": "5", "at": [140, 94], "size": 34},
+                  {"label": "4", "at": [470, 58], "size": 34},
+                  {"label": "2", "at": [470, 94], "size": 34}
+                ]
+              },
+              "draw3": {
+                "size": [650, 230], "id": "stairs",
+                "alt": "Two points, (−2, 5) high on the left and (4, 2) low on the right.",
+                "shapes": [
+                  {"circle": [170, 40, 7], "color": "blue"},
+                  {"label": "(−2, 5)", "at": [106, 40], "size": 30, "color": "blue"},
+                  {"circle": [440, 175, 7], "color": "blue"},
+                  {"label": "(4, 2)", "at": [496, 175], "size": 30, "color": "blue"}
+                ]
+              },
+              "doodle": [
+                {"note": "downline", "text": "expect a minus"},
+                {"note": "downline", "text": "downhill here!"},
+                {"note": "downline", "text": "guess first!"}
+              ]
             }
           ]
         },
@@ -230,8 +448,14 @@
             {
               "say": "Use the rule: second point minus first point, on top and on bottom.",
               "write": {
-                "math": "m = {2 − 5}/{4 − (−2)}"
-              }
+                "math": "m = {2 − 5}/{4 − (−2)}",
+                "id": "setup"
+              },
+              "doodle": [
+                {"note": "setup", "text": "keep the parentheses!"},
+                {"note": "setup", "text": "watch the signs"},
+                {"note": "setup", "text": "keep the order"}
+              ]
             }
           ]
         },
@@ -243,8 +467,29 @@
               "say": "On top, 2 minus 5 is negative 3: the line goes down 3.",
               "write": {
                 "math": "2 − 5 = −3",
-                "label": "rise"
-              }
+                "label": "rise",
+                "id": "fall"
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "Next to the y row: rise −3.",
+                "shapes": [
+                  {"label": "rise −3", "at": [576, 94], "size": 32, "color": "red"}
+                ]
+              },
+              "draw3": {
+                "into": "stairs",
+                "alt": "A height arrow from the top point's level down to the bottom point's level: rise −3.",
+                "shapes": [
+                  {"arrow": [594, 40, 594, 175], "color": "red"},
+                  {"label": "rise −3", "at": [580, 206], "size": 30, "color": "red"}
+                ]
+              },
+              "doodle": [
+                {"bang": "fall"},
+                {"note": "fall", "text": "that's the drop"},
+                {"note": "fall", "text": "sign checks out"}
+              ]
             },
             {
               "say": "On the bottom, subtracting a negative is the same as adding. So 4 minus negative 2 is 4 plus 2, which is 6.",
@@ -256,6 +501,21 @@
               "mark": {
                 "circle": "run",
                 "part": "(−2)"
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "Next to the x row: run +6.",
+                "shapes": [
+                  {"label": "run +6", "at": [576, 58], "size": 32, "color": "blue"}
+                ]
+              },
+              "draw3": {
+                "into": "stairs",
+                "alt": "A width arrow from the left point to the right point: run 6.",
+                "shapes": [
+                  {"arrow": [170, 196, 440, 196], "both": true},
+                  {"label": "run 6", "at": [305, 217], "size": 30}
+                ]
               }
             },
             {
@@ -274,8 +534,14 @@
             {
               "say": "Both 3 and 6 divide by 3, so negative 3 over 6 simplifies to negative one half.",
               "write": {
-                "answer": "m = −{1}/{2}"
-              }
+                "answer": "m = −{1}/{2}",
+                "id": "ans"
+              },
+              "doodle": [
+                {"star": "ans"},
+                {"smile": "ans"},
+                {"rays": "ans"}
+              ]
             },
             {
               "say": "Negative, just as we expected: the line goes down 1 for every 2 steps to the right.",
@@ -291,6 +557,41 @@
                   { "line": [330, 50, 330, 190], "color": "blue", "dashed": true },
                   { "label": "1 down", "at": [408, 120], "size": 36, "color": "blue" },
                   { "arrow": [50, 50, 330, 190], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "The middle columns are filled in. Each x goes up by 2 and each y goes down by 1.",
+                "shapes": [
+                  {"label": "0", "at": [250, 58], "size": 34, "color": "green"},
+                  {"label": "4", "at": [250, 94], "size": 34, "color": "green"},
+                  {"label": "2", "at": [360, 58], "size": 34, "color": "green"},
+                  {"label": "3", "at": [360, 94], "size": 34, "color": "green"},
+                  {"arrow": [150, 38, 195, 24, 240, 38], "color": "blue"},
+                  {"label": "+2", "at": [195, 10], "size": 26, "color": "blue"},
+                  {"arrow": [150, 114, 195, 128, 240, 114], "color": "blue"},
+                  {"label": "−1", "at": [195, 141], "size": 26, "color": "blue"},
+                  {"arrow": [260, 38, 305, 24, 350, 38], "color": "blue"},
+                  {"label": "+2", "at": [305, 10], "size": 26, "color": "blue"},
+                  {"arrow": [260, 114, 305, 128, 350, 114], "color": "blue"},
+                  {"label": "−1", "at": [305, 141], "size": 26, "color": "blue"},
+                  {"arrow": [370, 38, 415, 24, 460, 38], "color": "blue"},
+                  {"label": "+2", "at": [415, 10], "size": 26, "color": "blue"},
+                  {"arrow": [370, 114, 415, 128, 460, 114], "color": "blue"},
+                  {"label": "−1", "at": [415, 141], "size": 26, "color": "blue"}
+                ]
+              },
+              "draw3": {
+                "into": "stairs",
+                "alt": "Stairs going down from (−2, 5) to (4, 2): three steps, each 2 across and 1 down.",
+                "shapes": [
+                  {"poly": [170, 40, 260, 40, 260, 85, 350, 85, 350, 130, 440, 130, 440, 175], "color": "green"},
+                  {"label": "2 across", "at": [215, 18], "size": 28, "color": "green"},
+                  {"label": "1 down", "at": [214, 66], "size": 28, "color": "green"},
+                  {"label": "2 across", "at": [320, 63], "size": 28, "color": "green"},
+                  {"label": "1 down", "at": [304, 111], "size": 28, "color": "green"},
+                  {"label": "2 across", "at": [410, 108], "size": 28, "color": "green"},
+                  {"label": "1 down", "at": [394, 156], "size": 28, "color": "green"}
                 ]
               }
             }
@@ -335,8 +636,14 @@
               "say": "The trick is to rearrange it into the form y equals m x plus b. Then the number in front of x is the slope.",
               "speech": "The trick is to rearrange it into the form, y equals m x, plus b. Then the number in front of x is the slope.",
               "write": {
-                "text": "Goal:  y = mx + b"
-              }
+                "text": "Goal:  y = mx + b",
+                "id": "goal"
+              },
+              "doodle": [
+                {"note": "goal", "text": "get y alone"},
+                {"note": "goal", "text": "m hides here"},
+                {"note": "goal", "text": "our target"}
+              ]
             }
           ]
         },
@@ -354,8 +661,14 @@
               "say": "On the left, the 2x's cancel. On the right, we put the x term first, to match y equals m x plus b.",
               "speech": "On the left, the 2 x's cancel. On the right, we put the x term first, to match, y equals m x, plus b.",
               "write": {
-                "math": "3y = −2x + 12"
-              }
+                "math": "3y = −2x + 12",
+                "id": "alone"
+              },
+              "doodle": [
+                {"note": "alone", "text": "halfway there"},
+                {"note": "alone", "text": "nice and tidy"},
+                {"note": "alone", "text": "x term first"}
+              ]
             }
           ]
         },
@@ -366,13 +679,29 @@
             {
               "say": "Now y is multiplied by 3, so we divide every term by 3.",
               "write": {
-                "math": "y = {−2x}/{3} + {12}/{3}"
-              }
+                "math": "y = {−2x}/{3} + {12}/{3}",
+                "id": "divide"
+              },
+              "doodle": [
+                {"note": "divide", "text": "every term!"},
+                {"note": "divide", "text": "both of them"},
+                {"note": "divide", "text": "share it out"}
+              ]
             },
             {
               "say": "12 divided by 3 is 4.",
               "write": {
                 "math": "y = −{2}/{3}x + 4"
+              },
+              "draw2": {
+                "size": [640, 150], "id": "big",
+                "alt": "The equation y equals negative two thirds x plus 4, written big.",
+                "shapes": [
+                  {"label": "y =", "at": [150, 82], "size": 62},
+                  {"label": "−{2}/{3}", "at": [268, 82], "size": 62},
+                  {"label": "x", "at": [345, 82], "size": 62},
+                  {"label": "+ 4", "at": [440, 82], "size": 62}
+                ]
               }
             }
           ]
@@ -385,8 +714,22 @@
               "say": "Now it matches y equals m x plus b. The number in front of x is negative two thirds, so that's the slope.",
               "speech": "Now it matches, y equals m x, plus b. The number in front of x is negative two thirds, so that's the slope.",
               "write": {
-                "answer": "m = −{2}/{3}"
-              }
+                "answer": "m = −{2}/{3}",
+                "id": "ans"
+              },
+              "draw2": {
+                "into": "big",
+                "alt": "An arrow labelled slope points to negative two thirds.",
+                "shapes": [
+                  {"arrow": [350, 138, 296, 126], "color": "green"},
+                  {"label": "slope", "at": [400, 136], "size": 32, "color": "green"}
+                ]
+              },
+              "doodle": [
+                {"star": "ans"},
+                {"smile": "ans"},
+                {"note": "ans", "text": "got it!"}
+              ]
             }
           ]
         },
@@ -420,6 +763,28 @@
                   "drawLine": true,
                   "showRiseRun": true
                 }
+              },
+              "draw2": {
+                "into": "big",
+                "alt": "An arrow labelled y when x is 0 points to the 4.",
+                "shapes": [
+                  {"arrow": [530, 34, 484, 56], "color": "blue"},
+                  {"label": "y when x is 0", "at": [495, 15], "size": 30, "color": "blue"}
+                ]
+              },
+              "draw3": {
+                "size": [640, 154], "id": "table",
+                "alt": "A table of x and y. When x is 0, y is 4. When x is 6, y is 0.",
+                "shapes": [
+                  {"label": "x", "at": [40, 58], "size": 36},
+                  {"label": "y", "at": [40, 94], "size": 36},
+                  {"line": [20, 76, 495, 76]},
+                  {"line": [78, 42, 78, 112]},
+                  {"label": "0", "at": [150, 58], "size": 34},
+                  {"label": "4", "at": [150, 94], "size": 34},
+                  {"label": "6", "at": [450, 58], "size": 34},
+                  {"label": "0", "at": [450, 94], "size": 34}
+                ]
               }
             },
             {
@@ -430,6 +795,24 @@
               },
               "mark": {
                 "tick": "chk"
+              },
+              "draw3": {
+                "into": "table",
+                "alt": "The middle column, x 3 and y 2, is filled in. Each x goes up by 3 and each y goes down by 2.",
+                "shapes": [
+                  {"label": "3", "at": [300, 58], "size": 34, "color": "green"},
+                  {"label": "2", "at": [300, 94], "size": 34, "color": "green"},
+                  {"arrow": [160, 38, 225, 24, 290, 38], "color": "blue"},
+                  {"label": "+3", "at": [225, 10], "size": 26, "color": "blue"},
+                  {"arrow": [160, 114, 225, 128, 290, 114], "color": "blue"},
+                  {"label": "−2", "at": [225, 141], "size": 26, "color": "blue"},
+                  {"arrow": [310, 38, 375, 24, 440, 38], "color": "blue"},
+                  {"label": "+3", "at": [375, 10], "size": 26, "color": "blue"},
+                  {"arrow": [310, 114, 375, 128, 440, 114], "color": "blue"},
+                  {"label": "−2", "at": [375, 141], "size": 26, "color": "blue"},
+                  {"label": "run +6", "at": [575, 58], "size": 32, "color": "blue"},
+                  {"label": "rise −4", "at": [575, 94], "size": 32, "color": "red"}
+                ]
               }
             }
           ]

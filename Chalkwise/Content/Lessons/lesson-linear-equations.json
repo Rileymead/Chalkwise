@@ -20,6 +20,20 @@
           "beats": [
             {
               "say": "Let's solve this equation together. We're looking for the number x that makes both sides equal.",
+              "draw3": {
+                "id": "m",
+                "size": [640, 300],
+                "alt": "A number machine: x goes in, passes through two empty boxes, and 11 comes out.",
+                "shapes": [
+              { "label": "x", "at": [30, 62], "size": 50, "color": "blue" },
+                  { "arrow": [55, 60, 105, 60] },
+                  { "rect": [115, 25, 120, 70] },
+                  { "arrow": [245, 60, 395, 60] },
+                  { "rect": [405, 25, 120, 70] },
+                  { "arrow": [535, 60, 570, 60] },
+                  { "label": "11", "at": [605, 60], "size": 46 }
+                ]
+              },
               "write": {
                 "math": "2x + 3 = 11",
                 "id": "eq"
@@ -27,6 +41,38 @@
             },
             {
               "say": "Think of the equals sign as a balance. Whatever we do to one side, we must do to the other, so it stays balanced.",
+              "draw2": {
+                "id": "nl",
+                "size": [640, 270],
+                "alt": "A number line from 0 to 11.",
+                "shapes": [
+              { "line": [20, 150, 620, 150] },
+                  { "line": [40, 139, 40, 161] },
+                  { "line": [90, 139, 90, 161] },
+                  { "line": [140, 139, 140, 161] },
+                  { "line": [190, 139, 190, 161] },
+                  { "line": [240, 139, 240, 161] },
+                  { "line": [290, 139, 290, 161] },
+                  { "line": [340, 139, 340, 161] },
+                  { "line": [390, 139, 390, 161] },
+                  { "line": [440, 139, 440, 161] },
+                  { "line": [490, 139, 490, 161] },
+                  { "line": [540, 139, 540, 161] },
+                  { "line": [590, 139, 590, 161] },
+                  { "label": "0", "at": [40, 186], "size": 30 },
+                  { "label": "1", "at": [90, 186], "size": 30 },
+                  { "label": "2", "at": [140, 186], "size": 30 },
+                  { "label": "3", "at": [190, 186], "size": 30 },
+                  { "label": "4", "at": [240, 186], "size": 30 },
+                  { "label": "5", "at": [290, 186], "size": 30 },
+                  { "label": "6", "at": [340, 186], "size": 30 },
+                  { "label": "7", "at": [390, 186], "size": 30 },
+                  { "label": "8", "at": [440, 186], "size": 30 },
+                  { "label": "9", "at": [490, 186], "size": 30 },
+                  { "label": "10", "at": [540, 186], "size": 30 },
+                  { "label": "11", "at": [590, 186], "size": 30 }
+                ]
+              },
               "write": {
                 "note": "Goal: get x by itself"
               },
@@ -68,6 +114,23 @@
           "beats": [
             {
               "say": "Right now, x is multiplied by 2, and then 3 is added. To get x alone, we undo those, starting with the last one: the plus 3.",
+              "draw2": {
+                "into": "nl",
+                "alt": "A ring around 11 on the number line: 2x + 3 ends up there.",
+                "shapes": [
+              { "circle": [590, 186, 25], "color": "blue" },
+                  { "label": "2x + 3 = 11", "at": [520, 20], "size": 34, "color": "blue" },
+                  { "arrow": [575, 52, 590, 126], "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "m",
+                "alt": "The two boxes are filled in: first times 2, then plus 3.",
+                "shapes": [
+              { "label": "× 2", "at": [175, 60] },
+                  { "label": "+ 3", "at": [465, 60] }
+                ]
+              },
               "write": {
                 "note": "Undo + 3: subtract 3 from both sides"
               },
@@ -78,8 +141,29 @@
             },
             {
               "say": "So we subtract 3 from both sides.",
+              "draw2": {
+                "into": "nl",
+                "alt": "A red hop of 3 back from 11 to 8.",
+                "shapes": [
+              { "arrow": [590, 136, 515, 84, 440, 136], "color": "red" },
+                  { "label": "− 3", "at": [515, 58], "size": 36, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "m",
+                "alt": "The way back starts underneath: from 11, through a box that subtracts 3.",
+                "shapes": [
+              { "arrow": [605, 95, 605, 185], "color": "red" },
+                  { "arrow": [575, 220, 535, 220] },
+                  { "rect": [405, 185, 120, 70], "color": "red" },
+                  { "label": "− 3", "at": [465, 220], "color": "red" },
+                  { "label": "way back", "at": [545, 278], "size": 30, "color": "muted" }
+                ]
+              },
+              "doodle": { "note": "sub", "text": "both sides, always!" },
               "write": {
-                "math": "2x + 3 − 3 = 11 − 3"
+                "math": "2x + 3 − 3 = 11 − 3",
+                "id": "sub"
               },
               "draw": {
                 "into": "scale",
@@ -96,8 +180,30 @@
             },
             {
               "say": "On the left, plus 3 and minus 3 cancel out. On the right, 11 minus 3 is 8.",
+              "draw2": {
+                "into": "nl",
+                "alt": "The 8 is ringed: 2x is the stretch from 0 to 8.",
+                "shapes": [
+              { "circle": [440, 186, 22], "color": "green" },
+                  { "arrow": [40, 220, 440, 220], "both": true, "color": "blue" },
+                  { "label": "2x = 8", "at": [240, 250], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "m",
+                "alt": "After subtracting 3 we have 8.",
+                "shapes": [
+              { "arrow": [395, 220, 350, 220] },
+                  { "label": "8", "at": [320, 220], "size": 50 }
+                ]
+              },
+              "doodle": [
+                { "note": "e8", "text": "halfway there" },
+                { "wave": "e8" }
+              ],
               "write": {
-                "math": "2x = 8"
+                "math": "2x = 8",
+                "id": "e8"
               },
               "draw": {
                 "into": "scale",
@@ -116,6 +222,23 @@
           "beats": [
             {
               "say": "Now x is multiplied by 2. The opposite of multiplying by 2 is dividing by 2, so we divide both sides by 2.",
+              "draw2": {
+                "into": "nl",
+                "alt": "Two equal green hops cover 0 to 8.",
+                "shapes": [
+              { "arrow": [40, 136, 140, 84, 240, 136], "color": "green" },
+                  { "arrow": [240, 136, 340, 84, 440, 136], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "m",
+                "alt": "The next box on the way back divides by 2.",
+                "shapes": [
+              { "arrow": [290, 220, 245, 220] },
+                  { "rect": [115, 185, 120, 70], "color": "red" },
+                  { "label": "÷ 2", "at": [175, 220], "color": "red" }
+                ]
+              },
               "write": {
                 "math": "{2x}/{2} = {8}/{2}"
               },
@@ -130,8 +253,32 @@
             },
             {
               "say": "2x divided by 2 is just x, and 8 divided by 2 is 4.",
+              "draw2": {
+                "into": "nl",
+                "alt": "Each of the two equal hops is one x, so x is 4.",
+                "shapes": [
+              { "label": "x", "at": [140, 62], "size": 44, "color": "green" },
+                  { "label": "x", "at": [340, 62], "size": 44, "color": "green" },
+                  { "circle": [240, 186, 22], "color": "green" },
+                  { "label": "x = 4", "at": [240, 28], "size": 40, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "m",
+                "alt": "The way back ends at 4, which is x.",
+                "shapes": [
+              { "arrow": [105, 220, 60, 220] },
+                  { "label": "4", "at": [30, 220], "size": 54, "color": "green" },
+                  { "label": "x = 4", "at": [75, 278], "size": 36, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "star": "ans" },
+                { "rays": "ans" }
+              ],
               "write": {
-                "answer": "x = 4"
+                "answer": "x = 4",
+                "id": "ans"
               },
               "draw": {
                 "into": "scale",
@@ -157,6 +304,11 @@
             },
             {
               "say": "2 times 4 is 8, and 8 plus 3 is 11. Both sides match, so x = 4 is correct.",
+              "doodle": [
+                { "smile": "chk" },
+                { "wave": "chk" },
+                { "star": "chk" }
+              ],
               "write": {
                 "math": "8 + 3 = 11",
                 "id": "chk"
@@ -180,12 +332,48 @@
           "beats": [
             {
               "say": "Here's the idea behind what we just did.",
+              "draw3": {
+                "id": "rows",
+                "size": [640, 310],
+                "alt": "The Built row: x is multiplied by 2, then 3 is added, giving 2x + 3.",
+                "shapes": [
+              { "label": "Built", "at": [50, 55], "size": 34, "color": "muted" },
+                  { "label": "x", "at": [130, 55], "size": 48, "color": "blue" },
+                  { "arrow": [153, 55, 188, 55] },
+                  { "rect": [196, 20, 105, 70] },
+                  { "label": "× 2", "at": [248, 55] },
+                  { "arrow": [309, 55, 346, 55] },
+                  { "rect": [354, 20, 105, 70] },
+                  { "label": "+ 3", "at": [406, 55] },
+                  { "arrow": [467, 55, 500, 55] },
+                  { "label": "2x + 3", "at": [566, 55], "size": 38 }
+                ]
+              },
+              "doodle": { "star": "r" },
               "write": {
-                "rule": "Do the same to both sides, and undo operations in reverse order."
+                "rule": "Do the same to both sides, and undo operations in reverse order.",
+                "id": "r"
               }
             },
             {
               "say": "Picture a balance scale with the same amount on both sides. Take 3 off the left and 3 off the right, and it stays level.",
+              "draw2": {
+                "id": "bars",
+                "size": [640, 320],
+                "alt": "Two equally long bars, the left side and the right side. 3 is cut off the end of both, and they are still equally long.",
+                "shapes": [
+              { "label": "left side", "at": [72, 65], "size": 32 },
+                  { "rect": [150, 35, 450, 60], "color": "blue" },
+                  { "label": "right side", "at": [72, 215], "size": 32 },
+                  { "rect": [150, 185, 450, 60], "color": "blue" },
+                  { "rect": [510, 35, 90, 60], "color": "red", "hatch": true },
+                  { "rect": [510, 185, 90, 60], "color": "red", "hatch": true },
+                  { "label": "− 3", "at": [555, 120], "size": 36, "color": "red" },
+                  { "label": "− 3", "at": [555, 270], "size": 36, "color": "red" },
+                  { "line": [510, 100, 510, 180], "dashed": true, "color": "green" },
+                  { "label": "still equal", "at": [410, 140], "size": 34, "color": "green" }
+                ]
+              },
               "draw": {
                 "size": [640, 310],
                 "alt": "A level scale. 3 is taken off both sides, and it stays level.",
@@ -205,6 +393,26 @@
             },
             {
               "say": "Why the same to both sides? An equation says two amounts are equal. If you change only one side, they stop being equal, and the equation is no longer true.",
+              "draw2": {
+                "into": "bars",
+                "alt": "Now more is cut from the left bar only. The bars are no longer equally long: not equal.",
+                "shapes": [
+              { "rect": [420, 35, 90, 60], "color": "red", "hatch": true },
+                  { "label": "cut again", "at": [440, 16], "size": 28, "color": "red" },
+                  { "line": [420, 100, 420, 180], "dashed": true, "color": "red" },
+                  { "line": [225, 130, 275, 130], "color": "red" },
+                  { "line": [225, 150, 275, 150], "color": "red" },
+                  { "line": [268, 112, 232, 168], "color": "red" },
+                  { "label": "cut one side only: not equal", "at": [300, 298], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "rows",
+                "alt": "The Built row ends with = 11: the two amounts are equal.",
+                "shapes": [
+              { "label": "= 11", "at": [566, 102], "size": 38 }
+                ]
+              },
               "write": {
                 "note": "Same to both sides → still balanced"
               },
@@ -224,14 +432,43 @@
             },
             {
               "say": "Why reverse order? To build 2x + 3, we multiplied by 2 first, then added 3. To unwrap it, we undo the last thing first, the same way you take off your shoes before your socks.",
+              "draw3": {
+                "into": "rows",
+                "alt": "The Undo row goes back the other way: subtract 3 first, then divide by 2, like taking off shoes before socks.",
+                "shapes": [
+              { "label": "Undo", "at": [50, 175], "size": 34, "color": "muted" },
+                  { "arrow": [500, 175, 467, 175] },
+                  { "rect": [354, 140, 105, 70], "color": "red" },
+                  { "label": "− 3", "at": [406, 175], "color": "red" },
+                  { "arrow": [346, 175, 309, 175] },
+                  { "rect": [196, 140, 105, 70], "color": "red" },
+                  { "label": "÷ 2", "at": [248, 175], "color": "red" },
+                  { "arrow": [188, 175, 153, 175] },
+                  { "label": "x", "at": [130, 175], "size": 48, "color": "green" },
+                  { "label": "1st: shoes", "at": [406, 238], "size": 30, "color": "muted" },
+                  { "label": "2nd: socks", "at": [248, 238], "size": 30, "color": "muted" }
+                ]
+              },
               "write": {
                 "text": "Built:  × 2, then + 3     Undo:  − 3, then ÷ 2"
               }
             },
             {
               "say": "And always check by putting your answer back in. If both sides match, you know you're right.",
+              "draw3": {
+                "into": "rows",
+                "alt": "A check: putting 4 back in gives 11.",
+                "shapes": [
+              { "label": "check: put 4 in, get 11", "at": [310, 285], "size": 36, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "smile": "ck" },
+                { "wave": "ck" }
+              ],
               "write": {
-                "note": "Check: substitute your answer back in"
+                "note": "Check: substitute your answer back in",
+                "id": "ck"
               }
             }
           ]
@@ -255,6 +492,19 @@
           "beats": [
             {
               "say": "This time, x shows up on both sides. Don't worry: the same balance rule still works.",
+              "draw3": {
+                "id": "tab",
+                "size": [600, 310],
+                "alt": "An empty table with columns for x, 5x − 7 and 2x + 8.",
+                "shapes": [
+              { "line": [20, 58, 580, 58] },
+                  { "line": [115, 8, 115, 262] },
+                  { "line": [350, 8, 350, 262] },
+                  { "label": "x", "at": [65, 32], "size": 40, "color": "blue" },
+                  { "label": "5x − 7", "at": [232, 32] },
+                  { "label": "2x + 8", "at": [465, 32] }
+                ]
+              },
               "write": {
                 "math": "5x − 7 = 2x + 8",
                 "id": "eq"
@@ -262,6 +512,35 @@
             },
             {
               "say": "Our plan: gather all the x terms on one side, and all the plain numbers on the other.",
+              "draw2": {
+                "id": "bar",
+                "size": [620, 285],
+                "alt": "A bar made of 5 equal parts, each marked x: together 5x.",
+                "shapes": [
+              { "rect": [60, 60, 500, 100], "color": "blue" },
+                  { "line": [160, 60, 160, 160], "color": "blue" },
+                  { "line": [260, 60, 260, 160], "color": "blue" },
+                  { "line": [360, 60, 360, 160], "color": "blue" },
+                  { "line": [460, 60, 460, 160], "color": "blue" },
+                  { "label": "x", "at": [110, 92], "size": 42, "color": "blue" },
+                  { "label": "x", "at": [210, 92], "size": 42, "color": "blue" },
+                  { "label": "x", "at": [310, 92], "size": 42, "color": "blue" },
+                  { "label": "x", "at": [410, 92], "size": 42, "color": "blue" },
+                  { "label": "x", "at": [510, 92], "size": 42, "color": "blue" },
+                  { "arrow": [60, 40, 560, 40], "both": true, "color": "muted" },
+                  { "label": "5x", "at": [310, 18], "size": 36 }
+                ]
+              },
+              "draw3": {
+                "into": "tab",
+                "alt": "The table gets the x values 3, 4, 5 and 6 to try.",
+                "shapes": [
+              { "label": "3", "at": [65, 88], "size": 38, "color": "blue" },
+                  { "label": "4", "at": [65, 138], "size": 38, "color": "blue" },
+                  { "label": "5", "at": [65, 188], "size": 38, "color": "blue" },
+                  { "label": "6", "at": [65, 238], "size": 38, "color": "blue" }
+                ]
+              },
               "write": {
                 "note": "Plan: x terms together, numbers together"
               },
@@ -299,6 +578,17 @@
           "beats": [
             {
               "say": "There's 2x on the right. We subtract 2x from both sides to move it. We take away the smaller x term, so the x's we keep stay positive.",
+              "draw2": {
+                "into": "bar",
+                "alt": "2 of the 5 parts are crossed out: 2x is taken away.",
+                "shapes": [
+              { "line": [72, 148, 148, 72], "color": "red" },
+                  { "line": [72, 72, 148, 148], "color": "red" },
+                  { "line": [172, 148, 248, 72], "color": "red" },
+                  { "line": [172, 72, 248, 148], "color": "red" },
+                  { "label": "take away 2x", "at": [160, 190], "size": 32, "color": "red" }
+                ]
+              },
               "write": {
                 "math": "5x − 7 − 2x = 2x + 8 − 2x"
               },
@@ -323,8 +613,21 @@
             },
             {
               "say": "5x minus 2x is 3x. On the right, the 2x's cancel.",
+              "draw2": {
+                "into": "bar",
+                "alt": "3 parts are left: 3x.",
+                "shapes": [
+              { "arrow": [264, 190, 556, 190], "both": true, "color": "blue" },
+                  { "label": "3x", "at": [375, 224], "size": 42, "color": "blue" }
+                ]
+              },
+              "doodle": [
+                { "note": "tx", "text": "x on one side now" },
+                { "wave": "tx" }
+              ],
               "write": {
-                "math": "3x − 7 = 8"
+                "math": "3x − 7 = 8",
+                "id": "tx"
               },
               "draw": {
                 "into": "boxes",
@@ -349,8 +652,20 @@
             },
             {
               "say": "That leaves 3x equals 15.",
+              "draw2": {
+                "into": "bar",
+                "alt": "The 3 parts together make 15.",
+                "shapes": [
+              { "label": "= 15", "at": [455, 224], "size": 42, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "note": "te", "text": "looks familiar!" },
+                { "bang": "te" }
+              ],
               "write": {
-                "math": "3x = 15"
+                "math": "3x = 15",
+                "id": "te"
               }
             }
           ]
@@ -367,8 +682,23 @@
             },
             {
               "say": "15 divided by 3 is 5, so x is 5.",
+              "draw2": {
+                "into": "bar",
+                "alt": "Each of the 3 parts is 5.",
+                "shapes": [
+              { "label": "5", "at": [310, 134], "size": 40, "color": "green" },
+                  { "label": "5", "at": [410, 134], "size": 40, "color": "green" },
+                  { "label": "5", "at": [510, 134], "size": 40, "color": "green" },
+                  { "label": "each part is 5", "at": [410, 267], "size": 28, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "star": "ans" },
+                { "smile": "ans" }
+              ],
               "write": {
-                "answer": "x = 5"
+                "answer": "x = 5",
+                "id": "ans"
               },
               "draw": {
                 "into": "boxes",
@@ -389,12 +719,39 @@
           "beats": [
             {
               "say": "Put 5 back in. On the left, 5 times 5 is 25, and 25 minus 7 is 18.",
+              "draw3": {
+                "into": "tab",
+                "alt": "The left column: 8, 13, 18 and 23.",
+                "shapes": [
+              { "label": "8", "at": [232, 88], "size": 38 },
+                  { "label": "13", "at": [232, 138], "size": 38 },
+                  { "label": "18", "at": [232, 188], "size": 38 },
+                  { "label": "23", "at": [232, 238], "size": 38 }
+                ]
+              },
               "write": {
                 "math": "5(5) − 7 = 25 − 7 = 18"
               }
             },
             {
               "say": "On the right, 2 times 5 is 10, and 10 plus 8 is 18. Both sides are 18, so x = 5 is right.",
+              "draw3": {
+                "into": "tab",
+                "alt": "The right column: 14, 16, 18 and 20. The row for x = 5 is circled, because both sides are 18.",
+                "shapes": [
+              { "label": "14", "at": [465, 88], "size": 38 },
+                  { "label": "16", "at": [465, 138], "size": 38 },
+                  { "label": "18", "at": [465, 188], "size": 38 },
+                  { "label": "20", "at": [465, 238], "size": 38 },
+                  { "ellipse": [300, 187, 288, 26], "color": "green" },
+                  { "label": "x = 5: both sides 18", "at": [300, 286], "size": 34, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "smile": "chk" },
+                { "wave": "chk" },
+                { "star": "chk" }
+              ],
               "write": {
                 "math": "2(5) + 8 = 10 + 8 = 18",
                 "id": "chk"
@@ -424,6 +781,27 @@
           "beats": [
             {
               "say": "Here, x is inside parentheses: 3 times the whole group, x minus 4.",
+              "draw2": {
+                "id": "g",
+                "size": [620, 290],
+                "alt": "Three rounded groups, each holding x − 4.",
+                "shapes": [
+              { "ellipse": [105, 72, 90, 55] },
+                  { "label": "x − 4", "at": [105, 72], "size": 42 },
+                  { "ellipse": [310, 72, 90, 55] },
+                  { "label": "x − 4", "at": [310, 72], "size": 42 },
+                  { "ellipse": [515, 72, 90, 55] },
+                  { "label": "x − 4", "at": [515, 72], "size": 42 }
+                ]
+              },
+              "draw3": {
+                "id": "d",
+                "size": [640, 320],
+                "alt": "3(x − 4) written large.",
+                "shapes": [
+              { "label": "3(x − 4)", "at": [300, 128], "size": 90 }
+                ]
+              },
               "write": {
                 "math": "3(x − 4) = x + 6",
                 "id": "eq"
@@ -443,6 +821,24 @@
           "beats": [
             {
               "say": "To clear the parentheses, we multiply the 3 by each thing inside: 3 times x, then minus 3 times 4. This is called distributing.",
+              "draw2": {
+                "into": "g",
+                "alt": "All together that is 3 times x, and minus 3 times 4.",
+                "shapes": [
+              { "label": "3 · x", "at": [200, 200], "size": 42, "color": "blue" },
+                  { "label": "− 3 · 4", "at": [420, 200], "size": 42, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "d",
+                "alt": "Curved arrows go from the 3 to the x, giving 3 · x, and from the 3 to the 4, giving − 3 · 4.",
+                "shapes": [
+              { "arrow": [178, 88, 228, 50, 276, 94], "color": "blue" },
+                  { "label": "3 · x", "at": [228, 24], "size": 40, "color": "blue" },
+                  { "arrow": [176, 170, 280, 212, 386, 170], "color": "red" },
+                  { "label": "− 3 · 4", "at": [280, 236], "size": 40, "color": "red" }
+                ]
+              },
               "write": {
                 "math": "3 · x − 3 · 4 = x + 6"
               },
@@ -470,8 +866,30 @@
             },
             {
               "say": "That gives 3x minus 12. Why does this work? 3 groups of x minus 4 is 3 x's, minus 3 fours.",
+              "draw2": {
+                "into": "g",
+                "alt": "Three x's make 3x, and three fours make 12, so it is 3x − 12.",
+                "shapes": [
+              { "arrow": [200, 224, 200, 242], "color": "muted" },
+                  { "arrow": [420, 224, 420, 242], "color": "muted" },
+                  { "label": "3x", "at": [200, 265], "size": 48, "color": "blue" },
+                  { "label": "− 12", "at": [420, 265], "size": 48, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "d",
+                "alt": "The result is 3x − 12.",
+                "shapes": [
+              { "label": "= 3x − 12", "at": [300, 292], "size": 50, "color": "green" }
+                ]
+              },
+              "doodle": [
+                { "note": "dist", "text": "no more parentheses!" },
+                { "wave": "dist" }
+              ],
               "write": {
-                "math": "3x − 12 = x + 6"
+                "math": "3x − 12 = x + 6",
+                "id": "dist"
               },
               "draw": {
                 "into": "strip",
@@ -514,8 +932,13 @@
             },
             {
               "say": "6 plus 12 is 18.",
+              "doodle": [
+                { "note": "e18", "text": "almost there" },
+                { "wave": "e18" }
+              ],
               "write": {
-                "math": "2x = 18"
+                "math": "2x = 18",
+                "id": "e18"
               }
             }
           ]
@@ -532,8 +955,13 @@
             },
             {
               "say": "18 divided by 2 is 9, so x is 9.",
+              "doodle": [
+                { "star": "ans" },
+                { "smile": "ans" }
+              ],
               "write": {
-                "answer": "x = 9"
+                "answer": "x = 9",
+                "id": "ans"
               }
             }
           ]
@@ -545,12 +973,37 @@
           "beats": [
             {
               "say": "Put 9 back in. 9 minus 4 is 5, and 3 times 5 is 15.",
+              "draw2": {
+                "into": "g",
+                "alt": "With x = 9, each group is 5, and 5 + 5 + 5 = 15.",
+                "shapes": [
+              { "label": "5", "at": [105, 152], "size": 40, "color": "green" },
+                  { "label": "5", "at": [310, 152], "size": 40, "color": "green" },
+                  { "label": "5", "at": [515, 152], "size": 40, "color": "green" },
+                  { "label": "+", "at": [207, 152], "size": 36 },
+                  { "label": "+", "at": [413, 152], "size": 36 },
+                  { "label": "= 15", "at": [578, 152], "size": 36, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "d",
+                "alt": "With x = 9, the group is 5, and 3 · 5 = 15.",
+                "shapes": [
+              { "label": "x = 9:", "at": [540, 100], "size": 38, "color": "green" },
+                  { "label": "3 · 5 = 15", "at": [540, 150], "size": 38, "color": "green" }
+                ]
+              },
               "write": {
                 "math": "3(9 − 4) = 3(5) = 15"
               }
             },
             {
               "say": "On the right, 9 plus 6 is also 15. Both sides match.",
+              "doodle": [
+                { "smile": "chk" },
+                { "wave": "chk" },
+                { "star": "chk" }
+              ],
               "write": {
                 "math": "9 + 6 = 15",
                 "id": "chk"

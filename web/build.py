@@ -26,6 +26,8 @@ web = root / "web"
 parts = {
     "__DATA__": json.dumps({"curriculum": curriculum, "lessons": lessons}, ensure_ascii=False),
     "__INK__": (web / "ink.js").read_text(),
+    "__SPEECH__": (web / "speech.js").read_text(),
+    "__VOICE__": (web / "voice.json").read_text() if (web / "voice.json").exists() else '{"lines": {}}',
     "__FONT__": (web / "font.json").read_text(),
     # The font's licence asks for its notice to travel with every copy, so it goes inside the page.
     "__NOTICE__": (web / "FONT-LICENSE.txt").read_text().strip().replace("--", "- -"),

@@ -2,28 +2,32 @@
 // It plays every part of every lesson in a real (headless) browser and checks what
 // a person would see. Each check has four parts (SETT): Setup, Execute, Test, Teardown.
 // It needs Playwright, and web/index.html built by web/build.py.
+// The checks don't depend on each other. To split them over several runs:  --part 1/3, --part 2/3, --part 3/3
 import {createRequire} from 'node:module';
-import {mkdirSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {mkdirSync, readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const {chromium} = createRequire(import.meta.url)('playwright');
 
 const PAGE = new URL('../index.html', import.meta.url).href;
-const SHOTS = process.argv[2];
+const args = process.argv.slice(2), partAt = args.indexOf('--part');
+const [PART, PARTS] = partAt < 0 ? [1, 1] : args.splice(partAt, 2)[1].split('/').map(Number);
+const SHOTS = args[0], AT_ONCE = 2;   // pages open at the same time in this run
 if (SHOTS) mkdirSync(SHOTS, {recursive: true});
 const LESSONS = ['linear-equations', 'slope', 'factoring-quadratics'];
 const WIDE = {width: 1440, height: 900}, TALL = {width: 1024, height: 1366};
 let failed = 0;
 
 // Opens the page muted and fast, and collects anything the page complains about.
-async function open(browser, {viewport = WIDE, colorScheme = 'light', reducedMotion = 'no-preference', blockFonts = false, hash = ''} = {}) {
+async function open(browser, {viewport = WIDE, colorScheme = 'light', reducedMotion = 'no-preference', blockFonts = false, hash = '', muted = true, speed = 2, plays = {}, base = PAGE} = {}) {
   const context = await browser.newContext({viewport, colorScheme, reducedMotion});
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !(blockFonts && /ERR_FAILED|Failed to load resource/.test(m.text()))) page.errors.push(m.text()); });
   if (blockFonts) await context.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
-  await page.addInitScript(() => { localStorage.setItem('chalkwise.speed', '1.5'); localStorage.setItem('chalkwise.muted', 'true'); });
-  await page.goto(PAGE + (hash ? '#' + hash : ''));
+  await page.addInitScript(saved => { for (const [k, v] of Object.entries(saved)) localStorage.getItem('chalkwise.' + k) ?? localStorage.setItem('chalkwise.' + k, JSON.stringify(v)); }, {speed, muted, plays});
+  await page.goto(base + (hash ? '#' + hash : ''));
   await page.waitForTimeout(1500);
   return page;
 }
@@ -62,44 +66,135 @@ async function playToEnd(page, during = async () => {}) {
   throw new Error('the part never finished');
 }
 
-async function check(name, body) {
-  try { await body(); console.log('ok   ' + name); }
-  catch (e) { failed++; console.log('FAIL ' + name + '\n     ' + String(e.message).split('\n')[0]); }
-}
+const jobs = [];
+const check = (name, body) => jobs.push({name, body});
 
 const browser = await chromium.launch();
 
-// Every part of every lesson, on both board shapes and in both themes (lessons run side by side to save time).
-for (const [label, options] of [['wide light', {}], ['tall dark', {viewport: TALL, colorScheme: 'dark'}]]) {
-  await Promise.all(LESSONS.map(lesson => check(`${lesson}: all four parts finish fully drawn (${label})`, async () => {
-    // Setup
-    const page = await open(browser, {...options, hash: lesson});
+// Every part of every lesson in every look, on both board shapes and in both themes.
+LESSONS.forEach((lesson, l) => { for (let part = 0; part < 4; part++) for (let look = 0; look < 3; look++) {
+  const tall = (l + part + look) % 2 === 1, label = tall ? 'tall dark' : 'wide light';
+  check(`${lesson}, part ${part + 1}, look ${look + 1} finishes fully drawn (${label})`, async () => {
+    // Setup: as if this part was already played `look` times
+    const names = JSON.parse(readFileSync(new URL(`../../Chalkwise/Content/Lessons/lesson-${lesson}.json`, import.meta.url))).segments.map(s => s.id);
+    const page = await open(browser, {...(tall ? {viewport: TALL, colorScheme: 'dark'} : {}), hash: lesson, plays: {[`${lesson}/${names[part]}`]: look}});
     let worstGap = 0, samples = 0;
 
-    for (let part = 0; part < 4; part++) {
-      // Execute
-      if (part) { await page.click(`#tabs [data-seg="${part}"]`); await page.waitForTimeout(2600); }
-      await playToEnd(page, async () => { const gap = await penGap(page); if (gap != null) { samples++; worstGap = Math.max(worstGap, gap); } });
-      await page.waitForTimeout(700);
-      const seen = await board(page);
-      if (SHOTS) await page.screenshot({path: `${SHOTS}/${lesson}-${part}-${label.replace(' ', '-')}.png`});
+    // Execute
+    if (part) { await page.click(`#tabs [data-seg="${part}"]`); await page.waitForTimeout(2600); }
+    await playToEnd(page, async () => { const gap = await penGap(page); if (gap != null) { samples++; worstGap = Math.max(worstGap, gap); } });
+    await page.waitForTimeout(700);
+    const seen = await board(page);
+    if (SHOTS) await page.screenshot({path: `${SHOTS}/${lesson}-${part + 1}-look${look + 1}-${label.replace(' ', '-')}.png`});
 
-      // Test
-      assert.ok(seen.total > 20, `part ${part}: something is written`);
-      assert.equal(seen.hidden + seen.partial, 0, `part ${part}: every stroke is finished`);
-      assert.equal(seen.offBoard, 0, `part ${part}: nothing is off the board`);
-      assert.equal(seen.dark, label.includes('dark'), `part ${part}: right theme`);
-    }
-    assert.ok(samples > 20, 'the pen was seen writing');
+    // Test
+    assert.ok(seen.total > 20, 'something is written');
+    assert.equal(seen.hidden + seen.partial, 0, 'every stroke is finished');
+    assert.equal(seen.offBoard, 0, 'nothing is off the board');
+    assert.equal(seen.dark, tall, 'right theme');
+    assert.ok(samples > 3, 'the pen was seen writing');
     assert.ok(worstGap < 3, `the pen tip stays on the stroke (worst gap ${worstGap.toFixed(1)})`);
     assert.deepEqual(page.errors, [], 'no errors on the page');
 
     // Teardown
     await page.context().close();
-  })));
-}
+  });
+} });
 
-await check('the board works without web fonts or any other network', async () => {
+// A small web server for the folder web/, so the page loads its recordings like it does online.
+async function serve() {
+  const types = {html: 'text/html', mp3: 'audio/mpeg'}, root = new URL('../', import.meta.url);
+  const server = createServer((q, r) => {
+    try { const path = q.url.split(/[?#]/)[0].slice(1) || 'index.html', body = readFileSync(new URL(path, root)); r.writeHead(200, {'content-type': types[path.split('.').pop()] || 'text/plain', 'content-length': body.length}); r.end(body); }
+    catch { r.writeHead(404); r.end(); }
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  return {server, base: `http://127.0.0.1:${server.address().port}/index.html`};
+}
+// Keep an eye on the page's sound: window.heard lists what was played, window.sound is the player.
+const listen = page => page.evaluate(() => {
+  const play = HTMLMediaElement.prototype.play; window.heard = [];
+  HTMLMediaElement.prototype.play = function () { window.sound = this; if (!this.src.startsWith('data:')) window.heard.push(this.src); return play.call(this); };
+});
+const sound = page => page.evaluate(() => ({at: window.sound.currentTime, of: window.sound.duration, rate: window.sound.playbackRate, paused: window.sound.paused, heard: window.heard.length}));
+
+check('the recorded voices play, and change speed and speaker in the middle of a line', async () => {
+  // Setup
+  const {server, base} = await serve(), page = await open(browser, {base, muted: false, speed: 1, hash: 'linear-equations'}), asked = [];
+  page.on('request', r => asked.push(r.url()));
+  await listen(page);
+
+  // Execute
+  await page.click('#go');
+  await page.waitForTimeout(1500);
+  const talking = await sound(page);
+  await page.locator('#speed').fill('2');
+  const from = await sound(page); await page.waitForTimeout(1000); const fast = await sound(page);
+  await page.click('[data-who="woman"]');
+  await page.waitForTimeout(500);
+  const woman = await sound(page);
+  await page.click('#pp');
+  const stopped = await sound(page); await page.waitForTimeout(400); const still = await sound(page);
+  await page.click('#pp');
+  await playToEnd(page);
+  const end = await sound(page), seen = await board(page);
+
+  // Test
+  assert.ok(talking.at > 0.7 && !talking.paused && talking.rate === 1, `the man talks (${JSON.stringify(talking)})`);
+  assert.equal(fast.rate, 2);
+  assert.ok(fast.at - from.at > 1.5, `twice as fast at once (${(fast.at - from.at).toFixed(2)} s in 1 s)`);
+  assert.ok(woman.at / woman.of > fast.at / fast.of, 'the woman carries on where the man was');
+  assert.ok(asked.some(u => u.includes('/audio/woman/')) && asked.some(u => u.includes('/audio/man/')));
+  assert.ok(stopped.paused && still.at === stopped.at, 'pause stops the voice');
+  assert.ok(end.heard >= 12, `every line was played (${end.heard})`);
+  assert.equal(seen.hidden + seen.partial, 0);
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close(); server.close();
+});
+
+check('without the recordings the lesson still plays', async () => {
+  // Setup
+  const {server, base} = await serve(), page = await open(browser, {base, muted: false, hash: 'slope'});
+  await page.route('**/audio/**', route => route.abort());
+
+  // Execute
+  await playToEnd(page);
+  const seen = await board(page);
+
+  // Test
+  assert.equal(seen.hidden, 0);
+  assert.deepEqual(page.errors.filter(e => !/ERR_FAILED|Failed to load/.test(e)), []);
+
+  // Teardown
+  await page.context().close(); server.close();
+});
+
+check('replaying a part shows its next look', async () => {
+  // Setup
+  const page = await open(browser, {hash: 'linear-equations'}), drawings = () => page.evaluate(() => [...document.querySelectorAll('#words p')].map(p => p.textContent).filter(t => t.startsWith('Drawing')).join());
+
+  // Execute
+  const first = await drawings();
+  await playToEnd(page);
+  await page.click('#capL [data-seg="0"]');
+  await page.waitForTimeout(1500);
+  const second = await drawings();
+  await page.click('#theme');
+  await page.waitForTimeout(1500);
+  const switched = await drawings();
+
+  // Test
+  assert.ok(first && second && first !== second, 'other sketches');
+  assert.equal(switched, second, 'switching the theme keeps the sketches');
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close();
+});
+
+check('the board works without web fonts or any other network', async () => {
   // Setup
   const page = await open(browser, {blockFonts: true}), requests = [];
   page.on('request', r => { if (!r.url().startsWith('file:') && !/fonts\.(googleapis|gstatic)\.com/.test(r.url())) requests.push(r.url()); });
@@ -123,7 +218,7 @@ await check('the board works without web fonts or any other network', async () =
   await page.context().close();
 });
 
-await check('the theme button, replay and step dots work in the middle of a sketch', async () => {
+check('the theme button, replay and step dots work in the middle of a sketch', async () => {
   // Setup: stop the first problem while its balance scale is being drawn
   const page = await open(browser, {hash: 'linear-equations'});
   await page.click('#go');
@@ -155,7 +250,7 @@ await check('the theme button, replay and step dots work in the middle of a sket
   await page.context().close();
 });
 
-await check('with reduced motion, writing appears at once and the lesson still plays', async () => {
+check('with reduced motion, writing appears at once and the lesson still plays', async () => {
   // Setup
   const page = await open(browser, {reducedMotion: 'reduce'});
 
@@ -176,7 +271,7 @@ await check('with reduced motion, writing appears at once and the lesson still p
   await page.context().close();
 });
 
-await check('earlier steps are dimmed while a new one is written, and a wipe leaves a faint trace', async () => {
+check('earlier steps are dimmed while a new one is written, and a wipe leaves a faint trace', async () => {
   // Setup
   const page = await open(browser, {hash: 'linear-equations'});
   const look = () => page.evaluate(() => ({dim: document.querySelectorAll('#strokes g.dim').length, ghosts: document.querySelectorAll('#ghost path').length, resting: document.getElementById('pen').classList.contains('rest')}));
@@ -207,7 +302,7 @@ await check('earlier steps are dimmed while a new one is written, and a wipe lea
   await page.context().close();
 });
 
-await check('lines stay thick enough on a phone', async () => {
+check('lines stay thick enough on a phone', async () => {
   // Setup
   const page = await open(browser, {viewport: {width: 844, height: 390}, hash: 'slope'});
 
@@ -225,6 +320,13 @@ await check('lines stay thick enough on a phone', async () => {
   await page.context().close();
 });
 
+const mine = jobs.filter((_, i) => i % PARTS === PART - 1), count = mine.length;
+await Promise.all(Array.from({length: AT_ONCE}, async () => {
+  for (let job; (job = mine.shift());) {
+    try { await job.body(); console.log('ok   ' + job.name); }
+    catch (e) { failed++; console.log('FAIL ' + job.name + '\n     ' + String(e.message).split('\n')[0]); }
+  }
+}));
 await browser.close();
-console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
+console.log(failed ? `\n${failed} check(s) failed` : `\nall ${count} checks passed`);
 process.exit(failed ? 1 : 0);

@@ -26,10 +26,21 @@ Run the tests with **⌘U**. To build on a device, choose your team under
 ## Try it in a browser (no Xcode needed)
 
 `web/index.html` is a browser version of the same app: the same lesson files and
-the same playback state machine, ported to JavaScript, with the voice from the
-browser's built-in speech. It also draws sketches next to the writing (see
-*Sketches* below). Open the file in Safari or Chrome. After changing a
-lesson, rebuild it with `python3 web/build.py`.
+the same playback state machine, ported to JavaScript. Open the file in Safari or
+Chrome. After changing a lesson, rebuild it with `python3 web/build.py`.
+
+- **Voices.** A man and a woman, recorded once with the open Kokoro voice model and kept
+  in `web/audio/`, one file per line. After changing a `say` or `prompt`, run
+  `web/tools/make_voice.py` (its first lines say how): it records only what is new. A line
+  without a recording is read by the device's own voice.
+- **Speed.** The slider goes from 0.5× to 2× and works in the middle of a sentence.
+- **Handwriting.** `web/ink.js` writes every letter as pen strokes. Common characters have
+  a few shapes (`OTHER`), and each one is bent, tilted and sized a little differently.
+  `MESS` sets how much: 0 is neat, 1 is natural, 1.6 is loose.
+- **Looks.** Every replay is written by hand again and shows the next set of sketches
+  (see *Sketches* below).
+- **Tests.** `node --test web/tests/` (a few seconds) and `node web/tests/e2e.mjs`, which
+  plays every lesson in a real browser (add `--part 1/2` and `--part 2/2` to split it).
 
 ## How it's put together
 
@@ -121,6 +132,14 @@ How to make one:
 4. **Build it up.** Give the sketch an `id`. A later beat in the same segment can
    add to it with `"draw": { "into": "scale", "alt": "...", "shapes": [...] }`, using
    the same coordinates. That is how the 3 weights on each side get crossed out.
+
+5. **Draw it another way.** `draw2` and `draw3` work just like `draw`, but belong to the
+   second and third look. Replaying a part shows the next look. Give every look its own ids.
+
+**Doodles** are the small extras in the margin: `"doodle": { "star": "ans" }`, where `ans`
+is the `id` of something on the board. There are `star`, `smile`, `bang` (!!), `rays`,
+`wave` (a wavy line below) and `note`, which adds a `"text"` with an arrow. A list gives
+each look its own. A doodle finds its own free spot, and is left out if there is none.
 
 Keep it to a few big shapes and short labels, and check every number against the
 problem. Then run `python3 web/build.py` and `node --test web/tests/`: the tests

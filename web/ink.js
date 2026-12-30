@@ -94,8 +94,11 @@
  *   Ink.SHAPES   the names of the shapes above.
  *
  * A WHOLE BOARD
- *   Ink.layoutSegment(segment, {w, h, portrait}) ->
- *     {fs, fits, title, items, sketches, badges, marks}
+ *   Ink.layoutSegment(segment, {w, h, portrait, look, take}) ->
+ *     {fs, fits, title, items, sketches, badges, marks, doodles}
+ *       look    which set of sketches to use: 0 for "draw", 1 for "draw2", 2 for "draw3".
+ *               Ink.looks(segment) says how many there are.
+ *       take    any number. Another number is the same board, handwritten once more.
  *       fs      how much the text was scaled to fit. fits is false if even the
  *               smallest size was too big (the tests make sure this never happens).
  *               1 is the normal size, a short problem is written bigger.
@@ -108,8 +111,16 @@
  *                 which have the box of the sketch they are added to. In lesson order.
  *       badges  [{step, box, ink}]                  steps 1 and up
  *       marks   [{id, step, target, kind, color, ink}]    target is an item id
+ *       doodles [{id, step, target, kind, box, ink}]  the ones there was room for
  *     Everything is in board units. The ids are the ones LessonPlayer.board()
- *     uses: segment-step-beat, plus "-d" for a sketch or "-m" for a mark.
+ *     uses: segment-step-beat, plus "-d" for a sketch, "-m" for a mark or "-k" for a doodle.
+ *
+ * DOODLES  A beat's "doodle" is one of these, or a list with one for each look:
+ *         {"star": id}  {"smile": id}  {"bang": id}      a small star, face or !! next to the item
+ *         {"rays": id}  {"wave": id}                     lines bursting from it, or a wavy line below it
+ *         {"note": id, "text": "..."}                    a short note with an arrow to it
+ *       id is the "id" of something written ("write") or sketched ("draw"). They may add
+ *       part (point at only that part of the line) and color.
  */
 var Ink = (() => {
   'use strict';
@@ -161,6 +172,74 @@ var Ink = (() => {
   // Characters written the same way as another one.
   const SAME_AS = {'’': "'", '‘': "'", '“': '"', '”': '"', '–': '−', '—': '−', '\u00a0': ' '};
   const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹', LOWERED = '₀₁₂₃₄₅₆₇₈₉';
+
+  /* ---------- Handwriting ----------
+     Nobody writes a letter the same way twice. Common characters have other ways to
+     write them (OTHER), and every single letter is then bent, tilted and resized. */
+  const MESS = 1;                             // 0 = a neat font, 1 = natural, 1.6 = loose
+  // Points on a smooth path through the given points. Repeating a point makes a corner.
+  function flow(p, steps = 5) {
+    const n = p.length / 2, at = i => { i = Math.max(0, Math.min(n - 1, i)); return [p[2 * i], p[2 * i + 1]]; }, out = [p[0], p[1]];
+    for (let i = 0; i < n - 1; i++) {
+      const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+      if (b[0] === c[0] && b[1] === c[1]) continue;
+      for (let k = 1; k <= steps; k++) {
+        const t = k / steps, t2 = t * t, t3 = t2 * t;
+        for (const v of [0, 1]) out.push(0.5 * (2 * b[v] + (c[v] - a[v]) * t + (2 * a[v] - 5 * b[v] + 4 * c[v] - d[v]) * t2 + (3 * b[v] - a[v] - 3 * c[v] + d[v]) * t3));
+      }
+    }
+    return out;
+  }
+  const alt = (a, ...s) => ({a, s: s.map(p => flow(p))});
+  const OTHER = {
+    '0': [alt(560, [300,140, 160,220, 100,450, 150,700, 290,800, 430,700, 480,450, 410,220, 280,145, 215,195])],
+    '2': [alt(560, [120,250, 210,145, 340,140, 425,230, 390,370, 270,540, 130,720, 95,785, 135,728, 220,722, 330,775, 450,790, 530,750]),
+          alt(530, [115,230, 220,140, 370,145, 430,240, 360,400, 230,590, 95,785, 95,785, 300,772, 500,790])],
+    '3': [alt(510, [110,190, 230,130, 370,150, 410,250, 340,370, 210,425, 210,425, 360,450, 440,570, 410,710, 270,800, 90,755])],
+    '4': [alt(520, [170,150, 140,330, 95,530, 95,530, 300,525, 470,500], [370,300, 360,550, 345,820]),
+          alt(520, [335,150, 210,340, 80,570, 80,570, 280,565, 490,550], [345,145, 340,480, 325,810])],
+    '5': [alt(540, [180,150, 150,290, 130,410, 130,410, 260,375, 410,440, 450,600, 370,740, 220,800, 80,755], [175,150, 310,155, 470,130])],
+    '6': [alt(530, [400,150, 240,280, 130,480, 115,670, 220,795, 370,770, 430,640, 350,530, 210,550, 125,650])],
+    '7': [alt(520, [90,175, 270,165, 450,160, 450,160, 340,420, 220,800], [180,490, 290,478, 400,470])],
+    '8': [alt(540, [405,235, 290,140, 160,190, 150,310, 270,430, 410,560, 410,710, 270,800, 130,730, 140,580, 270,440, 400,320, 425,215])],
+    '9': [alt(530, [410,235, 290,150, 150,210, 110,370, 210,480, 350,430, 420,250, 425,190, 415,480, 365,805])],
+    'x': [alt(490, [95,430, 165,365, 225,470, 275,650, 330,785, 415,740], [400,375, 290,520, 190,680, 85,800]),
+          alt(490, [105,385, 200,400, 235,585, 190,760, 90,785], [405,385, 305,410, 245,590, 300,765, 410,775])],
+    'y': [alt(500, [110,380, 120,570, 200,665, 320,600, 390,390], [395,375, 380,680, 330,950, 220,1090, 110,1040, 140,930])],
+    'a': [alt(520, [400,430, 270,375, 140,490, 110,680, 200,795, 330,710, 395,440, 395,440, 390,670, 430,790, 500,765])],
+    'e': [alt(470, [125,610, 270,600, 390,520, 340,395, 220,375, 120,510, 120,690, 220,800, 350,780, 430,695])],
+    't': [alt(420, [230,215, 215,480, 225,710, 300,800, 390,755], [85,405, 230,395, 375,380])],
+    'n': [alt(500, [120,385, 130,600, 115,800, 115,800, 125,600, 205,440, 315,380, 385,480, 378,670, 405,800])],
+    'o': [alt(510, [290,378, 160,430, 100,610, 170,775, 310,795, 420,660, 400,465, 280,375, 215,400])],
+    's': [alt(460, [380,430, 270,372, 160,430, 180,550, 310,620, 370,720, 270,805, 110,765])],
+    'r': [alt(410, [125,385, 135,590, 120,800, 120,800, 130,610, 190,450, 290,380, 370,415])],
+    'h': [alt(500, [130,130, 125,450, 110,800, 110,800, 122,610, 210,440, 320,400, 382,520, 388,800])],
+    'u': [alt(510, [110,380, 105,630, 180,785, 310,730, 385,390, 385,390, 382,660, 430,800])],
+    'l': [alt(260, [140,130, 125,450, 128,710, 200,800])],
+    'i': [alt(240, [130,390, 122,600, 140,795], [135,240, 146,252])],
+  };
+
+  // The same glyph as a hand would write it this time. All numbers are font units.
+  function byHand(ch, glyph, seed) {
+    if (!glyph.s.length || !MESS) return glyph;
+    const r = wobbler(seed + 'hand'), forms = OTHER[ch], pick = Math.abs(r());
+    if (forms && pick > 0.34) glyph = forms[Math.floor((pick - 0.34) / 0.66 * forms.length * 0.9999)];
+    const m = MESS, midX = glyph.a / 2, sx = 1 + r() * 0.085 * m, sy = 1 + r() * 0.06 * m, lean = r() * 0.075 * m, tilt = r() * 0.05 * m;
+    const f1 = r() * 3, f2 = r() * 3, bow = 13 * m;
+    return {...glyph, a: glyph.a * (1 + (sx - 1) * 0.7) + r() * 20 * m, s: glyph.s.map(s => {
+      let p = s;
+      if (s.length <= 12 && s.length > 4) p = flow(s, 4);
+      if (s.length === 4 && Math.hypot(s[2] - s[0], s[3] - s[1]) > 60) p = bend([s[0], s[1]], [(s[0] + s[2]) / 2 + r() * 22 * m, (s[1] + s[3]) / 2 + r() * 22 * m], [s[2], s[3]], 6);
+      const ox = r() * 9 * m, oy = r() * 11 * m, out = [], n = p.length / 2, grow = n > 2 ? r() * 0.5 * m : 0;
+      for (let i = 0; i < n; i++) {
+        const x = p[2 * i], y = p[2 * i + 1], dx = x - midX, dy = y - BASELINE;
+        out.push(midX + dx * sx - dy * lean + bow * Math.sin(y / 170 + f1) * 0.7 + ox, BASELINE + dy * sy + dx * tilt + bow * Math.sin(x / 150 + f2) * 0.7 + oy);
+      }
+      // the last bit of a stroke is let go a little early or late
+      if (grow > 0) { const e = out.length, ex = out[e - 2] - out[e - 4], ey = out[e - 1] - out[e - 3], k = Math.min(1, 45 / (Math.hypot(ex, ey) || 1)) * grow; out.push(out[e - 2] + ex * k, out[e - 1] + ey * k); }
+      return out;
+    })};
+  }
 
   // A small copy of a glyph, moved down by dy.
   const small = (glyph, k, dy) => ({thin: true, a: glyph.a * k + 55, s: glyph.s.map(s => s.map((v, i) => i % 2 ? v * k + dy : v * k + 30))});
@@ -229,7 +308,7 @@ var Ink = (() => {
      First every character or fraction becomes a "piece", drawn as if its
      baseline were at 0,0. Then the pieces are placed one after another. */
   function characterPiece(ch, size, style, seed) {
-    const u = size / 1000, glyph = glyphFor(ch) || {a: FALLBACK_ADVANCE, s: []}, wide = ch === ' ' ? glyph.a : glyph.a * NARROW, advance = (wide + TRACKING) * u;
+    const u = size / 1000, glyph = byHand(ch, glyphFor(ch) || {a: FALLBACK_ADVANCE, s: []}, seed), wide = ch === ' ' ? glyph.a : glyph.a * NARROW, advance = (wide + TRACKING) * u;
     if (glyph.thin) style = {...style, width: style.width * THIN};
     // No two hand-written letters are alike: nudge, tilt and resize a little.
     const wobble = wobbler(seed), dx = wobble() * 9, dy = wobble() * 11, tilt = wobble() * 0.028, k = 1 + wobble() * 0.025;
@@ -240,7 +319,7 @@ var Ink = (() => {
         const y = s[i + 1] - midY, x = s[i] * NARROW - midX - y * SLANT;
         pts.push((midX + x * cos - y * sin + dx) * u, (midY + x * sin + y * cos + dy - BASELINE) * u);
       }
-      return {pts, ...style};
+      return {pts, ...style, width: style.width * (1 + wobble() * 0.05 * MESS)};
     });
     const blank = {x: 0, y: (AXIS - BASELINE) * u, w: advance, h: (BASELINE - AXIS) * u};
     const box = bounds(strokes) || blank;   // a tilted bracket can be a little taller than the line
@@ -300,11 +379,16 @@ var Ink = (() => {
     // Stack the lines. A line with a fraction is taller.
     const out = {strokes: [], w: 0, h: 0, plain: pieces.map(p => p.plain).join(''), boxes: [], lines: [], x: 0, y: 0, size};
     for (const row of rows) {
-      const up = Math.max(BASELINE * u, ...row.pieces.map(p => p.up)), down = Math.max((BOTTOM - BASELINE) * u, ...row.pieces.map(p => p.down));
+      // A hand doesn't keep to a straight line: it wanders up and down, and usually climbs a little.
+      const r = wobbler(seed + 'line' + out.lines.length), a = r() * 3, c = r() * 3, climb = (r() * 0.01 - 0.004) * MESS, first = row.pieces[0]?.x || 0;
+      const sway = (x, size, length, phase) => size * (Math.sin(x / (length * u) + phase) - Math.sin(phase));
+      const drift = x => MESS * u * (sway(x - first, 20, 700, a) + sway(x - first, 11, 217, c)) + climb * (x - first);
+      for (const p of row.pieces) p.dy = p.collapsed ? 0 : drift(p.x);
+      const up = Math.max(BASELINE * u, ...row.pieces.map(p => p.up - p.dy)), down = Math.max((BOTTOM - BASELINE) * u, ...row.pieces.map(p => p.down + p.dy));
       const baseline = out.h + up;
       for (const p of row.pieces) {
-        out.strokes.push(...translate(p.strokes, p.x, baseline));
-        for (const b of p.boxes) out.boxes.push(moveBox(p.collapsed ? {...b, x: 0, w: 0} : b, p.x, baseline));
+        out.strokes.push(...translate(p.strokes, p.x, baseline + p.dy));
+        for (const b of p.boxes) out.boxes.push(moveBox(p.collapsed ? {...b, x: 0, w: 0} : b, p.x, baseline + p.dy));
         if (!p.collapsed) out.w = Math.max(out.w, p.x + p.advance);
       }
       out.lines.push({y: out.h, h: up + down, baseline, axis: baseline + (AXIS - BASELINE) * u});
@@ -446,7 +530,7 @@ var Ink = (() => {
 
   // Writes one item with its top left corner at 0,0. `room` is the widest it may be.
   function writeItem(item, fs, room) {
-    const {kind, write, id} = item, {size, color} = TEXT[kind], opts = {size: size * fs, color, seed: id};
+    const {kind, write, seed: id} = item, {size, color} = TEXT[kind], opts = {size: size * fs, color, seed: id};
     if (kind === 'math') return finish(layoutText(write.label ? `${write.label} = ${write.math}` : write.math, opts));
     if (kind === 'answer') return finish(layoutText(write.answer, opts));
     if (kind === 'text') return finish(layoutText(write.text, {...opts, maxWidth: room}));
@@ -461,9 +545,9 @@ var Ink = (() => {
 
   // The graph's box: the right shape for its axes. On a wide board it has the right
   // column to itself, so it stays big even when the text has to shrink.
-  function graphSize(graph, fs, colW, portrait) {
+  function graphSize(graph, fs, colW, portrait, shared) {
     const pad = 1.6, ratio = (graph.yRange[1] - graph.yRange[0] + pad) / (graph.xRange[1] - graph.xRange[0] + pad);
-    const [maxW, maxH] = portrait ? [Math.min(colW, 760 * fs), 520 * fs] : [Math.min(colW, 640), 560];
+    const [maxW, maxH] = portrait ? [Math.min(colW, 760 * fs), 520 * fs] : [Math.min(colW, 640), shared ? 390 : 560];   // shared: a sketch needs room below it
     const h = Math.min(maxW * ratio, maxH);
     return {w: h / ratio, h};
   }
@@ -488,10 +572,11 @@ var Ink = (() => {
     };
     // Things a label must keep clear of: small boxes along every line, and other labels.
     const taken = [];
+    let names = 0;                                 // where in that list the coordinates start
     const keepClear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12); for (let i = 0; i <= n; i++) taken.push({x: a[0] + (b[0] - a[0]) * i / n - 7, y: a[1] + (b[1] - a[1]) * i / n - 7, w: 14, h: 14}); };
     const covered = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     // Writes text next to a point, trying the given sides in turn ([-1,-1] is up and to the left).
-    const label = (text, at, color, sides, k = 1) => {
+    const label = (text, at, color, sides, k = 1, canSkip = false) => {
       const written = layoutText(text, {size: size * k, color, seed: seed + text}).strokes, b = bounds(written);
       let best = null;
       for (const [sx, sy] of sides) {
@@ -500,6 +585,7 @@ var Ink = (() => {
         const cost = taken.reduce((sum, t) => sum + covered(spot, t), 0) + outside * 200;
         if (!best || cost < best.cost - 1) best = {cost, spot};
       }
+      if (canSkip && taken.slice(names).some(t => overlaps(best.spot, t, 5))) return [];   // no clear place: better no number
       taken.push(best.spot);
       return translate(written, best.spot.x - b.x, best.spot.y - b.y);
     };
@@ -520,6 +606,10 @@ var Ink = (() => {
     const corner = a && b ? [X(b.x), Y(a.y)] : null, steps = graph.showRiseRun && corner;
     if (steps) { keepClear([X(a.x), Y(a.y)], corner); keepClear(corner, [X(b.x), Y(b.y)]); }
 
+    // The points' coordinates choose their places before the small numbers on the axes do.
+    names = taken.length;
+    const coordinates = graph.points.map(q => label(`(${number(q.x)}, ${number(q.y)})`, [X(q.x), Y(q.y)], 'blue', slope < 0 ? [[1, -1], [-1, 1], ...AROUND] : AROUND));
+
     // 1. Axes with arrowheads, a tick at every whole number and a number at every second one.
     const strokes = [], grey = 'muted', head = U * 0.22;
     strokes.push(line(...xAxis, grey, 3), {pts: [xAxis[1][0] - head, xAxis[1][1] - head * 0.7, ...xAxis[1], xAxis[1][0] - head, xAxis[1][1] + head * 0.7], color: grey, width: 3});
@@ -528,18 +618,15 @@ var Ink = (() => {
     for (let x = Math.ceil(x0); x <= x1; x++) {
       if (x === ay) continue;
       strokes.push({pts: [X(x), Y(ax) - 6, X(x), Y(ax) + 6], color: grey, width: 2.5});
-      if (x % 2 === 0 && !onPoint(x, ax)) strokes.push(...label(number(x), [X(x), Y(ax) + 4], grey, [[0, 1], [-1, 1], [1, 1], [0, -1]], 0.8));
+      if (x % 2 === 0 && !onPoint(x, ax)) strokes.push(...label(number(x), [X(x), Y(ax) + 4], grey, [[0, 1], [-1, 1], [1, 1], [0, -1]], 0.8, true));
     }
     for (let y = Math.ceil(y0); y <= y1; y++) {
       if (y === ax) continue;
       strokes.push({pts: [X(ay) - 6, Y(y), X(ay) + 6, Y(y)], color: grey, width: 2.5});
-      if (y % 2 === 0 && !onPoint(ay, y)) strokes.push(...label(number(y), [X(ay) - 2, Y(y)], grey, [[-1, 0], [-1, 0.8], [-1, -0.8], [1, 0.8], [1, -0.8]], 0.8));
+      if (y % 2 === 0 && !onPoint(ay, y)) strokes.push(...label(number(y), [X(ay) - 2, Y(y)], grey, [[-1, 0], [-1, 0.8], [-1, -0.8], [1, 0.8], [1, -0.8]], 0.8, true));
     }
     // 2. The points: a fat dot and its coordinates.
-    for (const q of graph.points) {
-      strokes.push({pts: loop(X(q.x), Y(q.y), 4, 4, wobble), color: 'blue', width: 9});
-      strokes.push(...label(`(${number(q.x)}, ${number(q.y)})`, [X(q.x), Y(q.y)], 'blue', slope < 0 ? [[1, -1], [-1, 1], ...AROUND] : AROUND));
-    }
+    graph.points.forEach((q, i) => strokes.push({pts: loop(X(q.x), Y(q.y), 4, 4, wobble), color: 'blue', width: 9}, ...coordinates[i]));
     // 3. The line through them.
     if (through) strokes.push(line(...through, 'ink', 5));
     // 4. Run (across), then rise (up or down), each with its size.
@@ -640,7 +727,9 @@ var Ink = (() => {
         const [x, y] = place(shape.at), row = text.lines[0];
         // Centred on the middle of the digits (or on the bar of a fraction), whatever the letters' tails do.
         const middle = v.includes('}/{') ? row.axis : row.baseline - size * 0.33;
-        strokes.push(...translate(text.strokes, x - ink.x - ink.w / 2, y - middle));
+        // Next to an edge, letters that came out a bit big are moved in, so they stay in the sketch's box.
+        const within = (v, size, from, room) => size > room ? v : Math.min(from + room - size, Math.max(from, v));
+        strokes.push(...translate(text.strokes, within(x - ink.w / 2, ink.w, box.x, box.w) - ink.x, within(y - middle + ink.y, ink.h, box.y, box.h) - ink.y));
       } else if (kind === 'rect') { outline = corners(v).map(place); add(closed(outline)); }
       else if (kind === 'circle' || kind === 'ellipse') {
         const [cx, cy] = place(v), rx = v[2] * k, ry = (v[3] ?? v[2]) * k;
@@ -670,39 +759,136 @@ var Ink = (() => {
     return {w: w * k, h: h * k};
   }
 
+  /* ---------- Looks ----------
+     A part of a lesson can be sketched in several ways: "draw" is the first look,
+     "draw2" the second, "draw3" the third. Each replay shows the next one. */
+  const drawKey = look => look ? 'draw' + (look + 1) : 'draw';
+  const sketchOf = (beat, look = 0) => beat[drawKey(look)] || null;
+  function looks(segment) {
+    let n = 1;
+    while (segment.steps.some(step => step.beats.some(beat => beat[drawKey(n)]))) n++;
+    return n;
+  }
+  // A beat's doodle. If it is a list, every look gets the next one from it.
+  const doodleOf = (beat, look = 0) => Array.isArray(beat.doodle) ? beat.doodle[look % beat.doodle.length] : beat.doodle || null;
+
+  /* ---------- Doodles ----------
+     Small extras a teacher adds in the margin. Stars, faces and notes look for a free
+     spot near their target. If there is none, they are left out: the maths comes first. */
+  const DOODLES = {star: 'green', smile: 'blue', bang: 'red', note: 'red', rays: 'green', wave: 'blue'};
+  const NOTE_SIZE = 38, NOTE_WIDTH = 340, REACH = 340, MARGIN = 26;
+  const overlaps = (a, b, pad) => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+
+  function star(cx, cy, r, wobble) {               // five lines without lifting the pen
+    const pts = [];
+    for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 4 / 5, k = r * (1 + wobble() * 0.12); pts.push([cx + k * Math.cos(a), cy + k * Math.sin(a)]); }
+    return [pts.slice(1).flatMap((q, i) => bend(pts[i], [(pts[i][0] + q[0]) / 2 + wobble() * 2, (pts[i][1] + q[1]) / 2 + wobble() * 2], q, 6).slice(i ? 2 : 0))];
+  }
+  function smile(cx, cy, r, wobble) {
+    const eye = x => [cx + x * r, cy - r * 0.38, cx + x * r + wobble(), cy - r * 0.1];
+    return [loop(cx, cy, r, r * 0.96, wobble), eye(-0.32), eye(0.34), bend([cx - r * 0.5, cy + r * 0.24], [cx + wobble() * 3, cy + r * 0.88], [cx + r * 0.52, cy + r * 0.2], 10)];
+  }
+  function bang(cx, cy, r, wobble) {               // !!
+    return [-0.4, 0.4].flatMap(x => { const at = cx + x * r + wobble() * 2, lean = 5 + wobble() * 2; return [[at + lean, cy - r, at, cy + r * 0.45], [at - 1, cy + r * 0.92, at, cy + r]]; });
+  }
+  function rays(b, wobble) {                       // short lines bursting from the top corners
+    const out = [];
+    for (const side of [-1, 1]) for (const a of [25, 52, 80]) {
+      const t = a * Math.PI / 180, x = side < 0 ? b.x - 4 : b.x + b.w + 4, y = b.y + 2, from = 9 + wobble() * 2, to = 27 + wobble() * 5;
+      out.push([x + side * Math.cos(t) * from, y - Math.sin(t) * from, x + side * Math.cos(t) * to, y - Math.sin(t) * to]);
+    }
+    return out;
+  }
+  function wave(b, wobble) {                       // a wavy line below
+    const n = Math.max(3, Math.round(b.w / 26)), pts = [];
+    for (let i = 0; i <= n * 6; i++) pts.push(b.x + b.w * i / (n * 6), b.y + b.h + 7 + Math.sin(i / 6 * Math.PI * 2) * 4.5 + wobble() * 0.4);
+    return [pts];
+  }
+
+  // The free spot of size w by h nearest to b, or null. extra(spot) can refuse a spot by returning Infinity, or make it less wanted.
+  function freeSpot(b, w, h, taken, {w: W, h: H}, extra = () => 0) {
+    let best = null;
+    for (let y = b.y - h - 200; y <= b.y + b.h + 200; y += 14) for (let x = b.x - w - REACH; x <= b.x + b.w + REACH; x += 18) {
+      const spot = {x, y, w, h};
+      if (x < MARGIN || y < MARGIN || x + w > W - MARGIN || y + h > H - MARGIN) continue;
+      const gapX = Math.max(0, x - b.x - b.w, b.x - x - w), gapY = Math.max(0, y - b.y - b.h, b.y - y - h);
+      const cost = Math.hypot(gapX, gapY * 1.3) + (x < b.x ? 110 : 0) + (Math.abs(y + h / 2 - b.y - b.h / 2) > b.h * 0.4 ? 55 : 0) + Math.abs(y + h / 2 - b.y - b.h / 2) * 0.3;   // to the right and level is best
+      if (cost > REACH || (best && cost >= best.cost) || taken.some(t => overlaps(spot, t, 14))) continue;
+      const more = extra(spot);
+      if (cost + more < (best ? best.cost : Infinity)) best = {spot, cost: cost + more};
+    }
+    return best && best.spot;
+  }
+
+  // Strokes for one doodle at box b, or null if there is no room. taken: boxes to keep clear of.
+  function doodleInk(doodle, b, taken, board, seed) {
+    const kind = Object.keys(DOODLES).find(k => doodle[k]), wobble = wobbler(seed), color = doodle.color || DOODLES[kind];
+    const ink = (lines, width = 4) => lines.map(pts => ({pts, color, width}));
+    if (kind === 'wave') return ink(wave(b, wobble));
+    if (kind === 'rays') { const strokes = ink(rays(b, wobble)); return strokes.some(s => taken.some(t => t.of !== b.of && overlaps(bounds([s]), t, 2))) ? null : strokes; }
+    if (kind !== 'note') {
+      const r = kind === 'bang' ? 24 : 27, spot = freeSpot(b, 2 * r, 2 * r, taken, board);
+      return spot && ink({star, smile, bang}[kind](spot.x + r, spot.y + r, r, wobble));
+    }
+    // A short note with a bent arrow to what it is about.
+    const text = layoutText(doodle.text, {size: NOTE_SIZE, color, maxWidth: NOTE_WIDTH, seed}), size = bounds(text.strokes);
+    const arrow = spot => {
+      const cx = spot.x + spot.w / 2, cy = spot.y + spot.h / 2, tx = Math.min(b.x + b.w, Math.max(b.x, cx)), ty = Math.min(b.y + b.h, Math.max(b.y, cy));
+      const beside = spot.x > b.x + b.w || spot.x + spot.w < b.x;
+      const to = beside ? [spot.x > b.x ? b.x + b.w + 12 : b.x - 12, Math.min(b.y + b.h * 0.8, Math.max(b.y + b.h * 0.2, cy))] : [tx, spot.y > b.y ? b.y + b.h + 10 : b.y - 10];
+      const from = beside ? [spot.x > b.x ? spot.x - 10 : spot.x + spot.w + 10, cy] : [Math.min(spot.x + spot.w - 10, Math.max(spot.x + 10, tx)), spot.y > b.y ? spot.y - 8 : spot.y + spot.h + 8];
+      const dx = to[0] - from[0], dy = to[1] - from[1], far = Math.hypot(dx, dy);
+      return {far, pts: bend(from, [from[0] + dx / 2 + dy * 0.22, from[1] + dy / 2 - dx * 0.22], to, 12)};
+    };
+    const others = taken.filter(t => t.of !== b.of);
+    const spot = freeSpot(b, size.w, size.h, taken, board, at => {
+      const {far, pts} = arrow(at);
+      if (far < 34) return Infinity;
+      for (let i = 0; i < pts.length; i += 2) if (others.some(t => overlaps({x: pts[i], y: pts[i + 1], w: 0, h: 0}, t, 5))) return Infinity;
+      return Math.abs(far - 80) * 0.6;
+    });
+    if (!spot) return null;
+    const {pts} = arrow(spot), e = pts.length, a = Math.atan2(pts[e - 1] - pts[e - 5], pts[e - 2] - pts[e - 6]);
+    const wing = turn => [pts[e - 2] - 16 * Math.cos(a + turn), pts[e - 1] - 16 * Math.sin(a + turn)];
+    return [...translate(text.strokes, spot.x - size.x, spot.y - size.y), ...ink([pts, [...wing(0.55), pts[e - 2], pts[e - 1], ...wing(-0.55)]])];
+  }
+
   /* Items flow down the left column, then into the right one. Graphs and sketches go
      at the top of the right column (on a tall board: in line with the text). If
      anything sticks out, everything is tried again slightly smaller. The biggest size
      that fits wins, and room left over becomes space between the lines and the steps.
      A step stays together in one column, unless that would make everything too small. */
   function layoutSegment(segment, dims) {
-    const {w: W, h: H, portrait} = dims;
+    const {w: W, h: H, portrait, look = 0, take = 0} = dims;
+    const seedOf = id => take ? id + '~' + take : id;   // another take: the same words, written by hand once more
     const columns = portrait ? [{x: 120, w: 820}] : [{x: 130, w: 780}, {x: 1000, w: 710}];
     const top = 172, bottom = H - 45, last = columns.length - 1;
 
     // Title, as big as fits on one line, and its underline.
-    const titleAt = size => layoutText(segment.title, {size, seed: segment.id + 'title'});
+    const titleAt = size => layoutText(segment.title, {size, seed: seedOf(segment.id + 'title')});
     const wide = titleAt(TITLE_SIZE).w, room = W - 140;
     const titleText = move(titleAt(TITLE_SIZE * Math.min(1, room / wide)), 70, 30);
-    const line = underline({x: 70, y: 0, w: titleText.w, h: titleText.lines[0].baseline + 26}, segment.id + 'underline', {color: 'ink', width: 5});
+    const line = underline({x: 70, y: 0, w: titleText.w, h: titleText.lines[0].baseline + 26}, seedOf(segment.id + 'underline'), {color: 'ink', width: 5});
     const title = {ink: make([...titleText.strokes, ...line]), box: union([titleText, bounds(line)]), layout: titleText};
     // Next to a short title there is room, so the right column can start higher up.
     const beside = !portrait && title.box.x + title.box.w < columns[last].x - BADGE_LEFT - BADGE_R - 40;
 
     // What has to be written, and which mark goes with which item.
-    const list = [], marks = [], additions = [], byName = {};   // additions: drawings that go `into` an earlier one
+    const list = [], marks = [], doodles = [], additions = [], byName = {};   // additions: drawings that go `into` an earlier one
     segment.steps.forEach((step, s) => {
       let first = true;
       step.beats.forEach((beat, b) => {
         const id = `${segment.id}-${s}-${b}`;
         if (beat.write) {
-          const item = {id, step: s, first, kind: kindOf(beat.write), write: beat.write};
+          const item = {id, seed: seedOf(id), step: s, first, kind: kindOf(beat.write), write: beat.write};
           list.push(item); first = false;
           if (beat.write.id) byName[beat.write.id] = item;
         }
-        if (beat.draw) {
-          const sketch = {id: id + '-d', step: s, first: false, kind: 'sketch', draw: beat.draw};
-          if (beat.draw.into) additions.push(sketch);
+        const drawing = sketchOf(beat, look), doodle = doodleOf(beat, look);
+        if (doodle) doodles.push({id: id + '-k', step: s, doodle});
+        if (drawing) {
+          const sketch = {id: id + '-d', seed: seedOf(id + '-d'), step: s, first: false, kind: 'sketch', draw: drawing};
+          if (drawing.into) additions.push(sketch);
           else { list.push({...sketch, first}); first = false; }
         }
         if (beat.mark) { const kind = ['circle', 'strike', 'tick', 'underline'].find(k => beat.mark[k]); marks.push({id: id + '-m', step: s, kind, mark: beat.mark}); }
@@ -710,9 +896,9 @@ var Ink = (() => {
     });
     const ticked = new Set(marks.filter(m => m.kind === 'tick').map(m => byName[m.mark.tick]));
 
-    const picture = item => item.kind === 'graph' || item.kind === 'sketch';
+    const picture = item => item.kind === 'graph' || item.kind === 'sketch', shared = look > 0 && list.some(i => i.kind === 'sketch');
 
-    const sizeOf = (item, fs) => item.kind === 'sketch' ? sketchSize(item.draw, fs, columns[last].w, portrait) : graphSize(item.write.graph, fs, columns[last].w, portrait);
+    const sizeOf = (item, fs) => item.kind === 'sketch' ? sketchSize(item.draw, fs, columns[last].w, portrait) : graphSize(item.write.graph, fs, columns[last].w, portrait, shared);
 
     // One attempt at a given text scale. loose adds air between lines, and more between steps.
     // With whole, a step that doesn't fit below the others starts the next column.
@@ -729,7 +915,7 @@ var Ink = (() => {
         const dy = y[col] + (item.first && y[col] > tops[col] ? stepGap : 0) + (item.kind === 'sketch' ? SKETCH_GAP * fs : 0), box = {x: dx, y: dy, w: size.w, h: size.h};
         y[col] = dy + size.h + (item.kind === 'sketch' ? SKETCH_GAP * fs : 0) + gap;
         if (dy + size.h > bottom) fits = false;
-        const strokes = piece ? translate(piece.strokes, dx, dy) : item.kind === 'sketch' ? sketchInk(item.draw, box, item.id) : graphInk(item.write.graph, box, item.id);
+        const strokes = piece ? translate(piece.strokes, dx, dy) : item.kind === 'sketch' ? sketchInk(item.draw, box, item.seed) : graphInk(item.write.graph, box, item.seed);
         items.push({...item, col, box, ink: make(strokes), layout: piece ? move(piece.layout, dx, dy) : null});
       };
       const placePicture = item => place(item, last, sizeOf(item, sketchFs), null);
@@ -772,7 +958,7 @@ var Ink = (() => {
     const sketches = result.items.filter(i => i.kind === 'sketch');
     for (const more of additions) {
       const target = sketches.find(k => k.draw.id === more.draw.into && !k.draw.into);
-      if (target) sketches.push({...more, box: target.box, ink: make(sketchInk({...more.draw, size: target.draw.size}, target.box, more.id))});
+      if (target) sketches.push({...more, box: target.box, ink: make(sketchInk({...more.draw, size: target.draw.size}, target.box, more.seed))});
     }
     const order = segment.steps.flatMap((step, s) => step.beats.map((_, b) => `${segment.id}-${s}-${b}-d`));
     sketches.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
@@ -783,16 +969,35 @@ var Ink = (() => {
       const target = kind && result.items.find(i => i.write?.id === mark[kind]);
       if (!target) continue;
       const boxes = target.layout && mark.part ? partBoxes(target.layout, mark.part, mark.all) : [target.box];
-      const strokes = boxes.flatMap((b, n) => draw[kind](b, id + n, mark.color ? {color: mark.color} : {}));
+      const strokes = boxes.flatMap((b, n) => draw[kind](b, seedOf(id + n), mark.color ? {color: mark.color} : {}));
       if (!strokes.length) continue;   // e.g. a part that is only spaces
       drawn.push({id, step, target: target.id, kind, color: strokes[0].color, ink: make(strokes)});
     }
-    return {fs, fits: result.fits, title, badges, marks: drawn,
+
+    // Doodles, in what is left of the board. Everything else is already in its place.
+    const taken = [title.box, ...badges.map(b => b.box), ...drawn.map(m => ({...bounds(m.ink.strokes), of: m.kind === 'tick' ? null : m.target}))], extras = [];
+    for (const item of result.items) {
+      if (picture(item) || item.kind === 'rule') taken.push({...item.box, of: item.id});
+      else for (const line of item.layout.lines) {
+        const row = item.layout.boxes.filter(b => b.y + b.h > line.y && b.y < line.y + line.h && b.w);
+        if (row.length) taken.push({...union(row), of: item.id});
+      }
+    }
+    for (const {id, step, doodle} of doodles) {
+      const kind = Object.keys(DOODLES).find(k => doodle[k]), target = result.items.find(i => (i.write?.id || i.draw?.id) === doodle[kind]);
+      if (!target) continue;
+      const box = {...(target.layout && doodle.part ? partBoxes(target.layout, doodle.part)[0] : target.layout ? union(target.layout.boxes.filter(b => b.w)) : target.box), of: target.id};
+      const strokes = doodleInk(doodle, box, taken, dims, seedOf(id));
+      if (!strokes) continue;
+      extras.push({id, step, target: target.id, kind, box: bounds(strokes), ink: make(strokes)});
+      taken.push(...(kind === 'note' ? [bounds(strokes.slice(0, -2)), bounds(strokes.slice(-2))] : [bounds(strokes)]));
+    }
+    return {fs, fits: result.fits, title, badges, marks: drawn, doodles: extras,
       sketches: sketches.map(({id, step, first, draw, box, ink}) => ({id, step, first, draw, box, ink})),
-      items: result.items.filter(i => i.kind !== 'sketch').map(({col, ...item}) => item)};
+      items: result.items.filter(i => i.kind !== 'sketch').map(({col, seed, ...item}) => item)};
   }
 
   return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,
-    make, at, pointAt, path, translate, scale, move, bounds, graphInk, sketchInk, SHAPES, layoutSegment};
+    make, at, pointAt, path, translate, scale, move, bounds, graphInk, sketchInk, SHAPES, DOODLES: Object.keys(DOODLES), sketchOf, doodleOf, looks, layoutSegment};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Ink;

@@ -77,8 +77,8 @@ body.dark #eraser{background:#c9b79c;box-shadow:inset 0 0 0 9px #ffffff20,7px 5p
 .sticky{position:absolute;z-index:3;width:520px;padding:22px 28px;background:var(--note);color:var(--noteInk);border:0;text-align:left;cursor:pointer;
   font-family:var(--hand);box-shadow:3px 8px 18px #0003;transform:rotate(-1.5deg);animation:pop .35s ease-out}
 body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
-.sticky b{display:block;font-weight:400;font-size:44px;line-height:1.1}
-.sticky span{display:block;margin-top:8px;font:700 22px var(--sans);opacity:.7}
+.sticky svg,.msg svg{display:block;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sticky span:last-child{display:block;margin-top:8px;font:700 22px var(--sans);opacity:.7}
 @keyframes pop{from{opacity:0;transform:rotate(-1.5deg) scale(.9)}}
 /* caption bar */
 .cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:4px 0 16px;margin:0 auto;width:min(100% - 28px,max(var(--bw,900px),760px));min-height:100px}   /* as wide as the board */
@@ -102,16 +102,28 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 #pp{background:none;border-color:var(--ring);min-width:104px;justify-content:center}
 .pill.main{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .pill svg{width:16px;height:16px;fill:currentColor}
-select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);font-weight:800;padding:0 8px;border-radius:12px;cursor:pointer}
-.msg{font:24px/1.2 var(--hand);color:var(--green);margin:2px 0 8px}
+.who{display:flex;border:1.5px solid var(--chipEdge);border-radius:12px;background:var(--chip);overflow:hidden}
+.who button{height:40px;padding:0 11px;border:0;background:none;color:var(--muted);font-weight:800;cursor:pointer}
+.who button[aria-pressed=true]{background:var(--btn);color:var(--btnInk)}
+.who button:focus-visible{outline-offset:-3px}
+.speed{display:flex;align-items:center;gap:6px;font-weight:800}
+.speed output{min-width:3.1em;font-variant-numeric:tabular-nums}
+/* the slider: a line with a notch at 1×, which is a third of the way from 0.5 to 2 */
+#speed{-webkit-appearance:none;appearance:none;width:128px;height:42px;margin:0;background:none;cursor:pointer}
+#speed::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--muted),var(--muted)) calc(33.3% + 2px) 0/2px 100% no-repeat,var(--ring)}
+#speed::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(var(--muted),var(--muted)) calc(33.3% + 2px) 0/2px 100% no-repeat,var(--ring)}
+#speed::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--btn);border:0}
+#speed::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--btn);border:0}
+.msg{margin:0 0 8px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .turn{display:none;text-align:center;font-weight:700;color:var(--muted);font-size:13px;padding:0 16px}
 @media(max-width:700px){.cap{gap:8px;min-height:0}.capR{width:100%;justify-content:space-between}.dots{gap:4px;margin:0}.dots button{width:28px;height:28px}#pp{min-width:44px;padding:0}#ppT{display:none}}
-@media(max-width:560px) and (orientation:portrait){.turn{display:block}.dots{flex:1 0 100%}.dots:empty{display:none}}
+@media(max-width:560px){.tabs:not(:empty)+.mark{display:none}}
+@media(max-width:560px) and (orientation:portrait){.turn{display:block}.speed{flex:1 0 100%}#speed{flex:1}.dots{flex:1 0 100%}.dots:empty{display:none}}
 @media(max-height:500px){.top{min-height:40px;padding-top:2px}.back,.tabs button{min-height:34px;padding-top:2px;padding-bottom:2px}#stage{padding:2px 8px}
   .cap{flex-wrap:nowrap;padding:0 0 4px;gap:10px;min-height:0}#pp{min-width:40px;padding:0}#ppT{display:none}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}#sub{font-size:14px}
-  .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}select{height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
+  .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}.who button{height:34px;padding:0 8px;font-size:14px}#speed{width:96px;height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
 @media(prefers-contrast:more){#strokes g.dim{opacity:1}}
 @media(prefers-reduced-motion:reduce){#pen,#pen svg,#pen.rest svg,#strokes g{transition:none}.sticky{animation:none}}
 </style>
@@ -149,22 +161,24 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
       <button class="ib" id="replay" aria-label="Replay this step"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
       <button class="ib" id="mute" aria-label="Mute voice"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><g id="waves"><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></g><g id="xx" style="display:none"><path d="M17 9.5l5 5M22 9.5l-5 5"/></g></svg></button>
       <button class="ib" id="cc" aria-label="Subtitles"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg></button>
-      <label class="sr" for="speed">Speed</label>
-      <select id="speed"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+      <div class="who" id="who" role="group" aria-label="Voice"><button data-who="man">Man</button><button data-who="woman">Woman</button></div>
+      <label class="speed"><span class="sr">Speed</span><input type="range" id="speed" min="0.5" max="2" step="0.05"><output id="speedT" for="speed">1×</output></label>
     </div>
   </div>
 </div>
 
 <script type="application/json" id="data">__DATA__</script>
 <script type="application/json" id="font">__FONT__</script>
+<script type="application/json" id="voices">__VOICE__</script>
 <script>__INK__</script>
+<script>__SPEECH__</script>
 <script>
 {
 const DATA = JSON.parse(document.getElementById('data').textContent);
 Ink.setFont(JSON.parse(document.getElementById('font').textContent));   // the pen's alphabet
-const DEFAULT_PROMPT = 'What do you think comes next?';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- Theme: whiteboard by day, chalkboard by night ---------- */
@@ -188,50 +202,100 @@ const followOutside = () => { themeChoice = null; store.set('theme', null); appl
 darkQ.addEventListener?.('change', followOutside);
 new MutationObserver(followOutside).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
-/* ---------- Math markup: {top}/{bottom} is a stacked fraction ---------- */
-function parseMarkup(src) {
-  const out = []; let plain = '', i = 0;
-  const group = from => {
-    if (src[from] !== '{') return null;
-    let depth = 0, inside = '';
-    for (let j = from; j < src.length; j++) {
-      const c = src[j];
-      if (c === '{') { depth++; if (depth > 1) inside += c; }
-      else if (c === '}') { depth--; if (!depth) return [inside, j + 1]; inside += c; }
-      else inside += c;
-    }
-    return null;
-  };
-  while (i < src.length) {
-    const top = src[i] === '{' && group(i), bot = top && src[top[1]] === '/' && group(top[1] + 1);
-    if (top && bot) { if (plain) out.push({t: plain}), plain = ''; out.push({n: top[0], d: bot[0]}); i = bot[1]; }
-    else plain += src[i++];
-  }
-  if (plain) out.push({t: plain});
-  return out;
-}
-/* ---------- Pronunciation: what the voice reads ---------- */
-function spoken(text) {
-  let s = parseMarkup(text).map(p => p.t != null ? p.t : `${p.n} over ${p.d}`).join('');
-  for (const [a, b] of [['²',' squared'],['³',' cubed'],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
-  return s.replace(/(\d)([a-z])(?![a-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim();
-}
+const {spoken} = Speech, DEFAULT_PROMPT = Speech.PROMPT;
 
 /* ---------- Narrators ---------- */
-const estimate = (text, speed) => Math.max(1.2, text.split(/\s+/).filter(Boolean).length / (2.6 * speed) + 0.4);
+// Everything the tutor says is recorded in two voices, one small file per line (see web/tools/make_voice.py).
+// RECORDED.lines["the exact words"] = {file, man: seconds, woman: seconds}
+const RECORDED = JSON.parse($('voices').textContent);
+// How long a line takes at normal speed. Muted lessons keep the same pace as the voice.
+const seconds = text => RECORDED.lines[text]?.[settings.voice] ?? Math.max(1.2, text.split(/\s+/).filter(Boolean).length / 2.6 + 0.4);
+
+/* A narrator speaks one line at a time: speak(text, speed, token), pause(), resume(), stop() and
+   setSpeed(speed). While it talks it sends onEvent({type: 'progress', token, f: 0..1}), then {type: 'end', token}. */
 class SilentNarrator {
   constructor() { this.onEvent = () => {}; this.t = null; }
   speak(text, speed, token) {
-    this.stop(); this.token = token; this.dur = estimate(text, speed); this.el = 0; this.paused = false; this.last = performance.now();
+    this.stop(); this.token = token; this.speed = speed; this.dur = seconds(text); this.el = 0; this.paused = false; this.last = performance.now();
     this.t = setInterval(() => {
-      const now = performance.now(); if (!this.paused) this.el += (now - this.last) / 1000; this.last = now;
+      const now = performance.now(); if (!this.paused) this.el += (now - this.last) / 1000 * this.speed; this.last = now;
       if (this.el >= this.dur) { const k = this.token; this.stop(); this.onEvent({type:'progress', token:k, f:1}); this.onEvent({type:'end', token:k}); }
       else this.onEvent({type:'progress', token:this.token, f:this.el / this.dur});
     }, 50);
   }
+  setSpeed(speed) { this.speed = speed; }
   pause() { this.paused = true; } resume() { this.paused = false; }
   stop() { clearInterval(this.t); this.t = null; }
 }
+
+// Plays the recordings. If a line has none, or its file can't be played, the device's own voice (`backup`) says it.
+class RecordedNarrator {
+  constructor(backup) {
+    this.onEvent = () => {}; this.backup = backup; backup.onEvent = e => this.onEvent(e);
+    this.audio = new Audio(); this.audio.preservesPitch = true;   // faster, but not higher
+    this.cur = null; this.t = null; this.ready = {}; this.loading = {};   // ready: files fetched ahead, as blob: addresses
+  }
+  url(line) { return `audio/${settings.voice}/${line.file}.mp3`; }
+  speak(text, speed, token) {
+    this.stop();
+    const line = RECORDED.lines[text];
+    this.cur = {text, speed, token, line, f: 0, paused: false, backup: !line};
+    if (line) this.play(this.cur, this.ready[this.url(line)] || this.url(line)); else this.backup.speak(text, speed, token);
+  }
+  // Plays the current line from where it is (cur.f).
+  play(cur, src) {
+    const a = this.audio, from = cur.f, mine = () => this.cur === cur && cur.src === src;
+    cur.src = src;
+    const giveUp = () => {
+      if (!mine()) return;
+      if (src.startsWith('blob:')) return this.play(cur, this.url(cur.line));
+      cur.backup = true; this.silence();
+      this.backup.speak(cur.text, cur.speed, cur.token); if (cur.paused) this.backup.pause();
+    };
+    a.onerror = giveUp;
+    a.onended = () => { if (!mine()) return; this.silence(); this.cur = null; this.onEvent({type:'progress', token: cur.token, f: 1}); this.onEvent({type:'end', token: cur.token}); };
+    a.onloadedmetadata = () => { if (mine() && from) a.currentTime = from * a.duration; };
+    a.src = src; a.defaultPlaybackRate = a.playbackRate = cur.speed;
+    if (!cur.paused) a.play().catch(e => { if (e.name !== 'AbortError') giveUp(); });
+    clearInterval(this.t);
+    let at = -1, still = 0;
+    this.t = setInterval(() => {
+      if (cur.paused || !mine()) return;
+      if (a.currentTime === at) { if (++still > 100) giveUp(); return; }   // stuck for 5 seconds
+      at = a.currentTime; still = 0;
+      if (a.duration && at >= from * a.duration) cur.f = Math.min(0.99, at / a.duration);
+      this.onEvent({type:'progress', token: cur.token, f: cur.f});
+    }, 50);
+  }
+  // Fetches a file and keeps it. Gives its blob: address, or the plain one if that fails (for example without a server).
+  // Fetched files start without a gap, and can start in the middle.
+  load(url) {
+    return this.loading[url] ||= !/^http/.test(location.protocol) ? Promise.resolve(url) : fetch(url)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(b => this.ready[url] = URL.createObjectURL(new Blob([b], {type: 'audio/mpeg'})))
+      .catch(() => { delete this.loading[url]; return url; });
+  }
+  prepare(texts) { for (const text of texts) if (RECORDED.lines[text]) this.load(this.url(RECORDED.lines[text])); }
+  // Another voice was chosen: once its file is here, it carries on from the same place in the sentence.
+  changeVoice() {
+    const cur = this.cur, who = settings.voice;
+    if (cur && !cur.backup) this.load(this.url(cur.line)).then(src => { if (this.cur === cur && settings.voice === who) this.play(cur, src); });
+  }
+  setSpeed(speed) { if (this.cur) { this.cur.speed = speed; this.audio.playbackRate = speed; } }
+  // Phones only let a page play sound that began with a tap. This plays a moment of silence during the tap.
+  unlock() {
+    this.backup.unlock();
+    this.audio.onerror = this.audio.onended = this.audio.onloadedmetadata = null;
+    this.audio.src = SILENCE; this.audio.play().catch(() => {});
+  }
+  pause() { if (!this.cur) return; this.cur.paused = true; this.cur.backup ? this.backup.pause() : this.audio.pause(); }
+  resume() { const cur = this.cur; if (!cur) return; cur.paused = false; cur.backup ? this.backup.resume() : this.audio.play().catch(() => {}); }
+  silence() { clearInterval(this.t); this.t = null; this.audio.onerror = this.audio.onended = null; this.audio.pause(); }
+  stop() { this.cur = null; this.silence(); this.backup.stop(); }
+}
+const SILENCE = 'data:audio/wav;base64,' + btoa('RIFF\x64\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x40\x03\0\0' + '\x80'.repeat(832));
+
+// The device's own voice. Only a backup now: how it sounds depends on the device.
 class SpeechNarrator {
   constructor() {
     this.onEvent = () => {}; this.cur = null; this.t = null; this.ok = 'speechSynthesis' in window;
@@ -245,7 +309,7 @@ class SpeechNarrator {
   }
   speak(text, speed, token) {
     this.stop();
-    const dur = estimate(text, speed), len = Math.max(1, text.length);
+    const dur = seconds(text) / speed, len = Math.max(1, text.length);
     const st = {el: 0, last: performance.now(), paused: false, bf: 0, done: false};
     this.cur = st;
     const finish = () => { if (st.done || this.cur !== st) return; st.done = true; clearInterval(this.t); this.onEvent({type:'progress', token, f:1}); this.onEvent({type:'end', token}); };
@@ -265,6 +329,7 @@ class SpeechNarrator {
       this.onEvent({type:'progress', token, f: Math.min(0.97, Math.max(st.bf, st.el / dur))});
     }, 50);
   }
+  setSpeed() {}   // it can't change in the middle of a line, only for the next one
   // Some browsers only let a page talk if it first did so during a click. This says nothing, to get permission.
   unlock() { if (this.ok) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} } }
   pause() { if (this.cur) this.cur.paused = true; if (this.ok) speechSynthesis.pause(); }
@@ -280,6 +345,7 @@ class LessonPlayer {
     Object.assign(this, {lesson, voice, silent, muted, speed});
     this.seg = 0; this.step = 0; this.beat = 0; this.bp = 0; this.phase = 'idle';
     this.paused = false; this.done = new Set(); this.sub = null; this.subP = 0; this.token = 0; this.restart = false;
+    this.look = 0;              // which set of sketches is on the board. The page sets this.
     this.onChange = () => {};
     this.inkLength = () => 1;   // how much pen work an entry of board() is. The page sets this.
     this.haste = () => 1;       // how many times faster than the voice a beat is written. The page sets this too.
@@ -290,7 +356,7 @@ class LessonPlayer {
   get narrator() { return this.muted ? this.silent : this.voice; }
   get prompt() { return this.phase === 'wait' && this.step < this.steps.length ? (this.steps[this.step].prompt || DEFAULT_PROMPT) : null; }
   get shownStep() { return this.phase === 'wait' || this.phase === 'end' ? Math.max(0, this.step - 1) : Math.min(this.step, this.steps.length - 1); }
-  // Everything written so far. A beat writes first, then draws, then marks. Each part gets
+  // Everything written so far. A beat writes first, then draws, marks and doodles. Each part gets
   // a share of the beat that matches how much ink it takes, so the pen keeps a steady pace.
   board() {
     const out = [];
@@ -304,8 +370,9 @@ class LessonPlayer {
         const id = `${this.segment.id}-${s}-${i}`;
         const parts = [];
         if (b.write) parts.push({id, step: s, item: b.write});
-        if (b.draw) parts.push({id: id + '-d', step: s, draw: b.draw});
-        if (b.mark) parts.push({id: id + '-m', step: s, mark: b.mark});
+        if (Ink.sketchOf(b, this.look)) parts.push({id: id + '-d', step: s});
+        if (b.mark) parts.push({id: id + '-m', step: s});
+        if (Ink.doodleOf(b, this.look)) parts.push({id: id + '-k', step: s});
         const ink = parts.map(e => this.inkLength(e.id)), total = ink.reduce((sum, n) => sum + n, 0);
         let before = 0;
         parts.forEach((e, k) => {
@@ -327,9 +394,14 @@ class LessonPlayer {
   toggle() { this.paused ? this.resume() : this.pause(); }
   replay() { if (this.phase === 'idle') return; this.silence(); if (this.phase === 'wait' || this.phase === 'end') this.step = Math.max(0, this.step - 1); this.beat = 0; this.paused = false; this.begin(); }
   setMuted(m) { if (m === this.muted) return; const talking = this.phase === 'talk'; this.silence(); this.muted = m; if (!talking) return this.emit(); if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin(); }
-  setSpeed(s) { this.speed = s; }
+  setSpeed(s) { this.speed = s; this.narrator.setSpeed(s); }
   stop() { this.silence(); this.phase = 'idle'; this.paused = false; this.sub = null; this.emit(); }
-  begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.bp = 0; this.restart = false; this.say(b.say, b.speech || spoken(b.say)); }
+  begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.bp = 0; this.restart = false; this.say(b.say, b.speech || spoken(b.say)); this.prepare(); }
+  // Get the recordings of the next few lines ready.
+  prepare() {
+    const rest = this.steps.slice(this.step).flatMap((st, i) => [...(i && st.pauseBefore ? [spoken(st.prompt || DEFAULT_PROMPT)] : []), ...st.beats.slice(i ? 0 : this.beat + 1).map(b => b.speech || spoken(b.say))]);
+    this.voice.prepare?.(rest.slice(0, 4));
+  }
   say(subtitle, speech) { this.token++; this.sub = subtitle; this.subP = 0; this.emit(); this.narrator.speak(speech, this.speed, this.token); }
   silence() { this.token++; this.voice.stop(); this.silent.stop(); this.restart = false; this.ended = false; }
   handle(e) {
@@ -358,7 +430,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('chalkwise.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('chalkwise.' + k, JSON.stringify(v)); } catch {} }
 };
-const settings = {subs: store.get('subs', true), muted: store.get('muted', false), speed: store.get('speed', 1)};
+const settings = {subs: store.get('subs', true), muted: store.get('muted', false), speed: clamp(+store.get('speed', 1) || 1, 0.5, 2), voice: store.get('voice', 'man') === 'woman' ? 'woman' : 'man'};
 themeChoice = store.get('theme', null);
 applyTheme();
 
@@ -433,7 +505,6 @@ class Writing {
 const hand = {list: [], now: null, glide: null, pen: null, last: 0, raf: 0};
 const CATCH_UP = 0.15;    // seconds the pen trails behind the voice, which moves in jumps
 const PEN_SPEED = 950;    // board units per second: a brisk, steady hand, about 11 letters a second
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function speedOf(w) {
   if (w.pace) return w.total / w.pace;
@@ -533,7 +604,7 @@ function clearBoard() {
 const courses = DATA.curriculum.courses;
 const available = c => c.concepts.some(x => x.lesson);
 const courseOf = lessonId => courses.find(c => c.concepts.some(x => x.lesson === lessonId));
-const voice = new SpeechNarrator(), silent = new SilentNarrator();
+const voice = new RecordedNarrator(new SpeechNarrator()), silent = new SilentNarrator();
 let player = null, L = null;
 
 // Screen readers can't read strokes, so each written line also exists as hidden text.
@@ -616,11 +687,25 @@ const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; 
 // Only touch the page if something changed: replacing a button would lose its focus or a click.
 const setHTML = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
 
+// Every time a part is played it looks a little different: the next set of sketches, and written by hand
+// once more. plays counts how often each part was started. view is what the board shows now.
+const TAKES = 6;
+const plays = store.get('plays', null) || {}, playKey = i => L.id + '/' + L.segments[i].id;
+let view = {look: 0, take: 0};
+const nextView = i => { const n = plays[playKey(i)] || 0; view = {look: n % Ink.looks(L.segments[i]), take: n % TAKES}; };
+
+// Handwriting for use outside the board, as an <svg>.
+function inkSVG(text, size, maxWidth, color, width) {
+  const written = Ink.layoutText(text, {size, maxWidth, width}), {w, h} = written;
+  return `<svg aria-hidden="true" width="${w.toFixed(0)}" height="${h.toFixed(0)}" stroke="${color}">${written.strokes.map(k => `<path d="${Ink.path(k)}" stroke-width="${k.width.toFixed(1)}"/>`).join('')}</svg>`;
+}
+
 // Lay out the current segment and get everything ready to be written, in the order of the lesson.
 function buildSegment() {
   clearBoard();
   const seg = player.segment;
-  layout = Ink.layoutSegment(seg, dims);
+  layout = Ink.layoutSegment(seg, {...dims, ...view});
+  player.look = view.look;
   captionFor = '';
   const title = new Writing(layout.title.ink, {pace: clamp(layout.title.ink.total / (PEN_SPEED * 1.3), 1, 2.6)});
   title.target = 1;
@@ -630,14 +715,14 @@ function buildSegment() {
   // Later steps mark an earlier line or add to an earlier sketch. touched[id] is the set of those steps.
   const touched = {}, note = (id, step) => (touched[id] ||= new Set()).add(step);
   const home = thing => thing.target || (thing.draw?.into && layout.sketches.find(k => k.draw.id === thing.draw.into)?.id) || thing.id;
-  for (const thing of [...layout.items, ...layout.sketches, ...layout.marks]) note(home(thing), thing.step);
+  for (const thing of [...layout.items, ...layout.sketches, ...layout.marks, ...layout.doodles]) note(home(thing), thing.step);
   const haste = {};
   seg.steps.forEach((step, s) => step.beats.forEach((beat, b) => {
-    const id = `${seg.id}-${s}-${b}`, item = layout.items.find(i => i.id === id), mark = layout.marks.find(m => m.id === id + '-m'), sketch = layout.sketches.find(k => k.id === id + '-d');
+    const id = `${seg.id}-${s}-${b}`, item = layout.items.find(i => i.id === id), mark = layout.marks.find(m => m.id === id + '-m'), sketch = layout.sketches.find(k => k.id === id + '-d'), doodle = layout.doodles.find(k => k.id === id + '-k');
     // The hand writes at its own steady speed and then waits for the voice. Only if there is
     // more to write than fits in the sentence does it go faster.
-    const parts = [item, sketch, mark].filter(Boolean), badgeOf = thing => thing.first ? layout.badges.find(b => b.step === thing.step) : undefined;
-    const ink = parts.reduce((sum, t) => sum + t.ink.total + (badgeOf(t)?.ink.total || 0), 0), needed = ink / estimate(beat.speech || beat.say, 1);
+    const parts = [item, sketch, mark, doodle].filter(Boolean), badgeOf = thing => thing.first ? layout.badges.find(b => b.step === thing.step) : undefined;
+    const ink = parts.reduce((sum, t) => sum + t.ink.total + (badgeOf(t)?.ink.total || 0), 0), needed = ink / seconds(beat.speech || spoken(beat.say));
     const pace = Math.max(PEN_SPEED, needed * 1.15);
     haste[s + '-' + b] = ink ? pace / needed : 1;
     const add = thing => {
@@ -657,6 +742,11 @@ function buildSegment() {
       layout.words[sketch.id] = addWords('p', 'Drawing: ' + spoken(sketch.draw.alt)); layout.words[sketch.id].hidden = true;
     }
     if (mark) add(mark);
+    if (doodle) {
+      add(doodle);
+      const text = Ink.doodleOf(beat, view.look).text;
+      if (text) { layout.words[doodle.id] = addWords('p', 'Side note: ' + spoken(text)); layout.words[doodle.id].hidden = true; }
+    }
   }));
   const lengths = {};
   for (const w of hand.list) if (w.id) lengths[w.id] = (lengths[w.id] || 0) + w.total;
@@ -704,13 +794,18 @@ const showSegment = () => { buildSegment(); render(); if (skipWhenBuilt) { skipW
 // Open a part of the lesson on a clean board and start it once its title is written.
 function startSegment(i) {
   if (player.phase === 'idle' && i === player.seg) return begin();   // the title is already there
+  nextView(i);
   player.open(i);
   voice.unlock();   // after open(), which silences the voice: otherwise the unlock itself is cancelled
   skipWhenBuilt = false;
   starting = true;
   eraseThen(showSegment);
 }
-function begin() { starting = false; player.start(player.seg); }
+function begin() {
+  starting = false;
+  plays[playKey(player.seg)] = (plays[playKey(player.seg)] || 0) + 1; store.set('plays', plays);
+  player.start(player.seg);
+}
 
 function render() {
   if (!player) return;
@@ -729,7 +824,7 @@ function render() {
   else {
     const box = layout.items.find(i => i.step === player.step)?.box || {x: 130, y: dims.h - 260};
     const x = Math.min(box.x, dims.w - 560), y = Math.min(box.y, dims.h - 230);
-    setHTML($('stickyHost'), `<button class="sticky" id="think" style="left:${x}px;top:${y}px"><b>${esc(player.prompt)}</b><span>Think it over, then tap the board</span></button>`);
+    setHTML($('stickyHost'), `<button class="sticky" id="think" style="left:${x}px;top:${y}px"><span class="sr">${esc(player.prompt)}</span>${inkSVG(player.prompt, 44, 460, 'currentColor')}<span>Think it over, then tap the board</span></button>`);
   }
 }
 
@@ -770,7 +865,7 @@ function renderCaption() {
       opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Try ' + segLabel(o.i)]);
       msg = sg.kind === 'rule' ? "That's the core idea. Want to try a harder one?" : opts.length ? 'Great job on a harder one!' : "You've done every problem in this lesson. Well done!";
     }
-    capL.innerHTML = `<div class="msg">${esc(msg)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay</button><button class="pill" id="toConcepts">Back to concepts</button></div>`;
+    capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(240, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? ' with a new sketch' : ''}</button><button class="pill" id="toConcepts">Back to concepts</button></div>`;
   } else {
     capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div id="sub"></div>`;
   }
@@ -790,7 +885,7 @@ function renderCaption() {
 function openLesson(lesson) {
   if (player?.lesson === lesson) return;
   player?.stop();
-  L = lesson; starting = false;
+  L = lesson; starting = false; nextView(0);
   player = new LessonPlayer(lesson, voice, silent, {muted: settings.muted, speed: settings.speed});
   player.onChange = schedule;
   renderControls();
@@ -802,7 +897,8 @@ const syncButtons = () => {
   $('cc').classList.toggle('on', settings.subs); $('cc').setAttribute('aria-pressed', settings.subs);
   $('mute').classList.toggle('on', settings.muted); $('mute').setAttribute('aria-label', settings.muted ? 'Unmute voice' : 'Mute voice');
   $('waves').style.display = settings.muted ? 'none' : ''; $('xx').style.display = settings.muted ? '' : 'none';
-  $('speed').value = String(settings.speed);
+  $('speed').value = settings.speed; $('speedT').textContent = settings.speed + '×'; $('speed').setAttribute('aria-valuetext', settings.speed + ' times');
+  document.querySelectorAll('#who button').forEach(b => b.setAttribute('aria-pressed', b.dataset.who === settings.voice));
 };
 $('cc').onclick = () => { settings.subs = !settings.subs; store.set('subs', settings.subs); syncButtons(); schedule(); };
 $('mute').onclick = () => { settings.muted = !settings.muted; store.set('muted', settings.muted); syncButtons(); player?.setMuted(settings.muted); };
@@ -816,7 +912,20 @@ function toggleTheme() {
 $('theme').onclick = toggleTheme;
 $('pp').onclick = () => player?.toggle();
 $('replay').onclick = () => player?.replay();
-$('speed').onchange = e => { settings.speed = +e.target.value; store.set('speed', settings.speed); player?.setSpeed(settings.speed); };
+// Works while the voice is talking. Dragging catches lightly at 1×; the arrow keys reach every value.
+let dragging = false;
+$('speed').onpointerdown = () => { dragging = true; };
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { dragging = false; });
+$('speed').oninput = e => {
+  const v = +e.target.value;
+  settings.speed = dragging && Math.abs(v - 1) < 0.06 ? 1 : v;
+  store.set('speed', settings.speed); syncButtons(); player?.setSpeed(settings.speed);
+};
+$('who').onclick = e => {
+  const who = e.target.dataset.who;
+  if (!who || who === settings.voice) return;
+  settings.voice = who; store.set('voice', who); syncButtons(); voice.changeVoice(); player?.prepare();
+};
 document.addEventListener('click', e => {
   if (!player) return;
   const t = e.target.closest('[data-seg],[data-step],#go,#think,#toConcepts');
@@ -828,7 +937,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#surface') && player.phase === 'wait') player.cont();
 });
 addEventListener('keydown', e => {
-  if (/select|input/i.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.target.id === 'speed' && /^(Arrow|Home|End|Page)/.test(e.key)) || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 't' || e.key === 'T') return toggleTheme();
   if (!player) return;
   // Space and Enter belong to a button or link that has the focus.

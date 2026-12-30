@@ -1,0 +1,60 @@
+// Tests for what the tutor says: web/speech.js, web/voice.json and the recordings in web/audio/.
+// Every test has four parts (SETT): Setup, Execute, Test, Teardown.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync, statSync} from 'node:fs';
+import Speech from '../speech.js';
+
+const at = path => new URL(path, import.meta.url);
+const LESSONS = '../../Chalkwise/Content/Lessons/';
+const lessons = readdirSync(at(LESSONS)).filter(f => f.startsWith('lesson-')).sort().map(f => JSON.parse(readFileSync(at(LESSONS + f), 'utf8')));
+
+test('maths is turned into words', () => {
+  // Setup
+  const cases = {'x² − 1': 'x squared minus 1', '2x + 3 = 11': '2 x plus 3 equals 11', '{2x}/{2}': '2 x over 2', '−4 · 3': 'negative 4 times 3'};
+
+  for (const [text, words] of Object.entries(cases)) {
+    // Execute
+    const said = Speech.spoken(text);
+
+    // Test
+    assert.equal(said, words);
+  }
+
+  // Teardown: nothing to clean up
+});
+
+test('no line has a symbol a voice could skip', () => {
+  // Setup
+  const symbols = /[−+=×÷·²³₁₂^/{}]/;
+
+  // Execute
+  const lines = Speech.lines(lessons);
+
+  // Test
+  assert.ok(lines.length > 100);
+  for (const line of lines) assert.doesNotMatch(line, symbols);
+
+  // Teardown: nothing to clean up
+});
+
+test('every line is recorded by the man and the woman', () => {
+  // Setup
+  const lines = Speech.lines(lessons), voices = JSON.parse(readFileSync(at('../voice.json'), 'utf8'));
+
+  for (const line of lines) {
+    // Execute
+    const entry = voices.lines[line];
+
+    // Test
+    assert.ok(entry, `not recorded yet, run web/tools/make_voice.py: "${line}"`);
+    for (const who of ['man', 'woman']) {
+      const words = line.split(/\s+/).length, bytes = statSync(at(`../audio/${who}/${entry.file}.mp3`)).size;
+      assert.ok(entry[who] > words / 5 && entry[who] < words / 1.2 + 1.5, `${who} takes a believable time (${entry[who]} s): "${line}"`);
+      assert.ok(bytes > entry[who] * 4000, 'the file holds that much sound');
+    }
+  }
+  assert.equal(Object.keys(voices.lines).length, lines.length, 'no recordings are left over');
+
+  // Teardown: nothing to clean up
+});
