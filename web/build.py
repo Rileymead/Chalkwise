@@ -3,12 +3,15 @@
 
 It reads the same lesson files the iOS app uses (Chalkwise/Content/Lessons)
 and embeds them in web/template.html, so both versions always teach the
-same lessons. Run it after changing a lesson:
+same lessons. The template can also ask for web/ink.js (draws text as pen
+strokes) and web/font.json (its alphabet). Run it after changing any of these:
 
     python3 web/build.py
 """
 import json
 import pathlib
+import re
+import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 lessons_dir = root / "Chalkwise" / "Content" / "Lessons"
@@ -19,9 +22,22 @@ for path in sorted(lessons_dir.glob("lesson-*.json")):
     lesson = json.loads(path.read_text())
     lessons[lesson["id"]] = lesson
 
-data = json.dumps({"curriculum": curriculum, "lessons": lessons}, ensure_ascii=False)
-data = data.replace("</", "<\\/")  # never close the <script> tag early
+web = root / "web"
+parts = {
+    "__DATA__": json.dumps({"curriculum": curriculum, "lessons": lessons}, ensure_ascii=False),
+    "__INK__": (web / "ink.js").read_text(),
+    "__FONT__": (web / "font.json").read_text(),
+}
 
-template = (root / "web" / "template.html").read_text()
-(root / "web" / "index.html").write_text(template.replace("__DATA__", data))
+# Fill in the placeholders in one pass, so inlined text is never searched itself.
+# "</" becomes "<\/" (the same thing in JS and JSON) to never close the <script> tag early.
+PLACEHOLDER = re.compile("|".join(parts))
+template = (web / "template.html").read_text()
+page = PLACEHOLDER.sub(lambda m: parts[m.group()].replace("</", "<\\/"), template)
+
+left = sorted(set(re.findall(r"__[A-Z][A-Z0-9_]*__", page)))
+if left:
+    sys.exit(f"Error: nothing to put in place of {', '.join(left)}. web/index.html was not changed.")
+
+(web / "index.html").write_text(page)
 print(f"Built web/index.html with {len(lessons)} lessons")

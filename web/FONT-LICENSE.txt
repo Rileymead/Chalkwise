@@ -1,0 +1,14 @@
+The handwriting alphabet in font.json (and embedded in index.html) is derived from:
+
+Font name:               EMS Tech
+License:                 SIL Open Font License http://scripts.sil.org/OFL
+Created by:              Sheldon B. Michaels
+SVG font conversion by:  Windell H. Oskay
+A derivative of:         Architects Daughter
+Designer:                Kimberly Geswein, Kimberly Geswein Fonts
+Link:                    http://www.kimberlygeswein.com/
+Google font page:        https://fonts.google.com/specimen/Architects+Daughter
+
+It is used under the SIL Open Font License, version 1.1:
+https://openfontlicense.org/open-font-license-official-text/
+The glyph paths were subset and converted to polylines by web/tools/make_font.py.

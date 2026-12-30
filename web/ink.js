@@ -1,0 +1,513 @@
+/* Ink: turns lesson text into pen strokes.
+ *
+ * Everything on the board is a list of strokes, in the order a hand would draw
+ * them. This file only does geometry: it never touches the page, so the same
+ * code runs in the browser (it defines a global called Ink) and in the tests
+ * (node: const Ink = require('./ink.js')).
+ *
+ * THE BASIC SHAPES
+ *   stroke  {pts: [x0,y0, x1,y1, ...], color, width}
+ *             One pen-down line. color is a name ('ink', 'blue', 'red', 'green'),
+ *             never a CSS colour, so the theme can choose the real one.
+ *   box     {x, y, w, h}        x,y is the top left corner. y grows downwards.
+ *   layout  {strokes, w, h, plain, boxes, lines, x, y, size}   from layoutText
+ *   ink     {strokes, lengths, starts, ends, total}            from make
+ *
+ * TEXT
+ *   Ink.setFont(fontJson)            Call once first, with web/font.json.
+ *   Ink.layoutText(markup, {size, maxWidth, color, width, seed, hang}) -> layout
+ *       size      em size in board units, like CSS font-size. Capitals and digits
+ *                 are about 0.66 x size tall, a line of text is 1.23 x size.
+ *       maxWidth  wrap at spaces to stay within this width, if possible at a wide
+ *                 gap (3+ spaces) or at least not inside brackets. A single word (or
+ *                 fraction) that is wider than maxWidth is not broken.
+ *       color     default 'ink'.
+ *       width     line thickness. Default Ink.penWidth(size).
+ *       seed      any string. Same text + same seed = exactly the same wobble,
+ *                 whatever the size or wrapping. Default: the text itself.
+ *       hang      indent for the 2nd line onwards, in board units. Default 0.
+ *     Result:
+ *       plain     the text without markup. A fraction {top}/{bottom} becomes
+ *                 "top/bottom": "−{2}/{3}x" gives "−2/3x".
+ *       boxes     boxes[i] is the box around the ink of plain[i]. The "/" of a
+ *                 fraction is its bar. A space gets a box as wide as the gap.
+ *       lines     [{y, h, baseline, axis}] one per line. axis is the height of
+ *                 the minus sign and the fraction bar.
+ *       x, y      where the layout is on the board (0,0 until it is moved).
+ *   Ink.partBoxes(layout, part, all) -> [box]
+ *       Boxes around the first match of part (or every match, if all is true).
+ *       part may contain fraction markup. No part, or no match: the whole layout.
+ *   Ink.plainText(markup) -> string  Same rule as layout.plain.
+ *   Ink.missing(text) -> [chars]     Characters we can't draw (they leave a gap).
+ *   Ink.penWidth(size) -> number     Line thickness for text of that size.
+ *
+ * MARKS   All return [stroke]. seed is any string. opts: {color, width}.
+ *   Ink.circle(box, seed, opts)      Loop around the box, ends overlap. red
+ *   Ink.strike(box, seed, opts)      Line through the box. red
+ *   Ink.tick(box, seed, opts)        Check mark just right of the box. green
+ *   Ink.underline(box, seed, opts)   Line just below the box. blue
+ *   Ink.badge(n, cx, cy, r, opts)    Step number in a circle. green
+ *
+ * DRAWING OVER TIME
+ *   Ink.make(strokes) -> ink         Measures the strokes. Moving between strokes
+ *                                    with the pen lifted also takes some time.
+ *   Ink.at(ink, p) -> {done, partial, pen: [x,y], down}      p goes 0..1
+ *       Strokes 0..done-1 are complete. Stroke number `done` is drawn up to the
+ *       fraction `partial` of its length. down is false while the pen is lifted.
+ *       pen is null only if there are no strokes.
+ *   Ink.pointAt(stroke, f) -> [x,y]  The point a fraction f along a stroke.
+ *
+ * HELPERS
+ *   Ink.path(stroke) -> string       'M.. L..' for the d attribute of an SVG path.
+ *   Ink.translate(strokes, dx, dy) and Ink.scale(strokes, k, cx, cy) -> new strokes
+ *   Ink.move(layout, dx, dy) -> layout   Moves strokes, boxes and lines together.
+ *   Ink.bounds(strokes) -> box or null   Ignores line thickness.
+ *
+ * A WHOLE BOARD
+ *   Ink.layoutSegment(segment, {w, h, portrait}) ->
+ *     {fs, fits, title, items, badges, marks}
+ *       fs      how much the text was scaled to fit. fits is false if even the
+ *               smallest size was too big (the tests make sure this never happens).
+ *       title   {ink, box, layout}                  includes the underline
+ *       items   [{id, step, first, kind, write, box, ink, layout}]
+ *                 kind is math, answer, note, text, rule or graph. first is true
+ *                 for the first item of its step. A graph only reserves its box:
+ *                 its ink and layout are null. write is the lesson's own data.
+ *       badges  [{step, box, ink}]                  steps 1 and up
+ *       marks   [{id, step, target, kind, color, ink}]    target is an item id
+ *     Everything is in board units. The ids are the ones LessonPlayer.board()
+ *     uses: segment-step-beat, plus "-m" for a mark.
+ */
+var Ink = (() => {
+  'use strict';
+
+  /* ---------- Sizes, in font units (1000 units = 1 em = `size`) ----------
+     Heights are measured down from the top of the line. */
+  const BASELINE = 800;       // letters stand on this
+  const BOTTOM = 1230;        // the tails of g and y reach here
+  const AXIS = 520;           // the middle of + − = and the fraction bar
+  const FRACTION_SCALE = 0.7; // digits in a fraction, compared with normal ones
+  const FRACTION_GAP = 135;   // space between the bar and the digits
+  const SPACE = 300;          // the font's own space is a bit wide for maths
+  const TRACKING = 22;        // extra room after every character
+  const THIN = 0.82;          // thinner line for small digits, so they stay clear
+  const FALLBACK_ADVANCE = 500;
+  const LIFT_COST = 0.3;      // moving with the pen up, compared with drawing
+
+  let font = null;
+  const setFont = json => { font = json; };
+
+  /* ---------- Repeatable randomness ----------
+     The same seed always gives the same numbers, so writing doesn't change
+     shape when the board is laid out again. Returns a function giving -1..1. */
+  function wobbler(seed) {
+    let h = 2166136261;
+    for (const ch of String(seed)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+    return () => {
+      h = (h + 0x6D2B79F5) | 0;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296 * 2 - 1;
+    };
+  }
+
+  /* ---------- Characters ----------
+     A glyph is {a: how far to move on, s: [strokes]}, as in font.json. */
+
+  // Symbols the font lacks, or draws badly for maths (its × is the letter x).
+  const DRAWN = {
+    '−': {a: 551, s: [[95, 526, 290, 516, 495, 521]]},
+    '→': {a: 760, s: [[70, 526, 350, 516, 660, 520], [510, 395, 665, 520, 520, 650]]},
+    '×': {a: 500, s: [[115, 385, 385, 655], [385, 385, 115, 655]]},
+    '÷': {a: 551, s: [[95, 526, 290, 516, 495, 521], [288, 345, 302, 351], [288, 685, 302, 691]]},
+    '·': {a: 190, s: [[86, 514, 102, 520]]},
+  };
+  // Characters written the same way as another one.
+  const SAME_AS = {'’': "'", '‘': "'", '“': '"', '”': '"', '–': '−', '—': '−', '\u00a0': ' '};
+  const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹', LOWERED = '₀₁₂₃₄₅₆₇₈₉';
+
+  // A small copy of a glyph, moved down by dy.
+  const small = (glyph, k, dy) => ({thin: true, a: glyph.a * k + 30, s: glyph.s.map(s => s.map((v, i) => i % 2 ? v * k + dy : v * k))});
+
+  function glyphFor(ch) {
+    if (!font) throw new Error('Ink.setFont(font) must be called first');
+    ch = SAME_AS[ch] || ch;
+    if (ch === ' ') return {a: SPACE, s: []};
+    if (DRAWN[ch]) return DRAWN[ch];
+    if (RAISED.includes(ch)) return small(font.glyphs[RAISED.indexOf(ch)], 0.55, -30);
+    if (LOWERED.includes(ch)) return small(font.glyphs[LOWERED.indexOf(ch)], 0.5, 520);
+    return font.glyphs[ch] || null;
+  }
+
+  const missing = text => [...new Set(plainText(text))].filter(ch => !glyphFor(ch));
+  const penWidth = size => Math.max(3, size * 0.072);
+
+  /* ---------- Small geometry helpers ---------- */
+  const translate = (strokes, dx, dy) => strokes.map(s => ({...s, pts: s.pts.map((v, i) => v + (i % 2 ? dy : dx))}));
+  const scale = (strokes, k, cx = 0, cy = 0) => strokes.map(s => ({...s, pts: s.pts.map((v, i) => i % 2 ? cy + (v - cy) * k : cx + (v - cx) * k)}));
+  const moveBox = (b, dx, dy) => ({...b, x: b.x + dx, y: b.y + dy});
+  const move = (layout, dx, dy) => ({
+    ...moveBox(layout, dx, dy),
+    strokes: translate(layout.strokes, dx, dy),
+    boxes: layout.boxes.map(b => moveBox(b, dx, dy)),
+    lines: layout.lines.map(l => ({...l, y: l.y + dy, baseline: l.baseline + dy, axis: l.axis + dy})),
+  });
+
+  function bounds(strokes) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const {pts} of strokes) for (let i = 0; i < pts.length; i += 2) {
+      x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]);
+      y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]);
+    }
+    return x0 === Infinity ? null : {x: x0, y: y0, w: x1 - x0, h: y1 - y0};
+  }
+
+  function union(boxes) {
+    const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y));
+    return {x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y};
+  }
+
+  /* ---------- Markup: {top}/{bottom} is a stacked fraction ----------
+     Returns a list of characters and {top, bottom} pairs. */
+  function parse(markup) {
+    const out = [];
+    // The text between the { at `from` and its matching }, and where it ends.
+    const group = from => {
+      if (markup[from] !== '{') return null;
+      for (let j = from, depth = 0; j < markup.length; j++) {
+        if (markup[j] === '{') depth++;
+        if (markup[j] === '}' && --depth === 0) return {inside: markup.slice(from + 1, j), end: j + 1};
+      }
+      return null;
+    };
+    for (let i = 0; i < markup.length;) {
+      const top = group(i), bottom = top && markup[top.end] === '/' && group(top.end + 1);
+      if (bottom) { out.push({top: top.inside, bottom: bottom.inside}); i = bottom.end; }
+      else out.push(markup[i++]);
+    }
+    return out;
+  }
+  const plainText = markup => parse(String(markup)).map(p => p.top == null ? p : `${plainText(p.top)}/${plainText(p.bottom)}`).join('');
+
+  /* ---------- Text ----------
+     First every character or fraction becomes a "piece", drawn as if its
+     baseline were at 0,0. Then the pieces are placed one after another. */
+  function characterPiece(ch, size, style, seed) {
+    const u = size / 1000, glyph = glyphFor(ch) || {a: FALLBACK_ADVANCE, s: []}, advance = (glyph.a + TRACKING) * u;
+    if (glyph.thin) style = {...style, width: style.width * THIN};
+    // No two hand-written letters are alike: nudge, tilt and resize a little.
+    const wobble = wobbler(seed), dx = wobble() * 9, dy = wobble() * 11, tilt = wobble() * 0.028, k = 1 + wobble() * 0.025;
+    const cos = Math.cos(tilt) * k, sin = Math.sin(tilt) * k, midX = glyph.a / 2, midY = AXIS;
+    const strokes = glyph.s.map(s => {
+      const pts = [];
+      for (let i = 0; i < s.length; i += 2) {
+        const x = s[i] - midX, y = s[i + 1] - midY;
+        pts.push((midX + x * cos - y * sin + dx) * u, (midY + x * sin + y * cos + dy - BASELINE) * u);
+      }
+      return {pts, ...style};
+    });
+    const blank = {x: 0, y: (AXIS - BASELINE) * u, w: advance, h: (BASELINE - AXIS) * u};
+    const box = bounds(strokes) || blank;   // a tilted bracket can be a little taller than the line
+    return {space: ch === ' ', plain: ch, advance, strokes, boxes: [box],
+      up: Math.max(BASELINE * u, -box.y), down: Math.max((BOTTOM - BASELINE) * u, box.y + box.h)};
+  }
+
+  function fractionPiece(part, size, style, seed) {
+    const u = size / 1000, axis = (AXIS - BASELINE) * u, gap = FRACTION_GAP * u, side = 70 * u;
+    const inner = {size: size * FRACTION_SCALE, color: style.color, width: style.width * THIN};
+    let top = layoutText(part.top, {...inner, seed: seed + 'top'}), bottom = layoutText(part.bottom, {...inner, seed: seed + 'bottom'});
+    const topInk = bounds(top.strokes) || top, bottomInk = bounds(bottom.strokes) || bottom;
+    const barW = Math.max(topInk.w, bottomInk.w) + 160 * u, middle = side + barW / 2;
+    // Use the real ink, not the line height, so the digits sit close to the bar.
+    top = move(top, middle - topInk.x - topInk.w / 2, axis - gap - topInk.y - topInk.h);
+    bottom = move(bottom, middle - bottomInk.x - bottomInk.w / 2, axis + gap - bottomInk.y);
+    const wobble = wobbler(seed + 'bar');
+    const bar = {pts: [side, axis + wobble() * 8 * u, middle, axis + wobble() * 8 * u, side + barW, axis + wobble() * 8 * u], ...style};
+    return {space: false, plain: `${top.plain}/${bottom.plain}`, advance: barW + 2 * side,
+      up: topInk.h + gap - axis + 40 * u, down: bottomInk.h + gap + axis + 40 * u,
+      strokes: [...top.strokes, bar, ...bottom.strokes], boxes: [...top.boxes, bounds([bar]), ...bottom.boxes]};
+  }
+
+  function layoutText(markup, {size, maxWidth = Infinity, color = 'ink', width = penWidth(size), seed = markup, hang = 0}) {
+    const u = size / 1000, style = {color, width}, slack = 60 * u;   // slack: ink may lean out past its advance
+    const pieces = parse(String(markup)).map((p, i) => p.top == null ? characterPiece(p, size, style, seed + ':' + i) : fractionPiece(p, size, style, seed + ':' + i));
+
+    // Place the pieces line by line. p.x is where each one goes.
+    const rows = [];
+    for (let start = 0; start < pieces.length || !rows.length;) {
+      const room = maxWidth - slack;
+      let x = rows.length ? hang : 0, end = start, brk = null, depth = 0;
+      // Go right until something sticks out, remembering the best space to break at.
+      for (; end < pieces.length; end++) {
+        const p = pieces[end];
+        if (p.space && end > start && !pieces[end - 1].space) {
+          let gap = 1;
+          while (pieces[end + gap]?.space) gap++;
+          // A wide gap is best, then an ordinary space, then one just after a sign
+          // like = or +, then one inside brackets. Later is better.
+          const rank = gap >= 3 ? 3 : depth > 0 ? 0 : '+−=×÷·→'.includes(pieces[end - 1].plain) ? 1 : 2;
+          if (end + gap < pieces.length && (!brk || rank >= brk.rank)) brk = {rank, at: end, next: end + gap};
+        }
+        if (!p.space && x + p.advance > room && brk) break;
+        if (p.plain === '(') depth++;
+        if (p.plain === ')') depth--;
+        p.x = x; x += p.advance;
+      }
+      if (end < pieces.length) {                 // break: the spaces there shrink to nothing
+        for (let i = brk.at; i < brk.next; i++) { pieces[i].x = pieces[brk.at].x; pieces[i].collapsed = true; }
+        end = brk.next;
+      }
+      rows.push({pieces: pieces.slice(start, end)});
+      start = end;
+    }
+
+    // Stack the lines. A line with a fraction is taller.
+    const out = {strokes: [], w: 0, h: 0, plain: pieces.map(p => p.plain).join(''), boxes: [], lines: [], x: 0, y: 0, size};
+    for (const row of rows) {
+      const up = Math.max(BASELINE * u, ...row.pieces.map(p => p.up)), down = Math.max((BOTTOM - BASELINE) * u, ...row.pieces.map(p => p.down));
+      const baseline = out.h + up;
+      for (const p of row.pieces) {
+        out.strokes.push(...translate(p.strokes, p.x, baseline));
+        for (const b of p.boxes) out.boxes.push(moveBox(p.collapsed ? {...b, x: 0, w: 0} : b, p.x, baseline));
+        if (!p.collapsed) out.w = Math.max(out.w, p.x + p.advance);
+      }
+      out.lines.push({y: out.h, h: up + down, baseline, axis: baseline + (AXIS - BASELINE) * u});
+      out.h += up + down;
+    }
+    const ink = bounds(out.strokes);
+    if (ink) out.w = Math.max(out.w, ink.x + ink.w);
+    return out;
+  }
+
+  function partBoxes(layout, part, all = false) {
+    const found = [], text = part ? plainText(part) : '';
+    if (text) for (let at = layout.plain.indexOf(text); at >= 0; at = layout.plain.indexOf(text, at + text.length)) {
+      found.push(union(layout.boxes.slice(at, at + text.length)));
+      if (!all) break;
+    }
+    return found.length ? found : [{x: layout.x, y: layout.y, w: layout.w, h: layout.h}];
+  }
+
+  /* ---------- Marks ---------- */
+  // Points along a smooth bend from a to b, pulled towards c.
+  function bend(a, c, b, n = 10) {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, s = 1 - t;
+      pts.push(s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]);
+    }
+    return pts;
+  }
+
+  // An oval, a bit uneven and slightly squared off (so it hugs text), that drifts outwards so its ends cross instead of meeting.
+  function loop(cx, cy, rx, ry, wobble, square = 1) {
+    const soften = v => Math.sign(v) * Math.abs(v) ** square;   // 1 = true oval, smaller = squarer
+    const n = 48, pts = [], phase = wobble() * 3, start = -1.9 + wobble() * 0.15, turn = Math.PI * 2 + 0.45;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, a = start + t * turn, k = 0.98 + 0.05 * t + 0.015 * Math.sin(2 * a + phase);
+      pts.push(cx + soften(Math.cos(a)) * rx * k, cy + soften(Math.sin(a)) * ry * k);
+    }
+    return pts;
+  }
+
+  function circle(b, seed, {color = 'red', width = 4.5} = {}) {
+    return [{pts: loop(b.x + b.w / 2, b.y + b.h / 2, b.w / 2 + 10, b.h / 2 + 13, wobbler(seed), 0.72), color, width}];
+  }
+  function strike(b, seed, {color = 'red', width = 4.5} = {}) {
+    const wobble = wobbler(seed), y = b.y + b.h * 0.45;
+    return [{pts: bend([b.x - 8, y + 4 + wobble() * 3], [b.x + b.w / 2, y - 5], [b.x + b.w + 10, y + wobble() * 3]), color, width}];
+  }
+  // The tick is as tall as a line of text, within reason. Its right edge is at most TICK_ROOM away.
+  const TICK_ROOM = 85;
+  function tick(b, seed, {color = 'green', width = 6} = {}) {
+    const wobble = wobbler(seed), k = Math.min(1.1, Math.max(0.6, b.h / 75)), x = b.x + b.w + 24, y = b.y + b.h * 0.42;
+    const low = [x + 15 * k, y + 20 * k + wobble() * 2];
+    return [{pts: [...bend([x, y], [x + 9 * k, y + 8 * k], low, 4), ...bend(low, [x + 26 * k, y - 8 * k], [x + 50 * k, y - 28 * k + wobble() * 3], 8).slice(2)], color, width}];
+  }
+  function underline(b, seed, {color = 'blue', width = 4.5} = {}) {
+    const wobble = wobbler(seed), y = b.y + b.h + 4;
+    return [{pts: bend([b.x - 2, y + wobble()], [b.x + b.w / 2, y + 5 + wobble() * 3], [b.x + b.w + 4, y + wobble() * 2], 14), color, width}];
+  }
+  function badge(n, cx, cy, r, {color = 'green', width = 3.5} = {}) {
+    const digits = layoutText(String(n), {size: r * (n > 9 ? 1.3 : 1.65), color, width, seed: 'badge' + n}).strokes, b = bounds(digits);
+    return [{pts: loop(cx, cy, r, r, wobbler('badge' + n)), color, width},
+      ...translate(digits, cx - b.x - b.w / 2, cy - b.y - b.h / 2)];
+  }
+  // A wobbly rounded rectangle, for the box around a rule.
+  function frame(b, seed, {color = 'red', width = 4} = {}) {
+    const wobble = wobbler(seed), r = 18, x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h, j = () => wobble() * 3;
+    return [{pts: [
+      ...bend([x0 + r, y0 + 3], [(x0 + x1) / 2, y0 + 2 + j()], [x1 - r, y0 + 2], 12), ...bend([x1 - r, y0 + 2], [x1 - 2, y0 + 2], [x1 - 2, y0 + r], 6),
+      ...bend([x1 - 2, y0 + r], [x1 - 4 + j(), (y0 + y1) / 2], [x1 - 3, y1 - r], 8), ...bend([x1 - 3, y1 - r], [x1 - 3, y1 - 2], [x1 - r, y1 - 2], 6),
+      ...bend([x1 - r, y1 - 2], [(x0 + x1) / 2, y1 - 4 + j()], [x0 + r, y1 - 3], 12), ...bend([x0 + r, y1 - 3], [x0 + 2, y1 - 3], [x0 + 2, y1 - r], 6),
+      ...bend([x0 + 2, y1 - r], [x0 + 4 + j(), (y0 + y1) / 2], [x0 + 3, y0 + r], 8), ...bend([x0 + 3, y0 + r], [x0 + 3, y0 + 1], [x0 + r + 14, y0 + 1], 6),
+    ], color, width}];
+  }
+
+  /* ---------- Drawing over time ----------
+     Think of the ink as one long journey for the pen. starts[i] and ends[i] say
+     how far along the journey stroke i begins and ends. The gaps between are
+     the pen moving through the air. */
+  const lengthOf = pts => { let sum = 0; for (let i = 2; i < pts.length; i += 2) sum += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]); return sum; };
+
+  function make(strokes) {
+    const ink = {strokes, lengths: [], starts: [], ends: [], total: 0};
+    strokes.forEach((s, i) => {
+      if (i) { const a = strokes[i - 1].pts, b = s.pts; ink.total += LIFT_COST * Math.hypot(b[0] - a[a.length - 2], b[1] - a[a.length - 1]); }
+      const length = lengthOf(s.pts);
+      ink.lengths.push(length);
+      ink.starts.push(ink.total);
+      ink.total += Math.max(length, s.width || 1);   // a dot has almost no length, but still takes a moment
+      ink.ends.push(ink.total);
+    });
+    return ink;
+  }
+
+  function pointAt(stroke, f) {
+    const {pts} = stroke, last = pts.length - 2;
+    if (f >= 1) return [pts[last], pts[last + 1]];
+    let left = Math.max(0, f) * lengthOf(pts);
+    for (let i = 0; i < last; i += 2) {
+      const d = Math.hypot(pts[i + 2] - pts[i], pts[i + 3] - pts[i + 1]);
+      if (left <= d && d > 0) return [pts[i] + (pts[i + 2] - pts[i]) * left / d, pts[i + 1] + (pts[i + 3] - pts[i + 1]) * left / d];
+      left -= d;
+    }
+    return [pts[last], pts[last + 1]];
+  }
+
+  function at(ink, p) {
+    const {strokes, starts, ends, total} = ink, n = strokes.length;
+    if (!n) return {done: 0, partial: 0, pen: null, down: false};
+    if (!(p > 0)) return {done: 0, partial: 0, pen: pointAt(strokes[0], 0), down: false};
+    if (p >= 1) return {done: n, partial: 0, pen: pointAt(strokes[n - 1], 1), down: false};
+    const here = p * total;
+    let i = 0, hi = n - 1;                      // find the first stroke that isn't finished
+    while (i < hi) { const mid = (i + hi) >> 1; if (ends[mid] <= here) i = mid + 1; else hi = mid; }
+    if (here < starts[i]) {                     // in the air, on the way to stroke i
+      const from = pointAt(strokes[i - 1], 1), to = pointAt(strokes[i], 0), t = (here - ends[i - 1]) / (starts[i] - ends[i - 1]);
+      return {done: i, partial: 0, pen: [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t], down: false};
+    }
+    const partial = Math.min(1, (here - starts[i]) / (ends[i] - starts[i]));
+    return {done: i, partial, pen: pointAt(strokes[i], partial), down: true};
+  }
+
+  function path(stroke) {
+    let d = '';
+    for (let i = 0; i < stroke.pts.length; i += 2) d += `${i ? 'L' : 'M'}${stroke.pts[i].toFixed(1)} ${stroke.pts[i + 1].toFixed(1)}`;
+    return d;
+  }
+
+  /* ---------- A whole board ---------- */
+  const TITLE_SIZE = 72;
+  const TEXT = {                                 // size at fs = 1, and marker colour
+    math: {size: 64, color: 'ink'}, answer: {size: 68, color: 'green'}, note: {size: 42, color: 'blue'},
+    text: {size: 46, color: 'ink'}, rule: {size: 54, color: 'ink'},
+  };
+  const NOTE_INDENT = 26, BADGE_R = 24, BADGE_LEFT = 52;   // a badge sits this far left of its column
+  const kindOf = write => ['graph', 'math', 'answer', 'note', 'text', 'rule'].find(k => write[k] != null);
+
+  // Writes one item with its top left corner at 0,0. `room` is the widest it may be.
+  function writeItem(item, fs, room) {
+    const {kind, write, id} = item, {size, color} = TEXT[kind], opts = {size: size * fs, color, seed: id};
+    if (kind === 'math') return finish(layoutText(write.label ? `${write.label} = ${write.math}` : write.math, opts));
+    if (kind === 'answer') return finish(layoutText(write.answer, opts));
+    if (kind === 'text') return finish(layoutText(write.text, {...opts, maxWidth: room}));
+    if (kind === 'note') return finish(layoutText('→ ' + write.note, {...opts, maxWidth: room, hang: layoutText('→ ', opts).w}));
+    // A rule: a small red caption, the rule itself, then a box around both.
+    const padX = 26, padY = 13, caption = move(layoutText('The rule', {size: size * fs * 0.6, color: 'red', seed: id + 'caption'}), padX, padY);
+    const body = move(layoutText(write.rule, {...opts, maxWidth: room - 2 * padX}), padX, padY + caption.h + 6);
+    const box = {x: 0, y: 0, w: Math.max(body.w, caption.w) + 2 * padX, h: body.y + body.h + padY};
+    return {layout: body, box, strokes: [...caption.strokes, ...body.strokes, ...frame(box, id + 'frame')]};
+    function finish(layout) { return {layout, box: {x: 0, y: 0, w: layout.w, h: layout.h}, strokes: layout.strokes}; }
+  }
+
+  // The graph's box: the right shape for its axes. On a wide board it has the right
+  // column to itself, so it stays big even when the text has to shrink.
+  function graphSize(graph, fs, colW, portrait) {
+    const pad = 1.6, ratio = (graph.yRange[1] - graph.yRange[0] + pad) / (graph.xRange[1] - graph.xRange[0] + pad);
+    const [maxW, maxH] = portrait ? [Math.min(colW, 760 * fs), 520 * fs] : [Math.min(colW, 600), 540];
+    const h = Math.min(maxW * ratio, maxH);
+    return {w: h / ratio, h};
+  }
+
+  /* Items flow down the left column, then into the right one. A graph goes at the
+     top of the right column (on a tall board: in line with the text). If anything
+     sticks out, everything is tried again slightly smaller. */
+  function layoutSegment(segment, dims) {
+    const {w: W, h: H, portrait} = dims;
+    const columns = portrait ? [{x: 120, w: 820}] : [{x: 130, w: 690}, {x: 900, w: 670}];
+    const top = 150, bottom = H - 45, last = columns.length - 1;
+
+    // Title, as big as fits on one line, and its underline.
+    const titleAt = size => layoutText(segment.title, {size, seed: segment.id + 'title'});
+    const wide = titleAt(TITLE_SIZE).w, room = W - 140;
+    const titleText = move(titleAt(TITLE_SIZE * Math.min(1, room / wide)), 70, 28);
+    const line = underline({x: 70, y: 0, w: titleText.w, h: titleText.lines[0].baseline + 32}, segment.id + 'underline', {color: 'ink', width: 4});
+    const title = {ink: make([...titleText.strokes, ...line]), box: union([titleText, bounds(line)]), layout: titleText};
+
+    // What has to be written, and which mark goes with which item.
+    const list = [], marks = [], byName = {};
+    segment.steps.forEach((step, s) => {
+      let first = true;
+      step.beats.forEach((beat, b) => {
+        const id = `${segment.id}-${s}-${b}`;
+        if (beat.write) {
+          const item = {id, step: s, first, kind: kindOf(beat.write), write: beat.write};
+          list.push(item); first = false;
+          if (beat.write.id) byName[beat.write.id] = item;
+        }
+        if (beat.mark) { const kind = ['circle', 'strike', 'tick', 'underline'].find(k => beat.mark[k]); marks.push({id: id + '-m', step: s, kind, mark: beat.mark}); }
+      });
+    });
+    const ticked = new Set(marks.filter(m => m.kind === 'tick').map(m => byName[m.mark.tick]));
+
+    // One attempt at a given text scale.
+    function attempt(fs) {
+      const gap = 12 * fs, y = columns.map(() => top), items = [];
+      let column = 0, fits = true;
+      const place = (item, col, size, piece) => {
+        const dx = columns[col].x + (item.kind === 'note' ? NOTE_INDENT : 0) + (item.kind === 'graph' ? (columns[col].w - size.w) / 2 : 0), dy = y[col];
+        y[col] += size.h + gap;
+        if (y[col] - gap > bottom) fits = false;
+        items.push({...item, col, box: {x: dx, y: dy, w: size.w, h: size.h},
+          ink: piece ? make(translate(piece.strokes, dx, dy)) : null, layout: piece ? move(piece.layout, dx, dy) : null});
+      };
+      const graph = item => place(item, last, graphSize(item.write.graph, fs, columns[last].w, portrait), null);
+      if (!portrait) list.filter(i => i.kind === 'graph').forEach(graph);
+      for (const item of list) {
+        if (item.kind === 'graph') { if (portrait) graph(item); continue; }
+        const space = col => columns[col].w - (item.kind === 'note' ? NOTE_INDENT : 0) - (ticked.has(item) ? TICK_ROOM : 0);
+        let piece = writeItem(item, fs, space(column));
+        if (y[column] + piece.box.h > bottom && column < last) piece = writeItem(item, fs, space(++column));
+        if (piece.box.w > space(column)) fits = false;
+        place(item, column, piece.box, piece);
+      }
+      items.sort((a, b) => list.findIndex(i => i.id === a.id) - list.findIndex(i => i.id === b.id));
+      return {fs, fits, items};
+    }
+    let fs = portrait ? 1.3 : 1.12, result = attempt(fs);
+    while (!result.fits && fs > 0.4) result = attempt(fs *= 0.96);
+
+    // Step numbers, level with the first line of each step.
+    const badges = result.items.filter(i => i.first && i.step > 0).map(i => {
+      const cx = (i.kind === 'graph' ? i.box.x : columns[i.col].x) - BADGE_LEFT;
+      const cy = i.layout ? i.layout.lines[0].axis : i.box.y + 35 * fs, strokes = badge(i.step, cx, cy, BADGE_R);
+      return {step: i.step, box: bounds(strokes), ink: make(strokes)};
+    });
+
+    // Marks, measured against the finished items.
+    const draw = {circle, strike, tick, underline}, drawn = [];
+    for (const {id, step, kind, mark} of marks) {
+      const target = kind && result.items.find(i => i.write.id === mark[kind]);
+      if (!target) continue;
+      const boxes = target.layout && mark.part ? partBoxes(target.layout, mark.part, mark.all) : [target.box];
+      const strokes = boxes.flatMap((b, n) => draw[kind](b, id + n, mark.color ? {color: mark.color} : {}));
+      drawn.push({id, step, target: target.id, kind, color: strokes[0].color, ink: make(strokes)});
+    }
+    return {fs, fits: result.fits, title, badges, marks: drawn, items: result.items.map(({col, ...item}) => item)};
+  }
+
+  return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,
+    make, at, pointAt, path, translate, scale, move, bounds, layoutSegment};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Ink;
