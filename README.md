@@ -29,7 +29,7 @@ Run the tests with **⌘U**. To build on a device, choose your team under
 the same playback state machine, ported to JavaScript. Open the file in Safari or
 Chrome. After changing a lesson, rebuild it with `python3 web/build.py`.
 
-- **Voices.** A man and a woman, recorded once with the open Kokoro voice model and kept
+- **Voices.** A man and a woman, recorded once with the open Kokoro voice model (Apache 2.0) and kept
   in `web/audio/`, one file per line. After changing a `say` or `prompt`, run
   `web/tools/make_voice.py` (its first lines say how): it records only what is new. A line
   without a recording is read by the device's own voice.

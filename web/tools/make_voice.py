@@ -122,9 +122,15 @@ def limit(audio):
 
 
 def master(audio):
-    """Trim, bring to the target loudness with one fixed gain, and limit peaks."""
+    """Trim, bring to the target loudness with a fixed gain, and limit peaks.
+
+    ffmpeg's one-pass loudnorm is unreliable on short lines, so we measure and
+    multiply instead. Limiting takes a little loudness away, so do it twice.
+    """
     audio = trim(audio)
-    gain = 10 ** ((LOUDNESS - loudness(audio)) / 20)
+    gain = 1.0
+    for _ in range(2):
+        gain *= 10 ** ((LOUDNESS - loudness(limit(audio * gain))) / 20)
     return limit(audio * gain)
 
 

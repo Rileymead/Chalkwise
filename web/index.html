@@ -20,7 +20,7 @@ The glyph paths were subset and converted to polylines by web/tools/make_font.py
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chalkwise</title>
-<meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. A marker writes each algebra problem out step by step while the tutor talks, numbering the steps, circling and crossing out as it goes, and pausing before each major step to ask what comes next. It looks like a real whiteboard with a marker tray, and a chalkboard in dark mode. It covers linear equations, slope and factoring quadratics, with subtitles, mute, pause, replay, step dots and speed controls.">
+<meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. A marker writes each algebra problem out step by step while the tutor talks, numbering the steps, circling and crossing out as it goes, and pausing before each major step to ask what comes next. It looks like a real whiteboard with a marker tray, and a chalkboard in dark mode. It covers linear equations, slope and factoring quadratics, with a recorded man or woman as the voice, a speed slider up to 2x, subtitles, pause, and new sketches on every replay.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"> <!-- "print", then "all": the page never waits for the fonts -->
@@ -1141,6 +1141,7 @@ var Ink = (() => {
     const spot = freeSpot(b, size.w, size.h, taken, board, at => {
       const {far, pts} = arrow(at);
       if (far < 34) return Infinity;
+      for (let i = 0; i < pts.length; i += 2) if (overlaps({x: pts[i], y: pts[i + 1], w: 0, h: 0}, {x: at.x, y: at.y, w: size.w, h: size.h}, 3)) return Infinity;   // not through its own words
       for (let i = 0; i < pts.length; i += 2) if (others.some(t => overlaps({x: pts[i], y: pts[i + 1], w: 0, h: 0}, t, 5))) return Infinity;
       return Math.abs(far - 80) * 0.6;
     });

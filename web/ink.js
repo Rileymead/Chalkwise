@@ -844,6 +844,7 @@ var Ink = (() => {
     const spot = freeSpot(b, size.w, size.h, taken, board, at => {
       const {far, pts} = arrow(at);
       if (far < 34) return Infinity;
+      for (let i = 0; i < pts.length; i += 2) if (overlaps({x: pts[i], y: pts[i + 1], w: 0, h: 0}, {x: at.x, y: at.y, w: size.w, h: size.h}, 3)) return Infinity;   // not through its own words
       for (let i = 0; i < pts.length; i += 2) if (others.some(t => overlaps({x: pts[i], y: pts[i + 1], w: 0, h: 0}, t, 5))) return Infinity;
       return Math.abs(far - 80) * 0.6;
     });

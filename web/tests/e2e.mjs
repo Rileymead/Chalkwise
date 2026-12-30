@@ -83,7 +83,8 @@ LESSONS.forEach((lesson, l) => { for (let part = 0; part < 4; part++) for (let l
     // Execute
     if (part) { await page.click(`#tabs [data-seg="${part}"]`); await page.waitForTimeout(2600); }
     await playToEnd(page, async () => { const gap = await penGap(page); if (gap != null) { samples++; worstGap = Math.max(worstGap, gap); } });
-    await page.waitForTimeout(700);
+    // At double speed the pen may end a moment after the voice, but not more than 2 seconds.
+    await page.waitForFunction(() => [...document.querySelectorAll('#strokes path')].every(p => p.getAttribute('visibility') === 'visible' && !p.hasAttribute('stroke-dasharray')), null, {timeout: 2000}).catch(() => {});
     const seen = await board(page);
     if (SHOTS) await page.screenshot({path: `${SHOTS}/${lesson}-${part + 1}-look${look + 1}-${label.replace(' ', '-')}.png`});
 
