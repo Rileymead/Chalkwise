@@ -33,6 +33,10 @@ Chrome. After changing a lesson, rebuild it with `python3 web/build.py`.
   in `web/audio/`, one file per line. After changing a `say` or `prompt`, run
   `web/tools/make_voice.py` (its first lines say how): it records only what is new. A line
   without a recording is read by the device's own voice.
+- **Pen and voice.** Each thing is written when the tutor says it. The lesson files say which
+  words belong to which writing (see *Timing* below), and `voice.json` knows where each
+  recording pauses. `web/timing.js` turns that into a schedule for the one pen. If a sentence
+  is too short for all its writing, the pen starts a little earlier or writes faster.
 - **Speed.** The slider goes from 0.5× to 2× and works in the middle of a sentence.
 - **Handwriting.** `web/ink.js` writes every letter as pen strokes. Common characters have
   a few shapes (`OTHER`), and each one is bent, tilted and sized a little differently.
@@ -140,6 +144,26 @@ How to make one:
 is the `id` of something on the board. There are `star`, `smile`, `bang` (!!), `rays`,
 `wave` (a wavy line below) and `note`, which adds a `"text"` with an arrow. A list gives
 each look its own. A doodle finds its own free spot, and is left out if there is none.
+
+**Timing.** Without help the pen starts when the sentence starts. Add `when` to a beat to make
+it wait for certain words of `say`:
+
+```json
+"say": "4 divided by 2 is 2. For every 1 step across, the line goes up 2.",
+"when": {"write": [["2", "is 2"]], "draw": [[0, "For every 1 step"], [2, "goes up 2"]]},
+"write": { "answer": "m = 2" }
+```
+
+- `"write": [["2", "is 2"]]` writes `m =` right away, and the `2` when the tutor says "is 2".
+  List as many pairs as you like, in the order they are written and said.
+- `"draw": [[0, "..."], [2, "..."]]` does the same for a sketch. The numbers count its shapes,
+  and the first one is 0. `draw2` and `draw3` have their own times.
+- For a graph, the parts are `first` and `second` (the points), `line`, `run` and `rise`.
+- One piece of text instead of a list is enough if the whole thing can wait for the same words:
+  `"mark": "Both sides match"`. Ticks and doodles come at the end if you say nothing.
+
+The words must be copied exactly from `say`. The tests tell you if they aren't. The iPhone app
+ignores `when` for now.
 
 Keep it to a few big shapes and short labels, and check every number against the
 problem. Then run `python3 web/build.py` and `node --test web/tests/`: the tests

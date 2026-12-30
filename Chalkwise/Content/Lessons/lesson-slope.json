@@ -26,6 +26,7 @@
             },
             {
               "say": "Here are two points on a line, and the line through them.",
+              "when": {"write": [["first", "two points"], ["line", "the line through"]]},
               "write": {
                 "graph": {
                   "xRange": [
@@ -89,6 +90,7 @@
           "beats": [
             {
               "say": "First: how far does the line go up between the points? That's called the rise. We subtract the y values: 6 minus 2.",
+              "when": {"write": [["rise", "the rise"], ["6", "6 minus 2"]], "draw2": "6 minus 2", "draw3": [[0, "how far"], [1, "6 minus 2"]]},
               "write": {
                 "math": "6 − 2 = 4",
                 "label": "rise",
@@ -123,6 +125,7 @@
           "beats": [
             {
               "say": "Next: how far does it go to the right? That's the run. We subtract the x values, in the same order: 3 minus 1.",
+              "when": {"write": [["run", "the run"], ["3", "3 minus 1"]], "draw2": "3 minus 1", "draw3": [[0, "how far"], [1, "3 minus 1"]]},
               "write": {
                 "math": "3 − 1 = 2",
                 "label": "run",
@@ -157,12 +160,14 @@
           "beats": [
             {
               "say": "Slope is rise over run. The line goes up 4 for every 2 across.",
+              "when": {"write": [["4", "up 4"], ["/", "for every 2"]]},
               "write": {
                 "math": "m = {4}/{2}"
               }
             },
             {
               "say": "4 divided by 2 is 2. So the slope is 2: for every 1 step to the right, the line goes up 2.",
+              "when": {"write": [["2", "is 2"]], "draw": [[0, "for every 1 step"], [2, "goes up 2"]], "draw2": "for every 1 step", "draw3": "for every 1 step"},
               "write": {
                 "answer": "m = 2",
                 "id": "ans"
@@ -226,6 +231,7 @@
           "beats": [
             {
               "say": "The rule: slope is the change in y, divided by the change in x.",
+              "when": {"write": [["m", "slope"], ["y₂", "the change in y"], ["/", "divided by"]]},
               "write": {
                 "rule": "m = {y₂ − y₁}/{x₂ − x₁}",
                 "id": "formula"
@@ -238,6 +244,7 @@
             },
             {
               "say": "Why does this work? A straight line is equally steep everywhere. So any two points on it give the same answer.",
+              "when": {"write": "any two points", "draw": [[0, "A straight line"], [1, "equally steep"], [9, "the same answer"]], "draw2": [[0, "A straight line"], [3, "equally steep"], [11, "the same answer"]], "draw3": "A straight line"},
               "write": {
                 "note": "Any two points on a line give the same slope"
               },
@@ -287,6 +294,7 @@
             },
             {
               "say": "Picture two lines with the same run. The one that rises more is steeper, so its slope is a bigger number.",
+              "when": {"draw2": [[3, "The one that rises"], [5, "is steeper"]], "draw3": [[2, "The one that rises"], [4, "is steeper"]]},
               "draw": {
                 "size": [640, 340],
                 "alt": "Two lines with run 2. The steep one rises 4, so m is 2. The gentle one rises 1, so m is one half.",
@@ -331,12 +339,14 @@
             },
             {
               "say": "Just be consistent. If you start with the second point's y on top, start with the second point's x on the bottom.",
+              "when": {"write": [["Same", "Just be consistent"], ["on top", "on top"], ["and bottom", "on the bottom"]]},
               "write": {
                 "note": "Same order on top and bottom"
               }
             },
             {
               "say": "A positive slope goes uphill from left to right. A negative slope goes downhill.",
+              "when": {"write": [["m > 0", "positive slope"], ["uphill", "goes uphill"], ["m < 0", "negative slope"], ["downhill", "goes downhill"]], "draw3": [[0, "goes uphill"], [2, "goes downhill"]]},
               "write": {
                 "text": "m > 0: uphill      m < 0: downhill",
                 "id": "signs"
@@ -378,6 +388,7 @@
           "beats": [
             {
               "say": "Let's find the slope through negative 2, 5 and 4, 2.",
+              "when": {"write": [["Points", "the slope"], ["(−2", "negative 2"], ["and", "and 4"]]},
               "write": {
                 "text": "Points: (−2, 5) and (4, 2)"
               }
@@ -447,6 +458,7 @@
           "beats": [
             {
               "say": "Use the rule: second point minus first point, on top and on bottom.",
+              "when": {"write": [["2", "second point"], ["/", "on top"], ["4", "on bottom"]]},
               "write": {
                 "math": "m = {2 − 5}/{4 − (−2)}",
                 "id": "setup"
@@ -465,6 +477,7 @@
           "beats": [
             {
               "say": "On top, 2 minus 5 is negative 3: the line goes down 3.",
+              "when": {"write": [["2", "2 minus 5"], ["= −3", "is negative 3"]], "draw2": "the line goes", "draw3": "the line goes"},
               "write": {
                 "math": "2 − 5 = −3",
                 "label": "rise",
@@ -493,6 +506,7 @@
             },
             {
               "say": "On the bottom, subtracting a negative is the same as adding. So 4 minus negative 2 is 4 plus 2, which is 6.",
+              "when": {"write": [["= 4 + 2", "is 4 plus 2"], ["= 6", "which is 6"]], "mark": "the same as adding", "draw2": "which is 6", "draw3": "which is 6"},
               "write": {
                 "math": "4 − (−2) = 4 + 2 = 6",
                 "label": "run",
@@ -520,6 +534,7 @@
             },
             {
               "say": "So the slope is negative 3 over 6.",
+              "when": {"write": [["−3", "negative 3"], ["/", "over 6"]]},
               "write": {
                 "math": "m = {−3}/{6}"
               }
@@ -533,6 +548,7 @@
           "beats": [
             {
               "say": "Both 3 and 6 divide by 3, so negative 3 over 6 simplifies to negative one half.",
+              "when": {"write": [["m", "negative 3 over 6"], ["−", "negative one half"]]},
               "write": {
                 "answer": "m = −{1}/{2}",
                 "id": "ans"
@@ -545,6 +561,7 @@
             },
             {
               "say": "Negative, just as we expected: the line goes down 1 for every 2 steps to the right.",
+              "when": {"draw": "the line goes", "draw2": "the line goes", "draw3": "the line goes"},
               "write": {
                 "note": "Negative slope: downhill"
               },
@@ -628,12 +645,14 @@
           "beats": [
             {
               "say": "Sometimes a line is given as an equation instead of two points. Here's one.",
+              "when": {"write": "an equation"},
               "write": {
                 "math": "2x + 3y = 12"
               }
             },
             {
               "say": "The trick is to rearrange it into the form y equals m x plus b. Then the number in front of x is the slope.",
+              "when": {"write": [["y", "y equals m x"]]},
               "speech": "The trick is to rearrange it into the form, y equals m x, plus b. Then the number in front of x is the slope.",
               "write": {
                 "text": "Goal:  y = mx + b",
@@ -653,12 +672,14 @@
           "beats": [
             {
               "say": "First, get the y term alone. Subtract 2x from both sides.",
+              "when": {"write": [["− 2x", "Subtract 2x"], ["=", "both sides"]]},
               "write": {
                 "math": "2x + 3y − 2x = 12 − 2x"
               }
             },
             {
               "say": "On the left, the 2x's cancel. On the right, we put the x term first, to match y equals m x plus b.",
+              "when": {"write": [["3y", "cancel"], ["= −2x", "the x term first"], ["+ 12", "to match"]]},
               "speech": "On the left, the 2 x's cancel. On the right, we put the x term first, to match, y equals m x, plus b.",
               "write": {
                 "math": "3y = −2x + 12",
@@ -678,6 +699,7 @@
           "beats": [
             {
               "say": "Now y is multiplied by 3, so we divide every term by 3.",
+              "when": {"write": [["y", "y is multiplied"], ["=", "we divide"]]},
               "write": {
                 "math": "y = {−2x}/{3} + {12}/{3}",
                 "id": "divide"
@@ -690,6 +712,7 @@
             },
             {
               "say": "12 divided by 3 is 4.",
+              "when": {"write": [["+ 4", "is 4"]]},
               "write": {
                 "math": "y = −{2}/{3}x + 4"
               },
@@ -712,6 +735,7 @@
           "beats": [
             {
               "say": "Now it matches y equals m x plus b. The number in front of x is negative two thirds, so that's the slope.",
+              "when": {"write": [["m", "The number in front"], ["−", "negative two thirds"]], "draw2": "that's the slope"},
               "speech": "Now it matches, y equals m x, plus b. The number in front of x is negative two thirds, so that's the slope.",
               "write": {
                 "answer": "m = −{2}/{3}",
@@ -740,6 +764,7 @@
           "beats": [
             {
               "say": "Let's double-check with two points. When x is 0, y is 4. When x is 6, y is 0.",
+              "when": {"write": [["first", "When x is 0"], ["second", "When x is 6"]], "draw2": "When x is 0", "draw3": [[4, "When x is 0"], [6, "When x is 6"]]},
               "write": {
                 "graph": {
                   "xRange": [
@@ -789,6 +814,7 @@
             },
             {
               "say": "Rise over run: 0 minus 4, over 6 minus 0. That's negative 4 over 6, which is negative two thirds. It matches.",
+              "when": {"write": [["0 − 4", "0 minus 4"], ["/", "over 6 minus 0"], ["= −4", "negative 4 over 6"], ["= −2", "negative two thirds"]], "mark": "It matches", "draw3": "That's negative 4"},
               "write": {
                 "math": "m = {0 − 4}/{6 − 0} = −{4}/{6} = −{2}/{3}",
                 "id": "chk"

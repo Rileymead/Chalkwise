@@ -12,7 +12,8 @@ Run, from anywhere:
     python web/tools/make_voice.py /path/to/model-folder           # record only new lines
     python web/tools/make_voice.py /path/to/model-folder --force   # record everything again
 
-Writes web/audio/man/<key>.mp3, web/audio/woman/<key>.mp3 and web/voice.json.
+Writes web/audio/man/<key>.mp3, web/audio/woman/<key>.mp3 and web/voice.json
+(the length of every recording, and where the voice pauses in it).
 The key comes from the exact text of the line, so a changed line gets a new file.
 If you change a voice, a speed, say_as() or the sound settings, use --force:
 files that already exist are otherwise left as they are.
@@ -146,6 +147,59 @@ def seconds(path):
     return round(len(samples) / 4 / RATE, 2)
 
 
+# ---------- where the voice pauses, so the pen can keep up with it ----------
+
+SILENT = 10 ** (-42 / 20)
+
+
+def silences(audio):
+    """Silences of 0.17 seconds or more inside the line: [(from, to), ...] in seconds."""
+    step = RATE // 100
+    quiet = np.sqrt(np.convolve(audio**2, np.ones(2 * step) / (2 * step), "same")[::step]) < SILENT
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], quiet.astype(int), [0]])))
+    found = [(a / 100, b / 100) for a, b in zip(edges[::2], edges[1::2]) if b - a >= 17]
+    return [(a, b) for a, b in found if a > 0.25 and b < len(audio) / RATE - 0.05]
+
+
+def pauses(line, path):
+    """Match the silences with the punctuation of the line: [[character, from, to], ...].
+
+    Some marks have no pause and some pauses have no mark. Of all the ways to pair
+    them up, in order, take the one where the voice speaks at the most even pace.
+    """
+    samples = np.frombuffer(ffmpeg(["-i", str(path), *RAW, "-"]).stdout, np.float32)
+    gaps, length = silences(samples), len(samples) / RATE
+    marks = [i for i, ch in enumerate(line) if ch in ",.;:?!" and i < len(line) - 1]
+    # how much there is to say before each character: a digit is a whole word
+    said = np.concatenate([[0], np.cumsum([4 if c.isdigit() else c.isalpha() or c == " " for c in line])])
+    pace = (length - 0.3 - sum(b - a for a, b in gaps)) / said[-1]
+
+    best = {(-1, -1): (0.0, None)}  # (mark, gap) paired last -> cost so far, the pair before it
+    def cost(before, mark, gap):
+        m, g = before
+        start, second = (said[m + 1], gaps[g][1]) if m >= 0 else (0, 0.1)
+        last = mark is None
+        until, now = (said[-1], length - 0.2) if last else (said[mark], gaps[gap][0])
+        skipped_gaps = gaps[g + 1 : len(gaps) if last else gap]
+        skipped_marks = [line[i] for i in marks if i > m and (last or i < mark)]
+        expected, took = (until - start) * pace, now - second - sum(b - a for a, b in skipped_gaps)
+        total = (took - expected) ** 2 / (0.05 + 0.1 * expected)
+        total += sum(4 * (b - a) for a, b in skipped_gaps) + sum(0.1 if c == "," else 1.0 for c in skipped_marks)
+        if not last and line[mark] in ".?!" and gaps[gap][1] - gaps[gap][0] < 0.3:
+            total += 0.4
+        return total
+    for gap in range(len(gaps)):
+        for mark in marks:
+            options = [(best[b][0] + cost(b, mark, gap), b) for b in list(best) if b[0] < mark and b[1] < gap]
+            best[(mark, gap)] = min(options)
+    at = min((c + cost(b, None, None), b) for b, (c, _) in best.items())[1]
+    out = []
+    while at != (-1, -1):
+        out.append([at[0], *(round(t, 2) for t in gaps[at[1]])])
+        at = best[at][1]
+    return out[::-1]
+
+
 # ---------- recording, in several processes ----------
 
 model = None  # each worker process loads its own copy
@@ -207,6 +261,7 @@ def main():
     entries = []
     for line in lines:
         info = {"file": key_for(line), **{v: seconds(mp3_path(v, line)) for v in VOICES}}
+        info["pauses"] = {v: pauses(line, mp3_path(v, line)) for v in VOICES}
         entries.append(f"    {json.dumps(line, ensure_ascii=False)}: {json.dumps(info)}")
     names = json.dumps({v: name for v, (name, _) in VOICES.items()})
     text = f'{{\n  "voices": {names},\n  "lines": {{\n' + ",\n".join(entries) + "\n  }\n}\n"

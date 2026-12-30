@@ -7,7 +7,8 @@ import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
 import {mkdirSync, readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-const {chromium} = createRequire(import.meta.url)('playwright');
+const require = createRequire(import.meta.url), {chromium} = require('playwright');
+const Ink = require('../ink.js');
 
 const PAGE = new URL('../index.html', import.meta.url).href;
 const args = process.argv.slice(2), partAt = args.indexOf('--part');
@@ -66,6 +67,9 @@ async function playToEnd(page, during = async () => {}) {
   throw new Error('the part never finished');
 }
 
+// At double speed the pen may end a moment after the voice, but not more than 2 seconds.
+const penDone = page => page.waitForFunction(() => [...document.querySelectorAll('#strokes path')].every(p => p.getAttribute('visibility') === 'visible' && !p.hasAttribute('stroke-dasharray')), null, {timeout: 2000}).catch(() => {});
+
 const jobs = [];
 const check = (name, body) => jobs.push({name, body});
 
@@ -83,8 +87,7 @@ LESSONS.forEach((lesson, l) => { for (let part = 0; part < 4; part++) for (let l
     // Execute
     if (part) { await page.click(`#tabs [data-seg="${part}"]`); await page.waitForTimeout(2600); }
     await playToEnd(page, async () => { const gap = await penGap(page); if (gap != null) { samples++; worstGap = Math.max(worstGap, gap); } });
-    // At double speed the pen may end a moment after the voice, but not more than 2 seconds.
-    await page.waitForFunction(() => [...document.querySelectorAll('#strokes path')].every(p => p.getAttribute('visibility') === 'visible' && !p.hasAttribute('stroke-dasharray')), null, {timeout: 2000}).catch(() => {});
+    await penDone(page);
     const seen = await board(page);
     if (SHOTS) await page.screenshot({path: `${SHOTS}/${lesson}-${part + 1}-look${look + 1}-${label.replace(' ', '-')}.png`});
 
@@ -162,6 +165,7 @@ check('without the recordings the lesson still plays', async () => {
 
   // Execute
   await playToEnd(page);
+  await penDone(page);
   const seen = await board(page);
 
   // Test
@@ -349,6 +353,42 @@ check('lines stay thick enough on a phone', async () => {
   // Test
   assert.ok(widths.length > 20, 'there are lines to measure');
   assert.ok(Math.min(...widths) >= 1.3, `the thinnest line is ${Math.min(...widths).toFixed(2)} px`);
+
+  // Teardown
+  await page.context().close();
+});
+
+check('the pen writes each part when the tutor says it', async () => {
+  // Setup: the note "Built: × 2, then + 3. Undo: − 3, then ÷ 2" of the first rule. first[i] is the first stroke of its i-th part
+  Ink.setFont(JSON.parse(readFileSync(new URL('../font.json', import.meta.url))));
+  const segment = JSON.parse(readFileSync(new URL('../../Chalkwise/Content/Lessons/lesson-linear-equations.json', import.meta.url))).segments.find(g => g.id === 'rule');
+  const {say, when} = segment.steps[0].beats[3], line = Ink.layoutSegment(segment, {w: 1780, h: 1000, portrait: false, look: 0, take: 0}).items.find(i => i.id === 'rule-0-3');
+  let char = 0;
+  const parts = when.write.map(([part, words]) => {
+    char = line.layout.plain.indexOf(part, char) + 1;
+    return {part, words, first: Ink.path(line.ink.strokes.find(s => s.at >= char - 1))};
+  });
+  const page = await open(browser, {hash: 'linear-equations'});
+  await page.click('[data-seg="1"]');
+
+  // Execute: note how much of the sentence was said when each part appeared
+  const said = await page.evaluate(([parts, sentence]) => new Promise(resolve => {
+    const seen = {}, began = performance.now();
+    (function look() {
+      const sub = document.getElementById('sub'), now = sub?.textContent === sentence ? sub.textContent.length - (sub.querySelector('em')?.textContent.length || 0) : -1;
+      for (const {part, first} of parts) if (!(part in seen) && document.querySelector(`#strokes path[d="${first}"]`)?.getAttribute('visibility') === 'visible') seen[part] = now;
+      Object.keys(seen).length === parts.length || performance.now() - began > 40000 ? resolve(seen) : requestAnimationFrame(look);
+    })();
+  }), [parts, say]);
+
+  // Test
+  let from = 0;
+  for (const {part, words} of parts) {
+    from = say.indexOf(words, from);
+    assert.ok(said[part] > from, `"${part}" was written before the tutor said "${words}"`);
+    assert.ok(said[part] < from + 45, `"${part}" was written long after the tutor said "${words}"`);
+  }
+  assert.deepEqual(page.errors, []);
 
   // Teardown
   await page.context().close();

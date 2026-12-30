@@ -51,6 +51,7 @@
             },
             {
               "say": "We want to write this as two groups in parentheses, multiplied together.",
+              "when": {"write": "two groups"},
               "write": {
                 "text": "(x + __)(x + __)"
               },
@@ -75,6 +76,7 @@
           "beats": [
             {
               "say": "Here's the key idea. When you multiply x plus p by x plus q, the two numbers multiply to give the last number, and add to give the middle number.",
+              "when": {"write": [["p × q", "the two numbers multiply"], ["and", "and add"]], "draw2": [[2, "multiply to give"], [3, "add to give"]]},
               "write": {
                 "note": "p × q = 6   and   p + q = 5",
                 "id": "need"
@@ -105,6 +107,7 @@
             },
             {
               "say": "So we need two numbers that multiply to 6 and add to 5.",
+              "when": {"draw2": [[0, "multiply to 6"], [1, "add to 5"]]},
               "draw2": {
                 "into": "bx",
                 "alt": "6 is written on top of the X and 5 below it.",
@@ -135,6 +138,7 @@
           "beats": [
             {
               "say": "Let's try pairs that multiply to 6. First, 1 and 6. They add to 7, not 5.",
+              "when": {"write": [["1", "1 and 6"], ["= 7", "add to 7"]], "mark": "not 5", "draw2": [[0, "1 and 6"], [1, "add to 7"], [2, "not 5"]]},
               "write": {
                 "math": "1 + 6 = 7",
                 "id": "try1"
@@ -159,6 +163,7 @@
             },
             {
               "say": "Next, 2 and 3. 2 times 3 is 6, and 2 plus 3 is 5. That's our pair!",
+              "when": {"write": [["2", "2 and 3"], ["= 5", "is 5"]], "mark": "our pair", "draw2": [[0, "2 and 3"], [2, "our pair"]], "draw3": "2 times 3"},
               "write": {
                 "math": "2 + 3 = 5",
                 "id": "try2"
@@ -204,6 +209,7 @@
           "beats": [
             {
               "say": "So the numbers are 2 and 3. They go into the blanks.",
+              "when": {"write": "2 and 3", "draw": "into the blanks", "draw3": "into the blanks"},
               "write": {
                 "answer": "(x + 2)(x + 3)",
                 "id": "ans"
@@ -247,6 +253,7 @@
           "beats": [
             {
               "say": "We check by multiplying back out. x times x is x², x times 3 is 3x, 2 times x is 2x, and 2 times 3 is 6.",
+              "when": {"write": [["x²", "is x²"], ["+ 3x", "is 3x"], ["+ 2x", "is 2x"], ["+ 6", "is 6"]], "draw": [[0, "is x²"], [1, "is 3x"], [2, "is 2x"], [3, "is 6"]]},
               "write": {
                 "math": "x² + 3x + 2x + 6"
               },
@@ -263,6 +270,7 @@
             },
             {
               "say": "3x plus 2x is 5x. We're back to exactly what we started with, so the factoring is right.",
+              "when": {"write": [["+ 5x", "is 5x"]], "mark": "exactly what", "draw": [[0, "3x"], [1, "2x"], [2, "is 5x"]], "draw2": "is 5x", "draw3": "exactly what", "doodle": "is right"},
               "write": {
                 "math": "x² + 5x + 6",
                 "id": "chk"
@@ -348,6 +356,7 @@
             },
             {
               "say": "where p times q is c, the last number, and p plus q is b, the middle number.",
+              "when": {"write": [["p × q", "p times q"], ["and", "and p plus q"]], "draw": [[4, "p times q"], [5, "p plus q"]], "draw3": [[0, "p times q"], [2, "p plus q"]]},
               "write": {
                 "note": "p × q = c   and   p + q = b",
                 "id": "pq"
@@ -391,6 +400,7 @@
             },
             {
               "say": "Why? Multiply out x plus p, times x plus q. You get x², then p x plus q x, which is p plus q, times x, and finally p times q.",
+              "when": {"write": [["(x + p)", "x plus p"], ["(x + q)", "x plus q"], ["= x²", "You get x²"], ["+ (p", "which is p plus q"], ["+ pq", "finally p times q"]], "draw": [[0, "Multiply out"], [7, "You get x²"], [8, "then p x"], [9, "q x"], [10, "finally"]], "draw2": [[0, "Multiply out"], [4, "You get x²"], [5, "then p x"], [7, "finally"]], "draw3": "finally"},
               "speech": "Why? Multiply out, x plus p, times x plus q. You get x squared, then p x plus q x, which is p plus q, times x. And finally, p times q.",
               "write": {
                 "text": "(x + p)(x + q) = x² + (p + q)x + pq"
@@ -437,6 +447,7 @@
             },
             {
               "say": "So the middle number is always the sum, and the last number is always the product. Find those two numbers, and you've factored it.",
+              "when": {"write": "Find those two", "draw2": [[0, "the middle number"], [1, "the last number"]], "draw3": "Find those two"},
               "write": {
                 "note": "Tip: if c is negative, one number is negative",
                 "id": "tip"
@@ -507,6 +518,7 @@
             },
             {
               "say": "The middle number is negative 1, because minus x means minus 1 x. The last number is negative 12.",
+              "when": {"write": "minus x means", "draw": [[3, "The last number"]]},
               "write": {
                 "note": "Need: p × q = −12   and   p + q = −1"
               },
@@ -544,6 +556,7 @@
           "beats": [
             {
               "say": "The product is negative. A negative times a positive is negative, so one number must be positive and the other negative.",
+              "when": {"write": [["One positive", "one number"], ["one negative", "the other negative"]], "draw2": "one number", "draw3": "A negative times"},
               "write": {
                 "note": "One positive, one negative",
                 "id": "signs"
@@ -578,6 +591,7 @@
           "beats": [
             {
               "say": "Pairs that multiply to 12 are 1 and 12, 2 and 6, and 3 and 4. We need a sum of negative 1, so we want two numbers just 1 apart: 3 and 4.",
+              "when": {"write": [["1 & 12", "1 and 12"], ["2 & 6", "2 and 6"], ["3 & 4", "3 and 4"]], "draw2": [[0, "1 and 12"], [3, "2 and 6"], [6, "3 and 4"]]},
               "write": {
                 "text": "1 & 12     2 & 6     3 & 4",
                 "id": "pairs"
@@ -605,6 +619,7 @@
             },
             {
               "say": "The sum is negative, so the bigger one, 4, gets the minus sign. Negative 4 times 3 is negative 12.",
+              "when": {"write": [["−4", "Negative 4"], ["= −12", "is negative 12"]], "draw": "gets the minus sign", "draw2": "gets the minus sign"},
               "write": {
                 "math": "−4 · 3 = −12"
               },
@@ -630,6 +645,7 @@
             },
             {
               "say": "And negative 4 plus 3 is negative 1. Both conditions work.",
+              "when": {"write": [["= −1", "is negative 1"]], "mark": "Both conditions", "draw2": "is negative 1"},
               "write": {
                 "math": "−4 + 3 = −1",
                 "id": "sum"
@@ -681,6 +697,7 @@
           "beats": [
             {
               "say": "Check by multiplying out: x², plus 3x, minus 4x, minus 12.",
+              "when": {"write": [["x²", "x²"], ["+ 3x", "plus 3x"], ["− 4x", "minus 4x"], ["− 12", "minus 12"]], "draw3": [[0, "x²"], [1, "minus 4x"], [3, "minus 12"]]},
               "write": {
                 "math": "x² + 3x − 4x − 12"
               },
@@ -697,6 +714,7 @@
             },
             {
               "say": "3x minus 4x is negative x. That matches what we started with.",
+              "when": {"write": [["− x", "is negative x"]], "mark": "That matches", "draw3": [[2, "is negative x"]]},
               "write": {
                 "math": "x² − x − 12",
                 "id": "chk"
@@ -773,6 +791,7 @@
             },
             {
               "say": "We call the numbers a, b and c: a is 2, b is 7, and c is 3.",
+              "when": {"write": [["a =", "a is 2"], ["b =", "b is 7"], ["c =", "c is 3"]]},
               "write": {
                 "note": "a = 2,  b = 7,  c = 3"
               },
@@ -810,6 +829,7 @@
           "beats": [
             {
               "say": "Multiply a times c. 2 times 3 is 6.",
+              "when": {"write": [["2", "2 times 3"], ["= 6", "is 6"]], "draw2": [[0, "a times c"], [1, "is 6"]]},
               "write": {
                 "math": "2 · 3 = 6",
                 "label": "a · c",
@@ -831,6 +851,7 @@
             },
             {
               "say": "Now find two numbers that multiply to 6 and add to b, which is 7. 6 and 1 work: 6 times 1 is 6, and 6 plus 1 is 7.",
+              "when": {"write": [["6", "6 and 1 work"], ["= 7", "is 7"]], "draw2": [[0, "which is 7"], [2, "6 and 1 work"]]},
               "write": {
                 "math": "6 + 1 = 7"
               },
@@ -854,6 +875,7 @@
           "beats": [
             {
               "say": "Here's the trick. We use 6 and 1 to split the middle term, 7x, into 6x plus x.",
+              "when": {"write": [["2x²", "We use 6"], ["+ 6x", "into 6x"], ["+ x", "plus x"]], "draw2": [[0, "We use 6"], [4, "into 6x"]], "draw3": "into 6x"},
               "write": {
                 "math": "2x² + 6x + x + 3",
                 "id": "split"
@@ -908,6 +930,7 @@
           "beats": [
             {
               "say": "Group the first two terms and the last two terms. From 2x² plus 6x, we can take out 2x. From x plus 3, we take out 1.",
+              "when": {"write": [["2x(", "take out 2x"], ["+ 1(", "take out 1"]], "draw": [[0, "take out 2x"], [1, "take out 1"]], "draw3": [[15, "take out 2x"], [16, "take out 1"]]},
               "write": {
                 "math": "2x(x + 3) + 1(x + 3)",
                 "id": "grp"
@@ -958,6 +981,7 @@
           "beats": [
             {
               "say": "Both groups contain x plus 3. We take that out too, and what's left is 2x plus 1.",
+              "when": {"mark": "x plus 3", "write": "We take that out", "draw": "We take that out", "draw3": "We take that out"},
               "write": {
                 "answer": "(2x + 1)(x + 3)",
                 "id": "ans"
@@ -993,12 +1017,14 @@
           "beats": [
             {
               "say": "Check by multiplying out. 2x times x is 2x², 2x times 3 is 6x, 1 times x is x, and 1 times 3 is 3.",
+              "when": {"write": [["2x²", "is 2x²"], ["+ 6x", "is 6x"], ["+ x", "is x"], ["+ 3", "is 3"]]},
               "write": {
                 "math": "2x² + 6x + x + 3"
               }
             },
             {
               "say": "6x plus x is 7x. It matches what we started with.",
+              "when": {"write": [["+ 7x", "is 7x"]], "mark": "It matches", "draw2": "is 7x", "draw3": "It matches"},
               "write": {
                 "math": "2x² + 7x + 3",
                 "id": "chk"

@@ -340,12 +340,15 @@ var Ink = (() => {
     const bar = {pts: [side, axis + wobble() * 8 * u, middle, axis + wobble() * 8 * u, side + barW, axis + wobble() * 8 * u], ...style};
     return {space: false, plain: `${top.plain}/${bottom.plain}`, advance: barW + 2 * side,
       up: topInk.h + gap - axis + 40 * u, down: bottomInk.h + gap + axis + 40 * u,
-      strokes: [...top.strokes, bar, ...bottom.strokes], boxes: [...top.boxes, bounds([bar]), ...bottom.boxes]};
+      strokes: [...top.strokes, {...bar, at: top.plain.length}, ...bottom.strokes.map(s => ({...s, at: top.plain.length + 1 + s.at}))], boxes: [...top.boxes, bounds([bar]), ...bottom.boxes]};
   }
 
   function layoutText(markup, {size, maxWidth = Infinity, color = 'ink', width = penWidth(size), seed = markup, hang = 0}) {
     const u = size / 1000, style = {color, width}, slack = 60 * u;   // slack: ink may lean out past its advance
     const pieces = parse(String(markup)).map((p, i) => p.top == null ? characterPiece(p, size, style, seed + ':' + i) : fractionPiece(p, size, style, seed + ':' + i));
+
+    let chars = 0;
+    for (const p of pieces) { p.at = chars; chars += p.plain.length; }
 
     // Place the pieces line by line. p.x is where each one goes.
     const rows = [];
@@ -387,7 +390,7 @@ var Ink = (() => {
       const up = Math.max(BASELINE * u, ...row.pieces.map(p => p.up - p.dy)), down = Math.max((BOTTOM - BASELINE) * u, ...row.pieces.map(p => p.down + p.dy));
       const baseline = out.h + up;
       for (const p of row.pieces) {
-        out.strokes.push(...translate(p.strokes, p.x, baseline + p.dy));
+        out.strokes.push(...translate(p.strokes, p.x, baseline + p.dy).map(s => ({...s, at: p.at + (s.at || 0)})));   // at: which character it belongs to
         for (const b of p.boxes) out.boxes.push(moveBox(p.collapsed ? {...b, x: 0, w: 0} : b, p.x, baseline + p.dy));
         if (!p.collapsed) out.w = Math.max(out.w, p.x + p.advance);
       }
@@ -495,6 +498,7 @@ var Ink = (() => {
     return [pts[last], pts[last + 1]];
   }
 
+  const TINY = 1e-6;   // rounding errors: a pen that stops between two strokes must not leave a dot
   function at(ink, p) {
     const {strokes, starts, ends, total} = ink, n = strokes.length;
     if (!n) return {done: 0, partial: 0, pen: null, down: false};
@@ -502,12 +506,12 @@ var Ink = (() => {
     if (p >= 1) return {done: n, partial: 0, pen: pointAt(strokes[n - 1], 1), down: false};
     const here = p * total;
     let i = 0, hi = n - 1;                      // find the first stroke that isn't finished
-    while (i < hi) { const mid = (i + hi) >> 1; if (ends[mid] <= here) i = mid + 1; else hi = mid; }
+    while (i < hi) { const mid = (i + hi) >> 1; if (ends[mid] <= here + TINY) i = mid + 1; else hi = mid; }
     if (here < starts[i]) {                     // in the air, on the way to stroke i
       const from = pointAt(strokes[i - 1], 1), to = pointAt(strokes[i], 0), t = (here - ends[i - 1]) / (starts[i] - ends[i - 1]);
       return {done: i, partial: 0, pen: [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t], down: false};
     }
-    const partial = Math.min(1, (here - starts[i]) / (ends[i] - starts[i]));
+    const partial = here - starts[i] < TINY ? 0 : Math.min(1, (here - starts[i]) / (ends[i] - starts[i]));
     return {done: i, partial, pen: pointAt(strokes[i], partial), down: true};
   }
 
@@ -539,7 +543,7 @@ var Ink = (() => {
     const padX = 26, padY = 13, caption = move(layoutText('The rule', {size: size * fs * 0.6, color: 'red', seed: id + 'caption'}), padX, padY);
     const body = move(layoutText(write.rule, {...opts, maxWidth: room - 2 * padX}), padX, padY + caption.h + 6);
     const box = {x: 0, y: 0, w: Math.max(body.w, caption.w) + 2 * padX, h: body.y + body.h + padY};
-    return {layout: body, box, strokes: [...caption.strokes, ...body.strokes, ...frame(box, id + 'frame')]};
+    return {layout: body, box, strokes: [...caption.strokes.map(s => ({...s, at: null})), ...body.strokes, ...frame(box, id + 'frame')]};
     function finish(layout) { return {layout, box: {x: 0, y: 0, w: layout.w, h: layout.h}, strokes: layout.strokes}; }
   }
 
@@ -611,7 +615,7 @@ var Ink = (() => {
     const coordinates = graph.points.map(q => label(`(${number(q.x)}, ${number(q.y)})`, [X(q.x), Y(q.y)], 'blue', slope < 0 ? [[1, -1], [-1, 1], ...AROUND] : AROUND));
 
     // 1. Axes with arrowheads, a tick at every whole number and a number at every second one.
-    const strokes = [], grey = 'muted', head = U * 0.22;
+    const strokes = [], name = (part, list) => list.map(s => ({...s, at: part})), grey = 'muted', head = U * 0.22;
     strokes.push(line(...xAxis, grey, 3), {pts: [xAxis[1][0] - head, xAxis[1][1] - head * 0.7, ...xAxis[1], xAxis[1][0] - head, xAxis[1][1] + head * 0.7], color: grey, width: 3});
     strokes.push(line(yAxis[0], yAxis[1], grey, 3), {pts: [yAxis[1][0] - head * 0.7, yAxis[1][1] + head, ...yAxis[1], yAxis[1][0] + head * 0.7, yAxis[1][1] + head], color: grey, width: 3});
     const onPoint = (x, y) => graph.points.some(q => q.x === x && q.y === y);
@@ -626,15 +630,15 @@ var Ink = (() => {
       if (y % 2 === 0 && !onPoint(ay, y)) strokes.push(...label(number(y), [X(ay) - 2, Y(y)], grey, [[-1, 0], [-1, 0.8], [-1, -0.8], [1, 0.8], [1, -0.8]], 0.8, true));
     }
     // 2. The points: a fat dot and its coordinates.
-    graph.points.forEach((q, i) => strokes.push({pts: loop(X(q.x), Y(q.y), 4, 4, wobble), color: 'blue', width: 9}, ...coordinates[i]));
+    graph.points.forEach((q, i) => strokes.push(...name(i ? 'second' : 'first', [{pts: loop(X(q.x), Y(q.y), 4, 4, wobble), color: 'blue', width: 9}, ...coordinates[i]])));
     // 3. The line through them.
-    if (through) strokes.push(line(...through, 'ink', 5));
+    if (through) strokes.push(...name('line', [line(...through, 'ink', 5)]));
     // 4. Run (across), then rise (up or down), each with its size.
     if (steps) {
-      strokes.push(...dashed([X(a.x), Y(a.y)], corner, 'red'));
-      strokes.push(...label('run ' + number(b.x - a.x), [(X(a.x) + corner[0]) / 2, corner[1]], 'red', slope < 0 ? [[0, -1], [0, 1]] : [[0, 1], [0, -1]]));
-      strokes.push(...dashed(corner, [X(b.x), Y(b.y)], 'red'));
-      strokes.push(...label('rise ' + number(b.y - a.y), [corner[0], (corner[1] + Y(b.y)) / 2], 'red', [[1, 0], [-1, 0]]));
+      strokes.push(...name('run', dashed([X(a.x), Y(a.y)], corner, 'red')));
+      strokes.push(...name('run', label('run ' + number(b.x - a.x), [(X(a.x) + corner[0]) / 2, corner[1]], 'red', slope < 0 ? [[0, -1], [0, 1]] : [[0, 1], [0, -1]])));
+      strokes.push(...name('rise', dashed(corner, [X(b.x), Y(b.y)], 'red')));
+      strokes.push(...name('rise', label('rise ' + number(b.y - a.y), [corner[0], (corner[1] + Y(b.y)) / 2], 'red', [[1, 0], [-1, 0]])));
     }
     return strokes;
   }
@@ -703,6 +707,7 @@ var Ink = (() => {
     const k = box.w / draw.size[0], strokes = [], width = Math.max(3, SKETCH_LINE * Math.min(1, k));
     const place = ([x, y]) => [box.x + x * k, box.y + y * k];
     draw.shapes.forEach((shape, n) => {
+      const first = strokes.length;
       const kind = SHAPES.find(s => shape[s] != null), v = shape[kind], color = shape.color || 'ink', wobble = wobbler(`${seed}:${n}`);
       const add = (pts, w = width) => { for (const p of shape.dashed ? dashes(pts) : [pts]) strokes.push({pts: p, color, width: w}); };
       // One side from a to b. It bends a little, more so when it is long.
@@ -749,6 +754,7 @@ var Ink = (() => {
         if (shape.both) head([pts[back], pts[back + 1]], [pts[0], pts[1]]);
       }
       if (shape.hatch && outline) for (const pts of hatching(outline, HATCH_GAP * k)) strokes.push({pts, color, width: width * 0.6});
+      for (let i = first; i < strokes.length; i++) strokes[i].at = n;
     });
     return strokes;
   }

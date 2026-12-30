@@ -172,6 +172,7 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 <script type="application/json" id="voices">__VOICE__</script>
 <script>__INK__</script>
 <script>__SPEECH__</script>
+<script>__TIMING__</script>
 <script>
 {
 const DATA = JSON.parse(document.getElementById('data').textContent);
@@ -206,10 +207,13 @@ const {spoken} = Speech, DEFAULT_PROMPT = Speech.PROMPT;
 
 /* ---------- Narrators ---------- */
 // Everything the tutor says is recorded in two voices, one small file per line (see web/tools/make_voice.py).
-// RECORDED.lines["the exact words"] = {file, man: seconds, woman: seconds}
+// RECORDED.lines["the exact words"] = {file, man: seconds, woman: seconds, pauses: {man: [...], woman: [...]}}
 const RECORDED = JSON.parse($('voices').textContent);
 // How long a line takes at normal speed. Muted lessons keep the same pace as the voice.
 const seconds = text => RECORDED.lines[text]?.[settings.voice] ?? Math.max(1.2, text.split(/\s+/).filter(Boolean).length / 2.6 + 0.4);
+
+// Knows which character of a line is being said at any second, at normal speed (see timing.js).
+const clockOf = text => Timing.clock(text, seconds(text), RECORDED.lines[text]?.pauses?.[settings.voice]);
 
 /* A narrator speaks one line at a time: speak(text, speed, token), pause(), resume(), stop() and
    setSpeed(speed). While it talks it sends onEvent({type: 'progress', token, f: 0..1}), then {type: 'end', token}. */
@@ -309,14 +313,14 @@ class SpeechNarrator {
   }
   speak(text, speed, token) {
     this.stop();
-    const dur = seconds(text) / speed, len = Math.max(1, text.length);
+    const dur = seconds(text) / speed, clock = clockOf(text), whole = seconds(text);
     const st = {el: 0, last: performance.now(), paused: false, bf: 0, done: false};
     this.cur = st;
     const finish = () => { if (st.done || this.cur !== st) return; st.done = true; clearInterval(this.t); this.onEvent({type:'progress', token, f:1}); this.onEvent({type:'end', token}); };
     if (this.ok) {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US'; if (this.voice) u.voice = this.voice; u.rate = Math.min(2, 0.92 * speed);
-      u.onboundary = e => { if (this.cur === st) st.bf = Math.max(st.bf, (e.charIndex + (e.charLength || 4)) / len); };
+      u.onboundary = e => { if (this.cur === st) st.bf = Math.max(st.bf, clock.at(e.charIndex) / whole); };
       u.onend = finish;
       u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') st.failed = true; };
       try { speechSynthesis.speak(u); } catch { st.failed = true; }
@@ -347,8 +351,9 @@ class LessonPlayer {
     this.paused = false; this.done = new Set(); this.sub = null; this.subP = 0; this.token = 0; this.restart = false;
     this.look = 0;              // which set of sketches is on the board. The page sets this.
     this.onChange = () => {};
-    this.inkLength = () => 1;   // how much pen work an entry of board() is. The page sets this.
-    this.haste = () => 1;       // how many times faster than the voice a beat is written. The page sets this too.
+    // When each part of a beat is written, see timing.js: {seconds, parts: {id: pieces}}. The page sets this.
+    this.plan = () => null;
+    this.timeline = null;       // the plan of the beat being said. It's kept until the next one, even if the voice changes.
     const h = e => this.handle(e); voice.onEvent = h; silent.onEvent = h;
   }
   get segment() { return this.lesson.segments[this.seg]; }
@@ -356,8 +361,8 @@ class LessonPlayer {
   get narrator() { return this.muted ? this.silent : this.voice; }
   get prompt() { return this.phase === 'wait' && this.step < this.steps.length ? (this.steps[this.step].prompt || DEFAULT_PROMPT) : null; }
   get shownStep() { return this.phase === 'wait' || this.phase === 'end' ? Math.max(0, this.step - 1) : Math.min(this.step, this.steps.length - 1); }
-  // Everything written so far. A beat writes first, then draws, marks and doodles. Each part gets
-  // a share of the beat that matches how much ink it takes, so the pen keeps a steady pace.
+  // Everything written so far. During a beat, its timeline says how far each part is, so the pen
+  // writes things when the voice says them.
   board() {
     const out = [];
     this.steps.forEach((st, s) => {
@@ -365,7 +370,7 @@ class LessonPlayer {
       st.beats.forEach((b, i) => {
         let p;
         if (s < this.step || i < this.beat) p = 1;
-        else if (s === this.step && i === this.beat && this.phase === 'talk') p = Math.min(1, this.bp * this.haste(s, i));
+        else if (s === this.step && i === this.beat && this.phase === 'talk') p = this.bp;
         else return;
         const id = `${this.segment.id}-${s}-${i}`;
         const parts = [];
@@ -373,12 +378,8 @@ class LessonPlayer {
         if (Ink.sketchOf(b, this.look)) parts.push({id: id + '-d', step: s});
         if (b.mark) parts.push({id: id + '-m', step: s});
         if (Ink.doodleOf(b, this.look)) parts.push({id: id + '-k', step: s});
-        const ink = parts.map(e => this.inkLength(e.id)), total = ink.reduce((sum, n) => sum + n, 0);
-        let before = 0;
-        parts.forEach((e, k) => {
-          out.push({...e, p: p >= 1 ? 1 : Math.min(1, Math.max(0, (p * total - before) / ink[k]))});
-          before += ink[k];
-        });
+        const plan = this.timeline;
+        for (const e of parts) out.push({...e, p: p < 1 && plan ? Timing.progress(plan.parts[e.id], p * plan.seconds) : p});
       });
     });
     return out;
@@ -396,13 +397,13 @@ class LessonPlayer {
   setMuted(m) { if (m === this.muted) return; const talking = this.phase === 'talk'; this.silence(); this.muted = m; if (!talking) return this.emit(); if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin(); }
   setSpeed(s) { this.speed = s; this.narrator.setSpeed(s); }
   stop() { this.silence(); this.phase = 'idle'; this.paused = false; this.sub = null; this.emit(); }
-  begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.bp = 0; this.restart = false; this.say(b.say, b.speech || spoken(b.say)); this.prepare(); }
+  begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.bp = 0; this.timeline = this.plan(this.step, this.beat); this.restart = false; this.say(b.say, b.speech || spoken(b.say)); this.prepare(); }
   // Get the recordings of the next few lines ready.
   prepare() {
     const rest = this.steps.slice(this.step).flatMap((st, i) => [...(i && st.pauseBefore ? [spoken(st.prompt || DEFAULT_PROMPT)] : []), ...st.beats.slice(i ? 0 : this.beat + 1).map(b => b.speech || spoken(b.say))]);
     this.voice.prepare?.(rest.slice(0, 4));
   }
-  say(subtitle, speech) { this.token++; this.sub = subtitle; this.subP = 0; this.emit(); this.narrator.speak(speech, this.speed, this.token); }
+  say(subtitle, speech) { this.token++; this.sub = subtitle; this.speech = speech; this.subP = 0; this.emit(); this.narrator.speak(speech, this.speed, this.token); }
   silence() { this.token++; this.voice.stop(); this.silent.stop(); this.restart = false; this.ended = false; }
   handle(e) {
     if (e.token !== this.token) return;
@@ -506,9 +507,8 @@ class Writing {
   // id, from, to: this writing follows the lesson entry `id` while that goes from `from` to `to`.
   // pace: write it in this many seconds. Without a pace it keeps up with the voice.
   // step, touched: its lesson step, and the later steps that come back to it (see dimOldSteps).
-  // top: the fastest it may be written, in board units per second.
-  constructor(ink, {id = null, from = 0, to = 1, pace = null, step = null, touched = null, top = 0} = {}) {
-    Object.assign(this, {ink, id, from, to, pace, step, touched, top, total: ink.total || 1, shown: 0, target: 0, done: 0});
+  constructor(ink, {id = null, from = 0, to = 1, pace = null, step = null, touched = null} = {}) {
+    Object.assign(this, {ink, id, from, to, pace, step, touched, total: ink.total || 1, shown: 0, target: 0, done: 0});
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.innerHTML = ink.strokes.map(s => `<path d="${Ink.path(s)}" pathLength="1" stroke="${COLORS[s.color] || COLORS.ink}" data-w="${s.width.toFixed(1)}" stroke-width="${screenWidth(s.width)}" visibility="hidden"/>`).join('');
     $('strokes').appendChild(g);
@@ -539,7 +539,7 @@ const PEN_SPEED = 950;    // board units per second: a brisk, steady hand, about
 function speedOf(w) {
   if (w.pace) return w.total / w.pace;
   const behind = (w.target - w.shown) * w.total;
-  return clamp(behind / CATCH_UP, PEN_SPEED * 0.6, (w.top || PEN_SPEED * 1.5) * settings.speed);
+  return clamp(behind / CATCH_UP, PEN_SPEED * 0.6, PEN_SPEED * 2.2 * settings.speed);
 }
 
 const wakeHand = () => { if (!hand.raf) { hand.last = performance.now(); hand.raf = requestAnimationFrame(moveHand); } };
@@ -549,7 +549,9 @@ function moveHand(now) {
   let time = clamp((now - hand.last) / 1000, 0.001, 0.1), w;   // seconds to spend in this frame
   if (reduced.matches) time = Infinity;                        // no animation: straight to the target
   hand.last = now;
-  while (time > 0 && (w = hand.list.find(w => w.shown < w.target))) {
+  const behindNow = w => w && w.shown < w.target;
+  // it finishes the thing it is on before it goes to another one
+  while (time > 0 && (w = behindNow(hand.now) ? hand.now : hand.list.find(behindNow))) {
     if (w !== hand.now) startGlide(w);
     if (hand.glide) { time = glide(time); continue; }
     const speed = speedOf(w), behind = (w.target - w.shown) * w.total;
@@ -569,7 +571,7 @@ function startGlide(w) {
   if (!from || reduced.matches || $('pen').classList.contains('off')) return;
   const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
   // A menu is written in a hurry. In a lesson the hand takes its time, like a person's.
-  hand.glide = {from, to, t: 0, dur: w.id || hand.list[0].id ? clamp(far / 2600, 0.06, 0.34) : Math.min(0.2, far / Math.max(5000, 2 * speedOf(w)))};
+  hand.glide = {from, to, t: 0, dur: w.id || hand.list[0].id ? Timing.lift(from, to) / settings.speed : Math.min(0.2, far / Math.max(5000, 2 * speedOf(w)))};
 }
 // Spend `time` seconds on the glide. Returns the time left over.
 function glide(time) {
@@ -746,18 +748,17 @@ function buildSegment() {
   const touched = {}, note = (id, step) => (touched[id] ||= new Set()).add(step);
   const home = thing => thing.target || (thing.draw?.into && layout.sketches.find(k => k.draw.id === thing.draw.into)?.id) || thing.id;
   for (const thing of [...layout.items, ...layout.sketches, ...layout.marks, ...layout.doodles]) note(home(thing), thing.step);
-  const haste = {};
+  const plans = {};
   seg.steps.forEach((step, s) => step.beats.forEach((beat, b) => {
     const id = `${seg.id}-${s}-${b}`, item = layout.items.find(i => i.id === id), mark = layout.marks.find(m => m.id === id + '-m'), sketch = layout.sketches.find(k => k.id === id + '-d'), doodle = layout.doodles.find(k => k.id === id + '-k');
-    // The hand writes at its own steady speed and then waits for the voice. Only if there is
-    // more to write than fits in the sentence does it go faster.
+    // The hand writes at its own steady speed, and waits until the voice gets to the words that belong
+    // to the next piece. Only if there is more to write than fits in the sentence does it go faster.
     const parts = [item, sketch, mark, doodle].filter(Boolean), badgeOf = thing => thing.first ? layout.badges.find(b => b.step === thing.step) : undefined;
-    const ink = parts.reduce((sum, t) => sum + t.ink.total + (badgeOf(t)?.ink.total || 0), 0), needed = ink / seconds(beat.speech || spoken(beat.say));
-    const pace = Math.max(PEN_SPEED, needed * 1.15);
-    haste[s + '-' + b] = ink ? pace / needed : 1;
+    const cues = beat.when || {}, cueOf = {[id]: cues.write, [id + '-d']: cues['draw' + (view.look ? view.look + 1 : '')], [id + '-m']: cues.mark, [id + '-k']: cues.doodle};
+    plans[s + '-' + b] = parts.map(t => ({id: t.id, ink: t.ink, before: badgeOf(t)?.ink.total, cue: cueOf[t.id], plain: t.layout?.plain, late: t === doodle || t.kind === 'tick'}));
     const add = thing => {
       // The step's number comes first and takes its share of the time.
-      const badge = badgeOf(thing), about = {id: thing.id, step: s, touched: touched[home(thing)], top: pace * 1.5};
+      const badge = badgeOf(thing), about = {id: thing.id, step: s, touched: touched[home(thing)]};
       const share = badge ? badge.ink.total / (badge.ink.total + thing.ink.total) : 0;
       if (badge) hand.list.push(new Writing(badge.ink, {...about, to: share}));
       hand.list.push(new Writing(thing.ink, {...about, from: share}));
@@ -778,10 +779,11 @@ function buildSegment() {
       if (text) { layout.words[doodle.id] = addWords('p', 'Side note: ' + spoken(text)); layout.words[doodle.id].hidden = true; }
     }
   }));
-  const lengths = {};
-  for (const w of hand.list) if (w.id) lengths[w.id] = (lengths[w.id] || 0) + w.total;
-  player.inkLength = id => lengths[id] || 1;
-  player.haste = (s, b) => haste[s + '-' + b] || 1;
+  player.plan = (s, b) => {
+    const {say, speech = spoken(say)} = seg.steps[s].beats[b], whole = seconds(speech);
+    return {seconds: whole, parts: Timing.plan(plans[s + '-' + b], clockOf(speech), {say, speech, spoken, seconds: whole, pen: PEN_SPEED})};
+  };
+  if (player.phase === 'talk') player.timeline = player.plan(player.step, player.beat);   // the board changed shape during a sentence
 }
 
 // Wipe the board, then call fn. If a wipe is already going on, only the newest fn is called.
@@ -858,6 +860,16 @@ function render() {
   }
 }
 
+// How much of the subtitle has been said: up to the end of the word the voice is on.
+let caption = {};   // the words of the subtitle: where each one ends, and where it is in what the voice reads
+function saidSoFar() {
+  const {sub, speech, subP} = player;
+  if (caption.sub !== sub) caption = {sub, words: [...sub.matchAll(/\S+\s*/g)].map(w => ({end: w.index + w[0].length, heard: Timing.heard(sub, w.index, speech, spoken)}))};
+  if (subP >= 1) return sub.length;
+  const now = clockOf(speech).char(subP * seconds(speech));
+  return caption.words.filter(w => w.heard <= now).pop()?.end ?? 0;
+}
+
 // Everything around the board: tabs, caption, subtitles and buttons.
 function renderControls() {
   setHTML($('tabs'), L.segments.map((sg, i) => `<button role="tab" aria-selected="${i === player.seg}" class="${i === player.seg ? 'cur' : ''}" data-seg="${i}">${player.done.has(i) ? '<span class="ck">✓</span> ' : ''}${segLabel(i)}</button>`).join(''));
@@ -867,7 +879,7 @@ function renderControls() {
   const sub = $('sub');
   if (sub && player.sub && (player.phase === 'talk' || player.phase === 'wait')) {
     if (!settings.subs) sub.textContent = '';
-    else { const t = player.sub; let k = Math.round(t.length * player.subP); while (k > 0 && k < t.length && !/\s/.test(t[k - 1])) k++; sub.innerHTML = esc(t.slice(0, k)) + '<em>' + esc(t.slice(k)) + '</em>'; followVoice(sub); }
+    else { const t = player.sub, k = saidSoFar(); sub.innerHTML = esc(t.slice(0, k)) + '<em>' + esc(t.slice(k)) + '</em>'; followVoice(sub); }
   }
   const can = player.phase === 'talk' || player.phase === 'wait';
   $('pp').disabled = !can; $('pp').setAttribute('aria-label', player.paused ? 'Resume' : 'Pause');
