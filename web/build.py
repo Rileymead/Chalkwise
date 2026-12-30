@@ -27,6 +27,8 @@ parts = {
     "__DATA__": json.dumps({"curriculum": curriculum, "lessons": lessons}, ensure_ascii=False),
     "__INK__": (web / "ink.js").read_text(),
     "__FONT__": (web / "font.json").read_text(),
+    # The font's licence asks for its notice to travel with every copy, so it goes inside the page.
+    "__NOTICE__": (web / "FONT-LICENSE.txt").read_text().strip().replace("--", "- -"),
 }
 
 # Fill in the placeholders in one pass, so inlined text is never searched itself.

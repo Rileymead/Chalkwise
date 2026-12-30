@@ -579,7 +579,9 @@ var Ink = (() => {
   }
   // Cuts a line into dashes.
   function dashes(pts, on = 14, off = 11) {
-    const total = lengthOf(pts), n = Math.max(1, Math.round((total + off) / (on + off))), step = (total + off) / n, stroke = {pts}, out = [];
+    const total = lengthOf(pts);
+    if (!total) return [pts];   // a line with no length can't be cut up
+    const n = Math.max(1, Math.round((total + off) / (on + off))), step = (total + off) / n, stroke = {pts}, out = [];
     for (let i = 0; i < n; i++) {
       const from = i * step / total, to = Math.min(1, (i * step + step - off) / total), dash = [];
       for (let j = 0; j <= 3; j++) dash.push(...pointAt(stroke, from + (to - from) * j / 3));
@@ -782,6 +784,7 @@ var Ink = (() => {
       if (!target) continue;
       const boxes = target.layout && mark.part ? partBoxes(target.layout, mark.part, mark.all) : [target.box];
       const strokes = boxes.flatMap((b, n) => draw[kind](b, id + n, mark.color ? {color: mark.color} : {}));
+      if (!strokes.length) continue;   // e.g. a part that is only spaces
       drawn.push({id, step, target: target.id, kind, color: strokes[0].color, ink: make(strokes)});
     }
     return {fs, fits: result.fits, title, badges, marks: drawn,

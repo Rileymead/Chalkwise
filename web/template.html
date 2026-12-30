@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!--
+__NOTICE__
+-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chalkwise</title>
 <meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. A marker writes each algebra problem out step by step while the tutor talks, numbering the steps, circling and crossing out as it goes, and pausing before each major step to ask what comes next. It looks like a real whiteboard with a marker tray, and a chalkboard in dark mode. It covers linear equations, slope and factoring quadratics, with subtitles, mute, pause, replay, step dots and speed controls.">
@@ -55,7 +58,7 @@ body.dark .tray .er{width:146px;height:26px;border-radius:4px 4px 2px 2px;backgr
 #strokes path,#ghost path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 /* earlier steps step back while a new one is being worked out */
 #strokes g{transition:opacity .6s}
-#strokes g.dim{opacity:.6}
+#strokes g.dim{opacity:.72}
 /* what a wipe leaves behind: old writing, barely there */
 #ghost{opacity:.03;filter:blur(3px)}
 .link{position:absolute;border-radius:18px;transition:background .15s}
@@ -234,7 +237,8 @@ class SpeechNarrator {
     this.onEvent = () => {}; this.cur = null; this.t = null; this.ok = 'speechSynthesis' in window;
     const pick = () => {
       const v = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
-      const rank = v => /natural|premium|enhanced|neural/i.test(v.name) ? 3 : /samantha|google us english|aria|jenny/i.test(v.name) ? 2 : v.localService ? 1 : 0;
+      // Voices on the device come first: online ones can stall on long sentences and don't report each word.
+      const rank = v => (v.localService ? 4 : 0) + (/natural|premium|enhanced|neural/i.test(v.name) ? 2 : /samantha|aria|jenny/i.test(v.name) ? 1 : 0);
       this.voice = v.sort((a, b) => rank(b) - rank(a))[0] || null;
     };
     if (this.ok) { pick(); speechSynthesis.addEventListener?.('voiceschanged', pick); }
@@ -265,7 +269,8 @@ class SpeechNarrator {
   unlock() { if (this.ok) { try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} } }
   pause() { if (this.cur) this.cur.paused = true; if (this.ok) speechSynthesis.pause(); }
   resume() { if (this.cur) this.cur.paused = false; if (this.ok) speechSynthesis.resume(); }
-  stop() { clearInterval(this.t); this.t = null; this.cur = null; if (this.ok) { try { speechSynthesis.cancel(); } catch {} } }
+  // cancel() alone can leave the browser's voice paused, and then the next line would never be spoken
+  stop() { clearInterval(this.t); this.t = null; this.cur = null; if (this.ok) { try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch {} } }
 }
 
 /* ---------- LessonPlayer: same state machine as the Swift app ----------
@@ -318,7 +323,7 @@ class LessonPlayer {
   goTo(s) { if (s < 0 || s >= this.steps.length) return; this.silence(); this.step = s; this.beat = 0; this.paused = false; this.begin(); }
   cont() { if (this.phase !== 'wait') return; this.silence(); this.paused = false; this.begin(); }
   pause() { if (this.paused || !(this.phase === 'talk' || this.phase === 'wait')) return; this.paused = true; this.narrator.pause(); this.emit(); }
-  resume() { if (!this.paused) return; this.paused = false; if (this.restart) { this.restart = false; if (this.phase === 'talk') return this.begin(); } else this.narrator.resume(); this.emit(); }
+  resume() { if (!this.paused) return; this.paused = false; if (this.ended) { this.ended = false; return this.next(); } if (this.restart) { this.restart = false; if (this.phase === 'talk') return this.begin(); } else this.narrator.resume(); this.emit(); }
   toggle() { this.paused ? this.resume() : this.pause(); }
   replay() { if (this.phase === 'idle') return; this.silence(); if (this.phase === 'wait' || this.phase === 'end') this.step = Math.max(0, this.step - 1); this.beat = 0; this.paused = false; this.begin(); }
   setMuted(m) { if (m === this.muted) return; const talking = this.phase === 'talk'; this.silence(); this.muted = m; if (!talking) return this.emit(); if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin(); }
@@ -326,11 +331,16 @@ class LessonPlayer {
   stop() { this.silence(); this.phase = 'idle'; this.paused = false; this.sub = null; this.emit(); }
   begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.bp = 0; this.restart = false; this.say(b.say, b.speech || spoken(b.say)); }
   say(subtitle, speech) { this.token++; this.sub = subtitle; this.subP = 0; this.emit(); this.narrator.speak(speech, this.speed, this.token); }
-  silence() { this.token++; this.voice.stop(); this.silent.stop(); this.restart = false; }
+  silence() { this.token++; this.voice.stop(); this.silent.stop(); this.restart = false; this.ended = false; }
   handle(e) {
     if (e.token !== this.token) return;
     if (e.type === 'progress') { const f = Math.min(1, Math.max(0, e.f)); this.subP = f; if (this.phase === 'talk') this.bp = f; this.emit(); }
-    else { this.subP = 1; this.phase === 'talk' ? this.next() : this.emit(); }
+    else {
+      this.subP = 1;
+      // Some browsers can't pause their voice: if it finished while we are paused, move on only at Resume.
+      if (this.phase === 'talk' && this.paused) { this.bp = 1; this.ended = true; this.emit(); }
+      else this.phase === 'talk' ? this.next() : this.emit();
+    }
   }
   next() {
     this.bp = 1;
@@ -428,7 +438,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function speedOf(w) {
   if (w.pace) return w.total / w.pace;
   const behind = (w.target - w.shown) * w.total;
-  return clamp(behind / CATCH_UP, PEN_SPEED * 0.6, w.top || PEN_SPEED * 1.5);
+  return clamp(behind / CATCH_UP, PEN_SPEED * 0.6, (w.top || PEN_SPEED * 1.5) * settings.speed);
 }
 
 const wakeHand = () => { if (!hand.raf) { hand.last = performance.now(); hand.raf = requestAnimationFrame(moveHand); } };
@@ -515,7 +525,7 @@ function restPen() {
 }
 
 function clearBoard() {
-  $('words').innerHTML = $('strokes').innerHTML = $('stickyHost').innerHTML = '';
+  $('words').innerHTML = $('strokes').innerHTML = ''; setHTML($('stickyHost'), '');
   hand.list = []; hand.now = hand.glide = null; hidePen();
 }
 
@@ -632,7 +642,7 @@ function buildSegment() {
     haste[s + '-' + b] = ink ? pace / needed : 1;
     const add = thing => {
       // The step's number comes first and takes its share of the time.
-      const badge = badgeOf(thing), about = {id: thing.id, step: s, touched: touched[home(thing)], top: pace * 1.5 * settings.speed};
+      const badge = badgeOf(thing), about = {id: thing.id, step: s, touched: touched[home(thing)], top: pace * 1.5};
       const share = badge ? badge.ink.total / (badge.ink.total + thing.ink.total) : 0;
       if (badge) hand.list.push(new Writing(badge.ink, {...about, to: share}));
       hand.list.push(new Writing(thing.ink, {...about, from: share}));
@@ -661,7 +671,7 @@ function eraseThen(fn) {
   const seen = hand.list.flatMap(w => w.ink.strokes.slice(0, w.done + (w.shown < 1 ? 1 : 0))), area = Ink.bounds(seen);
   if (reduced.matches || !area) return fn();
   wiping = fn;
-  hand.list = []; hand.now = hand.glide = null; hidePen(); $('stickyHost').innerHTML = '';
+  hand.list = []; hand.now = hand.glide = null; hidePen(); setHTML($('stickyHost'), '');
   const {w: W, h: H} = dims, er = $('eraser'), rubber = document.querySelector('#tray .er'), ink = $('strokes');
   const x0 = Math.max(0, area.x - 30), x1 = Math.min(W, area.x + area.w + 30), y0 = area.y - 20;
   const rows = clamp(Math.ceil((area.h + 40) / 190), 1, 8), rowH = (area.h + 40) / rows, dur = Math.min(950, 260 * rows), began = performance.now();
@@ -688,13 +698,15 @@ function dimOldSteps() {
   for (const w of hand.list) w.g.classList.toggle('dim', w.step != null && w.step < now && !w.touched?.has(now));
 }
 
-const showSegment = () => { buildSegment(); render(); };
+let skipWhenBuilt = false;   // a step was chosen during a wipe: show the earlier steps at once when the board is back
+const showSegment = () => { buildSegment(); render(); if (skipWhenBuilt) { skipWhenBuilt = false; skipAhead(); } };
 
 // Open a part of the lesson on a clean board and start it once its title is written.
 function startSegment(i) {
   if (player.phase === 'idle' && i === player.seg) return begin();   // the title is already there
-  voice.unlock();
   player.open(i);
+  voice.unlock();   // after open(), which silences the voice: otherwise the unlock itself is cancelled
+  skipWhenBuilt = false;
   starting = true;
   eraseThen(showSegment);
 }
@@ -745,7 +757,7 @@ function renderControls() {
 const segLabel = i => { const k = L.segments[i].kind; return k === 'basic' ? 'Problem' : k === 'rule' ? 'Rule' : 'Harder ' + L.segments.slice(0, i + 1).filter(s => s.kind === 'challenge').length; };
 
 function renderCaption() {
-  const capL = $('capL'), steps = player.steps, sh = player.shownStep, sg = player.segment;
+  const capL = $('capL'), steps = player.steps, sh = player.shownStep, sg = player.segment, focused = document.activeElement;
   const stepName = steps[sh]?.title || '';
   const lab = sg.kind === 'rule' ? 'The rule' : sh === 0 ? `The question · ${stepName}` : `Step ${sh} of ${steps.length - 1} · ${stepName}`;
   if (player.phase === 'idle' && !starting) {
@@ -768,6 +780,11 @@ function renderCaption() {
     const done = player.phase === 'end' || s < (player.phase === 'wait' ? player.step : sh);
     return `<button class="${cur ? 'cur' : done ? 'done' : ''}" data-step="${s}" aria-label="Go to ${esc(st.title || 'step ' + s)}">${s === 0 ? '?' : s}</button>`;
   }).join('');
+  // Rebuilding removed the button that had the keyboard focus: give it to the nearest equivalent.
+  if (focused && focused !== document.body && !focused.isConnected) {
+    const dot = focused.dataset.step != null && $('dots').querySelector(`[data-step="${focused.dataset.step}"]`);
+    (dot || capL.querySelector('button') || $('pp')).focus();
+  }
 }
 
 function openLesson(lesson) {
@@ -807,13 +824,15 @@ document.addEventListener('click', e => {
   if (t?.id === 'think') return player.cont();
   if (t?.id === 'toConcepts') return void (location.hash = courseOf(L.id)?.id || '');
   if (t?.dataset.seg != null) return startSegment(+t.dataset.seg);
-  if (t?.dataset.step != null) { starting = false; player.goTo(+t.dataset.step); render(); if (!wiping) skipAhead(); return; }
+  if (t?.dataset.step != null) { starting = false; player.goTo(+t.dataset.step); render(); if (wiping) skipWhenBuilt = true; else skipAhead(); return; }
   if (e.target.closest('#surface') && player.phase === 'wait') player.cont();
 });
 addEventListener('keydown', e => {
-  if (/select|input/i.test(e.target.tagName)) return;
-  if ((e.key === 't' || e.key === 'T') && !e.metaKey && !e.ctrlKey && !e.altKey) return toggleTheme();
+  if (/select|input/i.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 't' || e.key === 'T') return toggleTheme();
   if (!player) return;
+  // Space and Enter belong to a button or link that has the focus.
+  if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button,a')) return;
   if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? begin() : player.toggle(); }
   else if ((e.key === 'Enter' || e.key === 'ArrowRight') && player.phase === 'wait') { e.preventDefault(); player.cont(); }
   else if (e.key === 'r' || e.key === 'R') player.replay();
