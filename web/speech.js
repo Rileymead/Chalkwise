@@ -8,6 +8,8 @@
 var Speech = (() => {
   'use strict';
   const PROMPT = 'What do you think comes next?';
+  // After the right choice: these take turns. After a wrong one first: the last line.
+  const PRAISE = ['Yes, exactly.', "That's right.", 'Yes, good thinking.', "That's it, well done."], SECOND_TRY = "Yes, that's the one.";
 
   /* ---------- Math markup: {top}/{bottom} is a stacked fraction ---------- */
   function parseMarkup(src) {
@@ -42,11 +44,12 @@ var Speech = (() => {
     const out = new Set();
     for (const lesson of lessons) for (const segment of lesson.segments) for (const step of segment.steps) {
       if (step.pauseBefore) out.add(spoken(step.prompt || PROMPT));
+      if (step.choice) for (const line of [step.choice.why, ...PRAISE, SECOND_TRY]) out.add(spoken(line));
       for (const beat of step.beats) out.add(beat.speech || spoken(beat.say));
     }
     return [...out];
   }
 
-  return {PROMPT, spoken, lines};
+  return {PROMPT, PRAISE, SECOND_TRY, spoken, lines};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Speech;

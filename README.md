@@ -37,6 +37,9 @@ Chrome. After changing a lesson, rebuild it with `python3 web/build.py`.
   words belong to which writing (see *Timing* below), and `voice.json` knows where each
   recording pauses. `web/timing.js` turns that into a schedule for the one pen. If a sentence
   is too short for all its writing, the pen starts a little earlier or writes faster.
+- **Questions.** Before a step the tutor asks what comes next. After 2 quiet seconds
+  (`THINK_TIME` in `web/template.html`) two sticky notes appear: one right, one common mistake.
+  A wrong pick is crossed out and explained, then you pick the other one. See *Choices* below.
 - **Speed.** The slider goes from 0.5× to 2× and works in the middle of a sentence.
 - **Handwriting.** `web/ink.js` writes every letter as pen strokes. Common characters have
   a few shapes (`OTHER`), and each one is bent, tilted and sized a little differently.
@@ -144,6 +147,24 @@ How to make one:
 is the `id` of something on the board. There are `star`, `smile`, `bang` (!!), `rays`,
 `wave` (a wavy line below) and `note`, which adds a `"text"` with an arrow. A list gives
 each look its own. A doodle finds its own free spot, and is left out if there is none.
+
+**Choices.** A step with `"pauseBefore": true` asks a question first. Its `choice` has the two notes:
+
+```json
+"pauseBefore": true,
+"choice": {
+  "right": "Subtract 3 from both sides",
+  "wrong": "Add 3 to both sides",
+  "why": "Adding 3 would give 2x + 6, so there would still be a number next to 2x. To undo plus 3, we need the opposite."
+}
+```
+
+- `right` should be what the step then does. `wrong` works best as a mistake people really make.
+- `why` is what the tutor says after the wrong pick. Explain that mistake, without reading out the answer.
+- The sides change by themselves, so `right` isn't always on the left.
+- Fractions work like everywhere else: `"{2 − 5}/{4 − (−2)}"`.
+- After changing `why`, record it with `web/tools/make_voice.py`. The praise is in `web/speech.js` (`PRAISE`).
+- Without a `choice`, the question waits for a tap on the board, as in the iPhone app.
 
 **Timing.** Without help the pen starts when the sentence starts. Add `when` to a beat to make
 it wait for certain words of `say`:

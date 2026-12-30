@@ -1004,7 +1004,58 @@ var Ink = (() => {
       items: result.items.filter(i => i.kind !== 'sketch').map(({col, seed, ...item}) => item)};
   }
 
+  /* ---------- The question before a step ----------
+     Where the notes go: the question, and below or beside it the two choices and a small link. They
+     cover as little as possible of what is on the board already, and stay near the place where the step
+     will be written. scale: how many screen pixels a board unit is, to keep things readable on a phone.
+     Returns {x, y, w, h: the whole group, ask: the question, notes: [{key, x, y, w, h}], link, size, wide, hidden}.
+     Everything inside the group counts from x, y. hidden: how bad it is what the group covers (0: nothing). */
+  function layoutQuestion(layout, {step, prompt, choice, order = ['right', 'wrong'], w: W, h: H, scale = 1}) {
+    // The question fits on a square note, or on a flat one with a single line.
+    const askNote = wide => { const t = layoutText(prompt, {size: 44, maxWidth: wide}); return {size: 44, wide, w: Math.max(520, t.w + 60), h: t.h + 82}; };
+    const asks = [askNote(460), askNote(W - 160)], sizes = [];
+    let size, wide, link, make = () => [];
+    if (!choice) sizes.push({ask: asks[0], w: asks[0].w, h: asks[0].h, spots: []});
+    else {
+      size = Math.min(56, Math.max(13 / scale, order.some(k => choice[k].includes('{')) ? 54 : 40));
+      wide = Math.min(size * 10, (W - 60 - 26) / 2 - 56);
+      const texts = order.map(k => layoutText(choice[k], {size, maxWidth: wide})), g = 26;
+      const w = Math.max(300, ...texts.map(t => t.w)) + 56, h = Math.max(...texts.map(t => t.h)) + 48;
+      const small = Math.max(24, 12 / scale), last = small * 1.7 + 14;
+      make = spots => spots.map(([x, y], i) => ({key: order[i], x, y, w, h}));
+      const add = (ask, spots, y) => sizes.push({ask, w: Math.max(ask.w, ...spots.map(q => q[0] + w)), h: Math.max(y + last, ...spots.map(q => q[1] + h)), spots, link: {x: 2, y: y + 12, w: small * 10.5, h: small * 1.7, size: small}});
+      for (const ask of asks) add(ask, [[0, ask.h + g], [w + g, ask.h + g]], ask.h + g + h);       // side by side below the question
+      const [ask] = asks;
+      add(ask, [[0, ask.h + g], [0, ask.h + 2 * g + h]], ask.h + 2 * (g + h));                       // all three in a column
+      add(ask, [[ask.w + g, 0], [ask.w + 2 * g + w, 0]], Math.max(ask.h, h));                        // all three in a row
+      add(ask, [[ask.w + g, 0], [ask.w + g, h + g]], ask.h);                                         // the choices in a column beside it
+    }
+    // Some boards are nearly full. Then an old drawing may be covered, but not the lines that lead to the answer.
+    const taken = [], cover = (things, worth) => things.forEach(t => { const b = t.step < step && bounds(t.ink.strokes); if (b) taken.push({...b, worth: worth(t)}); });
+    cover([{...layout.title, step: -1}], () => 1);
+    cover(layout.items, t => t.step === step - 1 ? 25 : 2);
+    cover(layout.sketches, () => 0.6); cover(layout.marks, () => 0.3); cover(layout.doodles, () => 0.15); cover(layout.badges, () => 0.3);
+    const next = layout.items.find(i => i.step === step)?.box || {x: 130, y: H - 260};
+    let best = null;
+    sizes.filter((s, i) => (s.w <= W - 40 && s.h <= H - 20) || i === 0).forEach((s, rank) => {
+      const right = Math.max(20, W - s.w - 24), low = Math.max(10, H - s.h - 12);
+      const parts = [{x: 0, y: 0, w: s.ask.w, h: s.ask.h}, ...make(s.spots), ...(s.link ? [s.link] : [])];
+      for (let i = 0; i <= 24; i++) for (let j = 0; j <= 40; j++) {
+        const x = i ? 20 + (right - 20) * (i - 1) / 23 : Math.min(next.x, right), y = j ? 10 + (low - 10) * (j - 1) / 39 : Math.min(next.y, low);
+        let hidden = 0;
+        for (const b of taken) {
+          let area = 0;
+          for (const p of parts) area += Math.max(0, Math.min(x + p.x + p.w + 6, b.x + b.w) - Math.max(x + p.x - 6, b.x)) * Math.max(0, Math.min(y + p.y + p.h + 6, b.y + b.h) - Math.max(y + p.y - 6, b.y));
+          hidden += b.worth * Math.min(1, area / Math.max(1, b.w * b.h));
+        }
+        const cost = hidden * 2000 + Math.hypot(x - next.x, y - next.y) + rank * 40;
+        if (!best || cost < best.cost) best = {...s, x, y, hidden, cost};
+      }
+    });
+    return {x: best.x, y: best.y, w: best.w, h: best.h, hidden: best.hidden, ask: best.ask, notes: make(best.spots), link: best.link, size, wide};
+  }
+
   return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,
-    make, at, pointAt, path, translate, scale, move, bounds, graphInk, sketchInk, SHAPES, DOODLES: Object.keys(DOODLES), sketchOf, doodleOf, looks, layoutSegment};
+    make, at, pointAt, path, translate, scale, move, bounds, graphInk, sketchInk, SHAPES, DOODLES: Object.keys(DOODLES), sketchOf, doodleOf, looks, layoutSegment, layoutQuestion};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Ink;

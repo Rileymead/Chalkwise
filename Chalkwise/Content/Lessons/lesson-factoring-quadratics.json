@@ -73,6 +73,11 @@
           "title": "The key idea",
           "pauseBefore": true,
           "prompt": "What do you think goes in the blanks?",
+          "choice": {
+            "right": "Two numbers that multiply to 6 and add to 5",
+            "wrong": "Two numbers that multiply to 5 and add to 6",
+            "why": "It's the other way around. The last number, 6, comes from multiplying, and the middle number, 5, comes from adding."
+          },
           "beats": [
             {
               "say": "Here's the key idea. When you multiply x plus p by x plus q, the two numbers multiply to give the last number, and add to give the middle number.",
@@ -135,6 +140,11 @@
         {
           "title": "Find the pair",
           "pauseBefore": true,
+          "choice": {
+            "right": "Try pairs that multiply to 6",
+            "wrong": "Try pairs that add to 5",
+            "why": "That could work, but there are many more of those, like 7 and negative 2. Only a few pairs multiply to 6, so that's faster."
+          },
           "beats": [
             {
               "say": "Let's try pairs that multiply to 6. First, 1 and 6. They add to 7, not 5.",
@@ -206,6 +216,11 @@
         {
           "title": "Write the factors",
           "pauseBefore": true,
+          "choice": {
+            "right": "(x + 2)(x + 3)",
+            "wrong": "(x − 2)(x − 3)",
+            "why": "With two minus signs, the middle term would be negative 5x. Ours is plus 5x, so both signs are plus."
+          },
           "beats": [
             {
               "say": "So the numbers are 2 and 3. They go into the blanks.",
@@ -250,6 +265,11 @@
           "title": "Check by multiplying",
           "pauseBefore": true,
           "prompt": "How could we check our factors?",
+          "choice": {
+            "right": "Multiply them back out",
+            "wrong": "Add them together",
+            "why": "Adding them would give 2x + 5, and that isn't our problem. The factors are multiplied, so we multiply them to check."
+          },
           "beats": [
             {
               "say": "We check by multiplying back out. x times x is x², x times 3 is 3x, 2 times x is 2x, and 2 times 3 is 6.",
@@ -553,6 +573,11 @@
           "title": "Think about signs",
           "pauseBefore": true,
           "prompt": "What can the negative product tell us?",
+          "choice": {
+            "right": "Only one number is negative",
+            "wrong": "Both numbers are negative",
+            "why": "Two negatives multiply to a positive. Negative 3 times negative 4 is plus 12, and we need negative 12."
+          },
           "beats": [
             {
               "say": "The product is negative. A negative times a positive is negative, so one number must be positive and the other negative.",
@@ -588,6 +613,11 @@
         {
           "title": "Find the pair",
           "pauseBefore": true,
+          "choice": {
+            "right": "List pairs that multiply to 12",
+            "wrong": "List pairs that add to 12",
+            "why": "The 12 comes from multiplying, not from adding. 5 and 7 add to 12, but they multiply to 35."
+          },
           "beats": [
             {
               "say": "Pairs that multiply to 12 are 1 and 12, 2 and 6, and 3 and 4. We need a sum of negative 1, so we want two numbers just 1 apart: 3 and 4.",
@@ -667,6 +697,11 @@
         {
           "title": "Write the factors",
           "pauseBefore": true,
+          "choice": {
+            "right": "(x − 4)(x + 3)",
+            "wrong": "(x + 4)(x − 3)",
+            "why": "That would give 4x minus 3x, so plus x in the middle. We need minus x, so the 4 gets the minus sign."
+          },
           "beats": [
             {
               "say": "So the numbers are negative 4 and 3.",
@@ -694,6 +729,11 @@
           "title": "Check by multiplying",
           "pauseBefore": true,
           "prompt": "How could we check our factors?",
+          "choice": {
+            "right": "Multiply them back out",
+            "wrong": "Check only the last number",
+            "why": "Negative 4 times 3 is negative 12, but so is 4 times negative 3. We have to check the middle term too."
+          },
           "beats": [
             {
               "say": "Check by multiplying out: x², plus 3x, minus 4x, minus 12.",
@@ -826,6 +866,11 @@
         {
           "title": "Multiply a · c",
           "pauseBefore": true,
+          "choice": {
+            "right": "Multiply a times c",
+            "wrong": "Find two numbers that multiply to 3",
+            "why": "That works when x² has no number in front of it. Here there's a 2, so we have to include it."
+          },
           "beats": [
             {
               "say": "Multiply a times c. 2 times 3 is 6.",
@@ -872,6 +917,11 @@
           "title": "Split the middle",
           "pauseBefore": true,
           "prompt": "What could we do with 6 and 1?",
+          "choice": {
+            "right": "Split 7x into 6x + x",
+            "wrong": "Write (x + 6)(x + 1)",
+            "why": "That multiplies out to x² + 7x + 6. Our problem starts with 2x² and ends with 3."
+          },
           "beats": [
             {
               "say": "Here's the trick. We use 6 and 1 to split the middle term, 7x, into 6x plus x.",
@@ -927,6 +977,11 @@
         {
           "title": "Group in pairs",
           "pauseBefore": true,
+          "choice": {
+            "right": "Group the terms in pairs",
+            "wrong": "Add 6x and x together again",
+            "why": "Then we'd be back at 7x, where we started. We split it so that we can work with two small groups."
+          },
           "beats": [
             {
               "say": "Group the first two terms and the last two terms. From 2x² plus 6x, we can take out 2x. From x plus 3, we take out 1.",
@@ -978,6 +1033,11 @@
           "title": "Pull out the common factor",
           "pauseBefore": true,
           "prompt": "What do the two groups have in common?",
+          "choice": {
+            "right": "x + 3",
+            "wrong": "2x + 1",
+            "why": "2x and 1 are what's in front of the groups. Look for what's inside both of them."
+          },
           "beats": [
             {
               "say": "Both groups contain x plus 3. We take that out too, and what's left is 2x plus 1.",
@@ -1014,6 +1074,11 @@
           "title": "Check by multiplying",
           "pauseBefore": true,
           "prompt": "How could we check our factors?",
+          "choice": {
+            "right": "Multiply them back out",
+            "wrong": "Check only the first term",
+            "why": "2x times x is 2x², and that's right, but the other terms could still be wrong. We have to check them all."
+          },
           "beats": [
             {
               "say": "Check by multiplying out. 2x times x is 2x², 2x times 3 is 6x, 1 times x is x, and 1 times 3 is 3.",

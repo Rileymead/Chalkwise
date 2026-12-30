@@ -20,7 +20,7 @@ const WIDE = {width: 1440, height: 900}, TALL = {width: 1024, height: 1366};
 let failed = 0;
 
 // Opens the page muted and fast, and collects anything the page complains about.
-async function open(browser, {viewport = WIDE, colorScheme = 'light', reducedMotion = 'no-preference', blockFonts = false, hash = '', muted = true, speed = 2, plays = {}, base = PAGE} = {}) {
+async function open(browser, {viewport = WIDE, colorScheme = 'light', reducedMotion = 'no-preference', blockFonts = false, hash = '', muted = true, speed = 2, plays = {}, base = PAGE, think = false} = {}) {
   const context = await browser.newContext({viewport, colorScheme, reducedMotion});
   const page = await context.newPage();
   page.errors = [];
@@ -28,6 +28,8 @@ async function open(browser, {viewport = WIDE, colorScheme = 'light', reducedMot
   page.on('console', m => { if (m.type() === 'error' && !(blockFonts && /ERR_FAILED|Failed to load resource/.test(m.text()))) page.errors.push(m.text()); });
   if (blockFonts) await context.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
   await page.addInitScript(saved => { for (const [k, v] of Object.entries(saved)) localStorage.getItem('chalkwise.' + k) ?? localStorage.setItem('chalkwise.' + k, JSON.stringify(v)); }, {speed, muted, plays});
+  // Most checks don't wait the 2 seconds before the choices appear. think: true keeps them.
+  if (!think) await page.addInitScript(() => { const later = window.setTimeout; window.setTimeout = (fn, ms, ...more) => later(fn, ms === 2000 ? 30 : ms, ...more); });
   await page.goto(base + (hash ? '#' + hash : ''));
   await page.waitForTimeout(1500);
   return page;
@@ -61,7 +63,7 @@ async function playToEnd(page, during = async () => {}) {
   for (let i = 0; i < 400; i++) {
     await page.waitForTimeout(250);
     await during(i);
-    if (await page.$('#think')) await page.click('#think');
+    if (await page.$('.ask.open:not(.picked)')) await page.click('#show').catch(() => {});   // it may just be gone
     if (await page.$('#toConcepts')) return;
   }
   throw new Error('the part never finished');
@@ -318,8 +320,8 @@ check('earlier steps are dimmed while a new one is written, and a wipe leaves a 
   await page.click('#go');
   await page.waitForFunction(() => document.getElementById('pen').classList.contains('rest'), null, {timeout: 15000});
   const first = await look();
-  await page.waitForSelector('#think', {timeout: 60000});
-  await page.click('#think');
+  await page.waitForSelector('.open #show', {timeout: 60000});
+  await page.click('#show');
   await page.waitForTimeout(500);
   const second = await look();
   await playToEnd(page);
@@ -389,6 +391,95 @@ check('the pen writes each part when the tutor says it', async () => {
     assert.ok(said[part] < from + 45, `"${part}" was written long after the tutor said "${words}"`);
   }
   assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close();
+});
+
+// What a person can see of a question.
+const asked = page => page.evaluate(() => {
+  const seen = el => !!el && getComputedStyle(el).visibility === 'visible' && +getComputedStyle(el).opacity > 0, q = s => document.querySelector(s);
+  return {question: seen(q('.ask .sticky')), right: seen(q('[data-pick=right]')), wrong: seen(q('[data-pick=wrong]')), cross: seen(q('.cross')), tick: seen(q('.tick')), show: seen(q('#show')),
+    first: q('.pick')?.dataset.pick, sub: document.getElementById('sub')?.textContent, step: q('#dots .cur, #dots [aria-current]')?.textContent};
+});
+const firstChoice = JSON.parse(readFileSync(new URL('../../Chalkwise/Content/Lessons/lesson-linear-equations.json', import.meta.url))).segments[0].steps[1];
+
+check('the choices come after 2 quiet seconds, a wrong one is explained, and the right one goes on', async () => {
+  // Setup
+  const page = await open(browser, {hash: 'linear-equations', think: true}), {choice, beats} = firstChoice;
+  await page.click('#go');
+
+  // Execute
+  const times = await page.evaluate(() => new Promise(resolve => {   // when the question was all said, and when the choices came
+    let said = 0;
+    (function look() {
+      const sub = document.getElementById('sub'), open = document.querySelector('.ask.open');
+      if (!said && document.querySelector('.ask') && sub.textContent && !sub.querySelector('em').textContent) said = performance.now();
+      open ? resolve(performance.now() - said) : requestAnimationFrame(look);
+    })();
+    window.early = false;
+    new MutationObserver(() => { const n = document.querySelector('.ask:not(.open) .pick'); if (n && getComputedStyle(n).visibility !== 'hidden') window.early = true; }).observe(document.getElementById('stickyHost'), {childList: true, subtree: true, attributes: true});
+  }));
+  const early = await page.evaluate(() => window.early);
+  await page.waitForTimeout(700);
+  const open1 = await asked(page);
+  await page.click('[data-pick=wrong]');
+  await page.waitForTimeout(700);
+  const crossed = await asked(page);
+  await page.waitForFunction(() => !document.querySelector('#sub em').textContent, null, {timeout: 15000});
+  await page.waitForTimeout(700);
+  const waiting = await asked(page);
+  await page.click('[data-pick=wrong]', {force: true});              // a crossed one can't be picked again
+  await page.click('[data-pick=right]');
+  await page.waitForTimeout(400);
+  const ticked = await asked(page);
+  await page.waitForFunction(say => document.getElementById('sub').textContent === say, beats[0].say, {timeout: 5000});
+  const after = await asked(page);
+
+  // Test
+  assert.ok(times > 1900 && times < 2600, `the choices came after ${Math.round(times)} ms`);
+  assert.equal(early, false, 'the choices were visible too soon');
+  assert.ok(open1.right && open1.wrong && open1.show, 'both choices and the way out are there');
+  assert.ok(!open1.cross && !open1.tick, 'nothing gives the answer away');
+  assert.ok(crossed.cross && !crossed.tick && crossed.right);
+  assert.equal(crossed.sub, choice.why, 'the tutor says why');
+  assert.ok(waiting.question && waiting.cross, 'the lesson waits for the other one');
+  assert.ok(ticked.tick, 'the right one is ticked');
+  assert.match(ticked.sub, /^Yes/);
+  assert.equal(after.question, false, 'the notes are gone');
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close();
+});
+
+check('pausing, muting and the keyboard work during a question', async () => {
+  // Setup
+  const page = await open(browser, {hash: 'linear-equations', think: true, muted: true});
+  await page.click('#go');
+  await page.waitForSelector('.ask .sticky', {timeout: 60000});
+
+  // Execute
+  await page.waitForFunction(() => !document.querySelector('#sub em').textContent);
+  await page.click('#pp');                                  // pause while the choices are on their way
+  await page.waitForTimeout(2500);
+  const paused = await asked(page);
+  await page.click('#surface', {position: {x: 5, y: 5}});   // the board itself doesn't skip the question
+  await page.click('#mute');                                // the question isn't said again
+  await page.click('#pp');
+  await page.waitForSelector('.ask.open .pick', {timeout: 3000});
+  await page.waitForTimeout(500);
+  const open1 = await asked(page);
+  await page.keyboard.press(open1.first === 'right' ? '1' : '2');
+  await page.waitForTimeout(400);
+  const picked = await asked(page);
+  await page.waitForSelector('.ask', {state: 'detached', timeout: 8000});
+
+  // Test
+  assert.ok(paused.question && !paused.right, 'no choices while paused');
+  assert.ok(open1.right && open1.wrong);
+  assert.ok(picked.tick && !picked.cross);
+  assert.deepEqual(page.errors.filter(e => !/ERR_FAILED|ERR_FILE|Failed to load/.test(e)), []);
 
   // Teardown
   await page.context().close();

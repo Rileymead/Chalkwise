@@ -76,9 +76,28 @@ body.dark #pen .chalk{display:inline}
 body.dark #eraser{background:#c9b79c;box-shadow:inset 0 0 0 9px #ffffff20,7px 5px 0 -1px #4a3b2b,14px 16px 18px #0005}
 .sticky{position:absolute;z-index:3;width:520px;padding:22px 28px;background:var(--note);color:var(--noteInk);border:0;text-align:left;cursor:pointer;
   font-family:var(--hand);box-shadow:3px 8px 18px #0003;transform:rotate(-1.5deg);animation:pop .35s ease-out}
+.ask{position:absolute;z-index:3}
+.ask>.sticky:first-child{cursor:default}
+.ask .after,.ask.open .before{display:none!important} .ask.open .after{display:block!important}
+/* the two choices: they appear after a moment, get a cross or a tick, and then can't be tapped again */
+.pick{display:flex;align-items:center;justify-content:center;padding:0 28px;animation:none;opacity:0;visibility:hidden;transform:translateY(14px) rotate(var(--turn))}
+.open .pick{opacity:1;visibility:visible;transform:rotate(var(--turn));transition:opacity .3s,transform .3s}
+.open .pick:nth-child(3){transition-delay:.12s}
+@media(hover:hover){.open .pick:not([aria-disabled=true]):hover{transform:rotate(0) scale(1.03)}}
+.pick .tick,.pick .cross{position:absolute;stroke-width:7;visibility:hidden}   /* nothing may show before the tap: it would give the answer away */
+.crossed .cross,.picked .tick{visibility:visible}
+.pick .cross{inset:0;width:100%;height:100%;stroke:var(--red)}
+.pick .cross path,.pick .tick path{stroke-dasharray:1 2;stroke-dashoffset:1.02;transition:stroke-dashoffset .28s}
+.pick .cross path+path{transition-delay:.25s}
+.pick .tick{right:-22px;top:-34px;width:104px;height:84px;stroke:var(--green)}
+.crossed .cross path,.picked .tick path{stroke-dashoffset:0}
+.crossed .pick[data-pick=wrong],.picked .pick[data-pick=wrong]{cursor:default} .crossed .pick[data-pick=wrong]>svg:first-child{opacity:.45}
+.picked .pick{pointer-events:none} .picked .show{visibility:hidden}
+.show{position:absolute;opacity:0;visibility:hidden;background:color-mix(in srgb,var(--board) 88%,transparent);border:0;border-radius:.4em;padding:0;color:var(--muted);font-family:var(--sans);font-weight:700;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;white-space:nowrap}
+.open .show{opacity:1;visibility:visible;transition:opacity .3s .5s}
 body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 .sticky svg,.msg svg{display:block;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sticky span:last-child{display:block;margin-top:8px;font:700 22px var(--sans);opacity:.7}
+.sticky span:last-child,.ask .before{display:block;margin-top:8px;font:700 22px var(--sans);opacity:.7}
 @keyframes pop{from{opacity:0;transform:rotate(-1.5deg) scale(.9)}}
 /* caption bar */
 .cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:4px 0 16px;margin:0 auto;width:min(100% - 28px,max(var(--bw,900px),760px));min-height:100px}   /* as wide as the board */
@@ -125,7 +144,7 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
   .cap{flex-wrap:nowrap;padding:0 0 4px;gap:10px;min-height:0}#pp{min-width:40px;padding:0}#ppT{display:none}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}.sub{font-size:14px;margin:0}
   .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}.who button{height:34px;padding:0 8px;font-size:14px}#speed{width:96px;height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
 @media(prefers-contrast:more){#strokes g.dim{opacity:1}}
-@media(prefers-reduced-motion:reduce){#pen,#pen svg,#pen.rest svg,#strokes g{transition:none}.sticky{animation:none}}
+@media(prefers-reduced-motion:reduce){#pen,#pen svg,#pen.rest svg,#strokes g{transition:none}.sticky{animation:none}.pick,.pick path,.show{transition:none!important}}
 </style>
 </head>
 <body>
@@ -342,6 +361,8 @@ class SpeechNarrator {
   stop() { clearInterval(this.t); this.t = null; this.cur = null; if (this.ok) { try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch {} } }
 }
 
+const THINK_TIME = 2;   // quiet seconds after a question, before the two choices appear
+
 /* ---------- LessonPlayer: same state machine as the Swift app ----------
    It holds only a position; what's on the board is computed from it. */
 class LessonPlayer {
@@ -354,11 +375,15 @@ class LessonPlayer {
     // When each part of a beat is written, see timing.js: {seconds, parts: {id: pieces}}. The page sets this.
     this.plan = () => null;
     this.timeline = null;       // the plan of the beat being said. It's kept until the next one, even if the voice changes.
+    // During a question with two choices: {open: the choices are shown, crossed: the wrong one was tried,
+    // picked: the right one was found}. Otherwise null.
+    this.quiz = null; this.praised = 0;
     const h = e => this.handle(e); voice.onEvent = h; silent.onEvent = h;
   }
   get segment() { return this.lesson.segments[this.seg]; }
   get steps() { return this.segment.steps; }
   get narrator() { return this.muted ? this.silent : this.voice; }
+  get choice() { return this.phase === 'wait' ? this.steps[this.step]?.choice || null : null; }
   get prompt() { return this.phase === 'wait' && this.step < this.steps.length ? (this.steps[this.step].prompt || DEFAULT_PROMPT) : null; }
   get shownStep() { return this.phase === 'wait' || this.phase === 'end' ? Math.max(0, this.step - 1) : Math.min(this.step, this.steps.length - 1); }
   // Everything written so far. During a beat, its timeline says how far each part is, so the pen
@@ -390,25 +415,50 @@ class LessonPlayer {
   start(i = 0) { if (!this.lesson.segments[i]) return; this.silence(); this.seg = i; this.step = 0; this.beat = 0; this.paused = false; this.steps.length ? this.begin() : this.finish(); }
   goTo(s) { if (s < 0 || s >= this.steps.length) return; this.silence(); this.step = s; this.beat = 0; this.paused = false; this.begin(); }
   cont() { if (this.phase !== 'wait') return; this.silence(); this.paused = false; this.begin(); }
-  pause() { if (this.paused || !(this.phase === 'talk' || this.phase === 'wait')) return; this.paused = true; this.narrator.pause(); this.emit(); }
-  resume() { if (!this.paused) return; this.paused = false; if (this.ended) { this.ended = false; return this.next(); } if (this.restart) { this.restart = false; if (this.phase === 'talk') return this.begin(); } else this.narrator.resume(); this.emit(); }
+  // The question was asked. It takes a moment before the choices appear, so there is time to think.
+  // Also called when the tutor has finished talking about a choice.
+  asked() {
+    this.subP = 1;
+    if (this.paused) this.ended = true;                        // go on from here at Resume
+    else if (this.quiz?.picked) return this.cont();
+    else if (this.quiz && !this.quiz.open) this.timer = setTimeout(() => { this.quiz.open = true; this.emit(); }, THINK_TIME * 1000);
+    this.emit();
+  }
+  // Tap one of the two choices: 'right' or 'wrong'.
+  pick(which) {
+    const quiz = this.quiz, {choice} = this;
+    if (!choice || !quiz?.open || quiz.picked || (which === 'wrong' && quiz.crossed)) return;
+    this.silence(); this.paused = false;
+    if (which === 'wrong') { quiz.crossed = true; return this.say(choice.why, spoken(choice.why)); }
+    quiz.picked = true;
+    const line = quiz.crossed ? Speech.SECOND_TRY : Speech.PRAISE[this.praised++ % Speech.PRAISE.length];
+    this.say(line, spoken(line));
+  }
+  pause() {
+    if (this.paused || !(this.phase === 'talk' || this.phase === 'wait')) return;
+    this.paused = true; this.narrator.pause();
+    if (this.timer) { clearTimeout(this.timer); this.timer = 0; if (!this.quiz.open) this.ended = true; }
+    this.emit();
+  }
+  resume() { if (!this.paused) return; this.paused = false; if (this.ended) { this.ended = false; return this.phase === 'wait' ? this.asked() : this.next(); } if (this.restart) { this.restart = false; if (this.phase === 'talk') return this.begin(); } else this.narrator.resume(); this.emit(); }
   toggle() { this.paused ? this.resume() : this.pause(); }
   replay() { if (this.phase === 'idle') return; this.silence(); if (this.phase === 'wait' || this.phase === 'end') this.step = Math.max(0, this.step - 1); this.beat = 0; this.paused = false; this.begin(); }
-  setMuted(m) { if (m === this.muted) return; const talking = this.phase === 'talk'; this.silence(); this.muted = m; if (!talking) return this.emit(); if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin(); }
+  setMuted(m) { if (m === this.muted) return; const talking = this.phase === 'talk'; this.silence(); this.muted = m; if (this.phase === 'wait') return this.asked(); if (!talking) return this.emit(); if (this.paused) { this.bp = 0; this.restart = true; this.emit(); } else this.begin(); }
   setSpeed(s) { this.speed = s; this.narrator.setSpeed(s); }
   stop() { this.silence(); this.phase = 'idle'; this.paused = false; this.sub = null; this.emit(); }
-  begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.bp = 0; this.timeline = this.plan(this.step, this.beat); this.restart = false; this.say(b.say, b.speech || spoken(b.say)); this.prepare(); }
+  begin() { const b = this.steps[this.step].beats[this.beat]; this.phase = 'talk'; this.quiz = null; this.bp = 0; this.timeline = this.plan(this.step, this.beat); this.restart = false; this.say(b.say, b.speech || spoken(b.say)); this.prepare(); }
   // Get the recordings of the next few lines ready.
   prepare() {
     const rest = this.steps.slice(this.step).flatMap((st, i) => [...(i && st.pauseBefore ? [spoken(st.prompt || DEFAULT_PROMPT)] : []), ...st.beats.slice(i ? 0 : this.beat + 1).map(b => b.speech || spoken(b.say))]);
     this.voice.prepare?.(rest.slice(0, 4));
   }
   say(subtitle, speech) { this.token++; this.sub = subtitle; this.speech = speech; this.subP = 0; this.emit(); this.narrator.speak(speech, this.speed, this.token); }
-  silence() { this.token++; this.voice.stop(); this.silent.stop(); this.restart = false; this.ended = false; }
+  silence() { this.token++; this.voice.stop(); this.silent.stop(); clearTimeout(this.timer); this.timer = 0; this.restart = false; this.ended = false; }
   handle(e) {
     if (e.token !== this.token) return;
     if (e.type === 'progress') { const f = Math.min(1, Math.max(0, e.f)); this.subP = f; if (this.phase === 'talk') this.bp = f; this.emit(); }
     else {
+      if (this.phase === 'wait') return this.asked();
       this.subP = 1;
       // Some browsers can't pause their voice: if it finished while we are paused, move on only at Resume.
       if (this.phase === 'talk' && this.paused) { this.bp = 1; this.ended = true; this.emit(); }
@@ -420,7 +470,14 @@ class LessonPlayer {
     if (this.beat + 1 < this.steps[this.step].beats.length) { this.beat++; return this.begin(); }
     this.step++; this.beat = 0; this.bp = 0;
     if (this.step >= this.steps.length) this.finish();
-    else if (this.steps[this.step].pauseBefore) { this.phase = 'wait'; const q = this.prompt; this.say(q, spoken(q)); }
+    else if (this.steps[this.step].pauseBefore) {
+      this.phase = 'wait';
+      const {choice, prompt} = this;
+      this.quiz = choice && {open: false, crossed: false, picked: false};
+      this.say(prompt, spoken(prompt));
+      const first = this.steps[this.step].beats[0];
+      this.voice.prepare?.([first.speech || spoken(first.say), ...(choice ? [choice.why, Speech.SECOND_TRY, Speech.PRAISE[this.praised % Speech.PRAISE.length]].map(spoken) : [])]);
+    }
     else this.begin();
   }
   finish() { this.step = this.steps.length; this.beat = 0; this.phase = 'end'; this.sub = null; this.done.add(this.seg); this.emit(); }
@@ -470,7 +527,7 @@ function holdCaption() {
   const root = document.documentElement.style, box = $('capL'), short = innerHeight <= 500;
   for (const name of ['--subH', '--capH']) root.removeProperty(name);
   if (!L) return;
-  const lines = L.segments.flatMap(g => g.steps.flatMap(st => [st.prompt || DEFAULT_PROMPT, ...st.beats.map(b => b.say)]));
+  const lines = L.segments.flatMap(g => g.steps.flatMap(st => [st.prompt || DEFAULT_PROMPT, st.choice?.why || '', ...st.beats.map(b => b.say)]));
   const probe = document.createElement('div');
   probe.className = 'sub'; probe.style.cssText = 'position:absolute;visibility:hidden;max-height:none';
   box.append(probe);
@@ -851,13 +908,39 @@ function render() {
   dimOldSteps();
   if (player.phase === 'wait' || player.phase === 'end') hand.list.every(w => w.shown >= w.target) && hidePen();
   wakeHand();
-  // the "what comes next?" note goes where the next step will be written
-  if (player.phase !== 'wait') setHTML($('stickyHost'), '');
-  else {
-    const box = layout.items.find(i => i.step === player.step)?.box || {x: 130, y: dims.h - 260};
-    const x = Math.min(box.x, dims.w - 560), y = Math.min(box.y, dims.h - 230);
-    setHTML($('stickyHost'), `<button class="sticky" id="think" style="left:${x}px;top:${y}px"><span class="sr">${esc(player.prompt)}</span>${inkSVG(player.prompt, 44, 460, 'currentColor')}<span>Think it over, then tap the board</span></button>`);
-  }
+  renderQuestion();
+}
+
+/* ---------- "What do you think comes next?" ----------
+   A sticky note asks the question. After a moment two more appear with the choices of the step:
+     "choice": {"right": "...", "wrong": "...", "why": "why the wrong one doesn't work"}
+   A step without a choice only has the first note, and goes on with a tap on the board. */
+let asking = '';   // which question the notes on the board belong to
+
+function renderQuestion() {
+  const host = $('stickyHost'), {quiz, choice} = player;
+  if (player.phase !== 'wait') { asking = ''; return setHTML(host, ''); }
+  const now = [L.id, player.seg, player.step, dims.w, scale].join();
+  if (now !== asking) { asking = now; setHTML(host, questionHTML(choice)); }
+  if (!quiz) return;
+  const group = host.firstElementChild;
+  group.classList.toggle('open', quiz.open);
+  group.classList.toggle('crossed', quiz.crossed);
+  group.classList.toggle('picked', quiz.picked);
+  group.querySelector('[data-pick="wrong"]').setAttribute('aria-disabled', quiz.crossed || quiz.picked);
+}
+
+function questionHTML(choice) {
+  // The right one is not always on the same side, and changes sides when the part is played again.
+  const order = [...(player.segment.id + player.step)].reduce((n, c) => n + c.charCodeAt(0), view.take) % 2 ? ['right', 'wrong'] : ['wrong', 'right'];
+  const {x, y, ask, notes, size, wide, link} = Ink.layoutQuestion(layout, {step: player.step, prompt: player.prompt, choice, order, ...dims, scale});
+  const question = (tag, attrs) => `<${tag} class="sticky" ${attrs}><span class="sr">${esc(player.prompt)}</span>${inkSVG(player.prompt, ask.size, ask.wide, 'currentColor')}`;
+  if (!choice) return `${question('button', `id="think" style="left:${x}px;top:${y}px"`)}<span>Think it over, then tap the board</span></button>`;
+  const mark = {right: () => '<svg class="tick" viewBox="0 0 100 80"><path pathLength="1" d="M8 44 Q22 56 34 72 Q52 30 94 6"/></svg>',
+    wrong: (w, h) => `<svg class="cross" viewBox="0 0 ${w} ${h}"><path pathLength="1" d="M${w * 0.07} ${h * 0.14} Q${w * 0.48} ${h * 0.42} ${w * 0.94} ${h * 0.88}"/><path pathLength="1" d="M${w * 0.92} ${h * 0.1} Q${w * 0.55} ${h * 0.5} ${w * 0.08} ${h * 0.9}"/></svg>`};
+  return `<div class="ask" style="left:${x}px;top:${y}px">${question('div', `style="left:0;top:0;width:${ask.w}px"`)}<span class="before">Take a moment to think</span><span class="after">Which one would you pick?</span></div>`
+    + notes.map((n, i) => `<button class="sticky pick" data-pick="${n.key}" aria-label="${esc(spoken(choice[n.key]))}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--turn:${i ? 1 : -1.2}deg">${inkSVG(choice[n.key], size, wide, 'currentColor')}${mark[n.key](n.w, n.h)}</button>`).join('')
+    + `<button class="show" id="show" style="left:${link.x}px;top:${link.y}px;width:${link.w}px;height:${link.h}px;font-size:${link.size}px">Not sure, show me</button></div>`;
 }
 
 // How much of the subtitle has been said: up to the end of the word the voice is on.
@@ -971,13 +1054,14 @@ $('who').onclick = e => {
 };
 document.addEventListener('click', e => {
   if (!player) return;
-  const t = e.target.closest('[data-seg],[data-step],#go,#think,#toConcepts');
+  const t = e.target.closest('[data-seg],[data-step],[data-pick],#go,#think,#show,#toConcepts');
   if (t?.id === 'go') return begin();
-  if (t?.id === 'think') return player.cont();
+  if (t?.id === 'think' || t?.id === 'show') return player.cont();
+  if (t?.dataset.pick) return player.pick(t.dataset.pick);
   if (t?.id === 'toConcepts') return void (location.hash = courseOf(L.id)?.id || '');
   if (t?.dataset.seg != null) return startSegment(+t.dataset.seg);
   if (t?.dataset.step != null) { starting = false; player.goTo(+t.dataset.step); render(); if (wiping) skipWhenBuilt = true; else skipAhead(); return; }
-  if (e.target.closest('#surface') && player.phase === 'wait') player.cont();
+  if (e.target.closest('#surface') && player.phase === 'wait' && !player.quiz) player.cont();
 });
 addEventListener('keydown', e => {
   if ((e.target.id === 'speed' && /^(Arrow|Home|End|Page)/.test(e.key)) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -986,7 +1070,8 @@ addEventListener('keydown', e => {
   // Space and Enter belong to a button or link that has the focus.
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button,a')) return;
   if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? begin() : player.toggle(); }
-  else if ((e.key === 'Enter' || e.key === 'ArrowRight') && player.phase === 'wait') { e.preventDefault(); player.cont(); }
+  else if ((e.key === '1' || e.key === '2') && player.quiz) player.pick(document.querySelectorAll('.pick')[e.key - 1]?.dataset.pick);
+  else if ((e.key === 'Enter' || e.key === 'ArrowRight') && player.phase === 'wait' && (!player.quiz || player.quiz.open)) { e.preventDefault(); player.cont(); }
   else if (e.key === 'r' || e.key === 'R') player.replay();
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) player?.pause(); });

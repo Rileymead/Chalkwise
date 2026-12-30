@@ -87,6 +87,11 @@
         {
           "title": "Find the rise",
           "pauseBefore": true,
+          "choice": {
+            "right": "Find how far the line goes up",
+            "wrong": "Add the two y values",
+            "why": "2 plus 6 is 8, but that doesn't tell us how steep the line is. We need how much y changes from one point to the other."
+          },
           "beats": [
             {
               "say": "First: how far does the line go up between the points? That's called the rise. We subtract the y values: 6 minus 2.",
@@ -122,6 +127,11 @@
         {
           "title": "Find the run",
           "pauseBefore": true,
+          "choice": {
+            "right": "Find how far it goes across",
+            "wrong": "Stop here: the slope is 4",
+            "why": "4 is only how far the line goes up. Slope compares that with how far it goes across."
+          },
           "beats": [
             {
               "say": "Next: how far does it go to the right? That's the run. We subtract the x values, in the same order: 3 minus 1.",
@@ -157,6 +167,11 @@
         {
           "title": "Rise over run",
           "pauseBefore": true,
+          "choice": {
+            "right": "Divide the rise by the run",
+            "wrong": "Divide the run by the rise",
+            "why": "That's upside down. It would tell us how far across we go for each step up, and slope is how far up for each step across."
+          },
           "beats": [
             {
               "say": "Slope is rise over run. The line goes up 4 for every 2 across.",
@@ -455,6 +470,11 @@
         {
           "title": "Use the rule",
           "pauseBefore": true,
+          "choice": {
+            "right": "{2 − 5}/{4 − (−2)}",
+            "wrong": "{2 − 5}/{−2 − 4}",
+            "why": "The order has to match. On top we start with the second point, so on the bottom we start with its x too, and that's 4."
+          },
           "beats": [
             {
               "say": "Use the rule: second point minus first point, on top and on bottom.",
@@ -474,6 +494,11 @@
         {
           "title": "Work it out",
           "pauseBefore": true,
+          "choice": {
+            "right": "4 − (−2) is 4 + 2",
+            "wrong": "4 − (−2) is 4 − 2",
+            "why": "We're taking away negative 2, not 2. Taking away a negative is the same as adding."
+          },
           "beats": [
             {
               "say": "On top, 2 minus 5 is negative 3: the line goes down 3.",
@@ -545,6 +570,11 @@
           "title": "Simplify",
           "pauseBefore": true,
           "prompt": "Can negative 3 over 6 be simplified?",
+          "choice": {
+            "right": "Yes, to −{1}/{2}",
+            "wrong": "Yes, to −2",
+            "why": "That mixes up top and bottom: 6 divided by 3 is 2. Here the 3 is on top, so we get a fraction."
+          },
           "beats": [
             {
               "say": "Both 3 and 6 divide by 3, so negative 3 over 6 simplifies to negative one half.",
@@ -669,6 +699,11 @@
         {
           "title": "Get the y term alone",
           "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 2x from both sides",
+            "wrong": "Divide only the 3y by 3",
+            "why": "When we divide, every term has to be divided, not just one. It's easier to move the 2x first."
+          },
           "beats": [
             {
               "say": "First, get the y term alone. Subtract 2x from both sides.",
@@ -696,6 +731,11 @@
         {
           "title": "Divide by 3",
           "pauseBefore": true,
+          "choice": {
+            "right": "Divide every term by 3",
+            "wrong": "Divide only the 12 by 3",
+            "why": "Then the other terms would stay as they are, and the two sides wouldn't be equal. Everything gets divided by 3."
+          },
           "beats": [
             {
               "say": "Now y is multiplied by 3, so we divide every term by 3.",
@@ -732,6 +772,11 @@
         {
           "title": "Read the slope",
           "pauseBefore": true,
+          "choice": {
+            "right": "The slope is −{2}/{3}",
+            "wrong": "The slope is 4",
+            "why": "4 is where the line crosses the y axis. The slope is the number in front of x."
+          },
           "beats": [
             {
               "say": "Now it matches y equals m x plus b. The number in front of x is negative two thirds, so that's the slope.",
@@ -761,6 +806,11 @@
           "title": "Double-check",
           "pauseBefore": true,
           "prompt": "How could we double-check this slope?",
+          "choice": {
+            "right": "Use two points on the line",
+            "wrong": "Use one point on the line",
+            "why": "One point doesn't show how steep a line is, because many different lines go through it. We need two."
+          },
           "beats": [
             {
               "say": "Let's double-check with two points. When x is 0, y is 4. When x is 6, y is 0.",

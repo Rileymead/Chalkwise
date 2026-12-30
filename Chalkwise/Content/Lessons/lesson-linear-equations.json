@@ -112,6 +112,11 @@
         {
           "title": "Undo the + 3",
           "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 3 from both sides",
+            "wrong": "Add 3 to both sides",
+            "why": "Adding 3 would give 2x + 6, so there would still be a number next to 2x. To undo plus 3, we need the opposite."
+          },
           "beats": [
             {
               "say": "Right now, x is multiplied by 2, and then 3 is added. To get x alone, we undo those, starting with the last one: the plus 3.",
@@ -223,6 +228,11 @@
         {
           "title": "Undo the × 2",
           "pauseBefore": true,
+          "choice": {
+            "right": "Divide both sides by 2",
+            "wrong": "Subtract 2 from both sides",
+            "why": "Subtracting 2 would leave 2x − 2 on the left. The 2 multiplies x, so subtracting can't undo it."
+          },
           "beats": [
             {
               "say": "Now x is multiplied by 2. The opposite of multiplying by 2 is dividing by 2, so we divide both sides by 2.",
@@ -301,6 +311,11 @@
           "title": "Check the answer",
           "pauseBefore": true,
           "prompt": "How could we check that 4 is right?",
+          "choice": {
+            "right": "Put 4 in for x",
+            "wrong": "Put 11 in for x",
+            "why": "11 is what the left side should come out to. The number we want to test is our x, and that's 4."
+          },
           "beats": [
             {
               "say": "We check by putting 4 back in, everywhere we saw x.",
@@ -588,6 +603,11 @@
         {
           "title": "Move the x terms",
           "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 2x from both sides",
+            "wrong": "Take 2x off the right side only",
+            "why": "If only one side changes, the two sides aren't equal anymore. What we do on the right, we have to do on the left too."
+          },
           "beats": [
             {
               "say": "There's 2x on the right. We subtract 2x from both sides to move it. We take away the smaller x term, so the x's we keep stay positive.",
@@ -658,6 +678,11 @@
         {
           "title": "Undo the − 7",
           "pauseBefore": true,
+          "choice": {
+            "right": "Add 7 to both sides",
+            "wrong": "Subtract 7 from both sides",
+            "why": "Subtracting 7 would give 3x − 14, which is even further away. To undo minus 7, we need the opposite."
+          },
           "beats": [
             {
               "say": "Now it looks just like our first problem. To undo minus 7, we add 7 to both sides.",
@@ -690,6 +715,11 @@
         {
           "title": "Undo the × 3",
           "pauseBefore": true,
+          "choice": {
+            "right": "Divide both sides by 3",
+            "wrong": "Multiply both sides by 3",
+            "why": "Multiplying by 3 would give 9x. The x is already multiplied by 3, so we need the opposite."
+          },
           "beats": [
             {
               "say": "x is multiplied by 3, so we divide both sides by 3.",
@@ -735,6 +765,11 @@
           "title": "Check the answer",
           "pauseBefore": true,
           "prompt": "How could we check that 5 is right?",
+          "choice": {
+            "right": "Put 5 in on both sides",
+            "wrong": "Put 5 in on the left side only",
+            "why": "One side alone can't tell us. We need to see that both sides come out the same."
+          },
           "beats": [
             {
               "say": "Put 5 back in. On the left, 5 times 5 is 25, and 25 minus 7 is 18.",
@@ -841,6 +876,11 @@
         {
           "title": "Distribute",
           "pauseBefore": true,
+          "choice": {
+            "right": "Multiply the 3 by x and by 4",
+            "wrong": "Multiply the 3 by x only",
+            "why": "The 3 multiplies everything inside the parentheses. If it skips the 4, the left side has a different value."
+          },
           "beats": [
             {
               "say": "To clear the parentheses, we multiply the 3 by each thing inside: 3 times x, then minus 3 times 4. This is called distributing.",
@@ -930,6 +970,11 @@
         {
           "title": "Gather the x terms",
           "pauseBefore": true,
+          "choice": {
+            "right": "Subtract x from both sides",
+            "wrong": "Add x to both sides",
+            "why": "Adding x would give 4x on the left and 2x on the right. There would still be an x on both sides."
+          },
           "beats": [
             {
               "say": "Now gather the x terms. Subtract x from both sides.",
@@ -950,6 +995,11 @@
         {
           "title": "Undo the − 12",
           "pauseBefore": true,
+          "choice": {
+            "right": "Add 12 to both sides",
+            "wrong": "Divide only the 2x by 2",
+            "why": "When we divide, every term has to be divided, so the 12 and the 6 too. It's easier to move the 12 first."
+          },
           "beats": [
             {
               "say": "To undo minus 12, add 12 to both sides.",
@@ -975,6 +1025,11 @@
         {
           "title": "Undo the × 2",
           "pauseBefore": true,
+          "choice": {
+            "right": "Divide both sides by 2",
+            "wrong": "Subtract 2 from both sides",
+            "why": "The x is multiplied by 2, so subtracting doesn't undo it. We would get 2x − 2, not x."
+          },
           "beats": [
             {
               "say": "Divide both sides by 2.",
@@ -1000,6 +1055,11 @@
           "title": "Check the answer",
           "pauseBefore": true,
           "prompt": "How could we check that 9 is right?",
+          "choice": {
+            "right": "Put 9 in for x",
+            "wrong": "Put 18 in for x",
+            "why": "18 was the value of 2x, not of x. The x we found is 9."
+          },
           "beats": [
             {
               "say": "Put 9 back in. 9 minus 4 is 5, and 3 times 5 is 15.",
