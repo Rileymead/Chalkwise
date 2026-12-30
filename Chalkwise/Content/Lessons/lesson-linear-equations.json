@@ -29,6 +29,35 @@
               "say": "Think of the equals sign as a balance. Whatever we do to one side, we must do to the other, so it stays balanced.",
               "write": {
                 "note": "Goal: get x by itself"
+              },
+              "draw": {
+                "id": "scale",
+                "size": [640, 295],
+                "alt": "A balance scale. Two boxes marked x and 3 small weights on the left balance 11 small weights on the right.",
+                "shapes": [
+                  { "line": [40, 132, 600, 132] },
+                  { "poly": [320, 136, 372, 234, 268, 234], "closed": true },
+                  { "rect": [70, 58, 72, 72], "color": "blue" },
+                  { "label": "x", "at": [106, 94], "size": 48, "color": "blue" },
+                  { "rect": [150, 58, 72, 72], "color": "blue" },
+                  { "label": "x", "at": [186, 94], "size": 48, "color": "blue" },
+                  { "circle": [106, 30, 13] },
+                  { "circle": [146, 30, 13] },
+                  { "circle": [186, 30, 13] },
+                  { "circle": [435, 115, 13] },
+                  { "circle": [469, 115, 13] },
+                  { "circle": [503, 115, 13] },
+                  { "circle": [537, 115, 13] },
+                  { "circle": [435, 81, 13] },
+                  { "circle": [469, 81, 13] },
+                  { "circle": [503, 81, 13] },
+                  { "circle": [537, 81, 13] },
+                  { "circle": [435, 47, 13] },
+                  { "circle": [469, 47, 13] },
+                  { "circle": [503, 47, 13] },
+                  { "label": "2x + 3", "at": [146, 172] },
+                  { "label": "11", "at": [486, 172] }
+                ]
               }
             }
           ]
@@ -51,12 +80,32 @@
               "say": "So we subtract 3 from both sides.",
               "write": {
                 "math": "2x + 3 − 3 = 11 − 3"
+              },
+              "draw": {
+                "into": "scale",
+                "alt": "3 small weights are crossed out on each side of the scale.",
+                "shapes": [
+                  { "line": [88, 48, 124, 12], "color": "red" },
+                  { "line": [128, 48, 164, 12], "color": "red" },
+                  { "line": [168, 48, 204, 12], "color": "red" },
+                  { "line": [417, 65, 453, 29], "color": "red" },
+                  { "line": [451, 65, 487, 29], "color": "red" },
+                  { "line": [485, 65, 521, 29], "color": "red" }
+                ]
               }
             },
             {
               "say": "On the left, plus 3 and minus 3 cancel out. On the right, 11 minus 3 is 8.",
               "write": {
                 "math": "2x = 8"
+              },
+              "draw": {
+                "into": "scale",
+                "alt": "Two x boxes on the left now balance 8 weights on the right.",
+                "shapes": [
+                  { "label": "2x", "at": [146, 220] },
+                  { "label": "8", "at": [486, 220] }
+                ]
               }
             }
           ]
@@ -69,12 +118,28 @@
               "say": "Now x is multiplied by 2. The opposite of multiplying by 2 is dividing by 2, so we divide both sides by 2.",
               "write": {
                 "math": "{2x}/{2} = {8}/{2}"
+              },
+              "draw": {
+                "into": "scale",
+                "alt": "Each side is split into 2 equal groups: one x box, and a row of 4 weights.",
+                "shapes": [
+                  { "ellipse": [186, 94, 46, 47], "color": "green" },
+                  { "ellipse": [486, 115, 74, 18], "color": "green" }
+                ]
               }
             },
             {
               "say": "2x divided by 2 is just x, and 8 divided by 2 is 4.",
               "write": {
                 "answer": "x = 4"
+              },
+              "draw": {
+                "into": "scale",
+                "alt": "One x box balances 4 weights.",
+                "shapes": [
+                  { "label": "x", "at": [146, 268], "color": "green" },
+                  { "label": "4", "at": [486, 268], "color": "green" }
+                ]
               }
             }
           ]
@@ -120,9 +185,41 @@
               }
             },
             {
+              "say": "Picture a balance scale with the same amount on both sides. Take 3 off the left and 3 off the right, and it stays level.",
+              "draw": {
+                "size": [640, 310],
+                "alt": "A level scale. 3 is taken off both sides, and it stays level.",
+                "shapes": [
+                  { "line": [50, 160, 590, 160] },
+                  { "poly": [320, 164, 364, 240, 276, 240], "closed": true },
+                  { "rect": [100, 88, 120, 72], "color": "blue" },
+                  { "rect": [420, 88, 120, 72], "color": "blue" },
+                  { "label": "=", "at": [320, 115], "size": 60 },
+                  { "arrow": [160, 80, 160, 18], "color": "red" },
+                  { "label": "− 3", "at": [210, 42], "color": "red" },
+                  { "arrow": [480, 80, 480, 18], "color": "red" },
+                  { "label": "− 3", "at": [530, 42], "color": "red" },
+                  { "label": "same to both sides: level", "at": [320, 278], "color": "green" }
+                ]
+              }
+            },
+            {
               "say": "Why the same to both sides? An equation says two amounts are equal. If you change only one side, they stop being equal, and the equation is no longer true.",
               "write": {
                 "note": "Same to both sides → still balanced"
+              },
+              "draw": {
+                "size": [640, 310],
+                "alt": "A tipped scale. 3 is taken off the left side only, so the left goes up and the right goes down.",
+                "shapes": [
+                  { "line": [50, 125, 590, 195] },
+                  { "poly": [320, 164, 364, 240, 276, 240], "closed": true },
+                  { "poly": [100, 131, 219, 147, 228, 75, 109, 60], "closed": true, "color": "blue" },
+                  { "poly": [420, 173, 539, 188, 548, 117, 429, 102], "closed": true, "color": "blue" },
+                  { "arrow": [168, 58, 168, 12], "color": "red" },
+                  { "label": "− 3", "at": [218, 30], "color": "red" },
+                  { "label": "only one side: it tips", "at": [320, 278], "color": "red" }
+                ]
               }
             },
             {
@@ -167,6 +264,31 @@
               "say": "Our plan: gather all the x terms on one side, and all the plain numbers on the other.",
               "write": {
                 "note": "Plan: x terms together, numbers together"
+              },
+              "draw": {
+                "id": "boxes",
+                "size": [560, 314],
+                "alt": "The left side is 5 boxes marked x, minus 7. The right side is 2 boxes marked x, plus 8.",
+                "shapes": [
+                  { "label": "left", "at": [52, 28], "size": 34, "color": "muted" },
+                  { "rect": [20, 56, 74, 74], "color": "blue" },
+                  { "label": "x", "at": [57, 93], "size": 46, "color": "blue" },
+                  { "rect": [104, 56, 74, 74], "color": "blue" },
+                  { "label": "x", "at": [141, 93], "size": 46, "color": "blue" },
+                  { "rect": [188, 56, 74, 74], "color": "blue" },
+                  { "label": "x", "at": [225, 93], "size": 46, "color": "blue" },
+                  { "rect": [272, 56, 74, 74], "color": "blue" },
+                  { "label": "x", "at": [309, 93], "size": 46, "color": "blue" },
+                  { "rect": [356, 56, 74, 74], "color": "blue" },
+                  { "label": "x", "at": [393, 93], "size": 46, "color": "blue" },
+                  { "label": "− 7", "at": [490, 93], "size": 48 },
+                  { "label": "right", "at": [58, 192], "size": 34, "color": "muted" },
+                  { "rect": [20, 230, 74, 74], "color": "blue" },
+                  { "label": "x", "at": [57, 267], "size": 46, "color": "blue" },
+                  { "rect": [104, 230, 74, 74], "color": "blue" },
+                  { "label": "x", "at": [141, 267], "size": 46, "color": "blue" },
+                  { "label": "+ 8", "at": [250, 267], "size": 48 }
+                ]
               }
             }
           ]
@@ -183,12 +305,34 @@
               "mark": {
                 "circle": "eq",
                 "part": "2x"
+              },
+              "draw": {
+                "into": "boxes",
+                "alt": "2 x boxes are crossed out on the left, and 2 on the right.",
+                "shapes": [
+                  { "line": [26, 124, 88, 62], "color": "red" },
+                  { "line": [26, 62, 88, 124], "color": "red" },
+                  { "line": [110, 124, 172, 62], "color": "red" },
+                  { "line": [110, 62, 172, 124], "color": "red" },
+                  { "line": [26, 298, 88, 236], "color": "red" },
+                  { "line": [26, 236, 88, 298], "color": "red" },
+                  { "line": [110, 298, 172, 236], "color": "red" },
+                  { "line": [110, 236, 172, 298], "color": "red" }
+                ]
               }
             },
             {
               "say": "5x minus 2x is 3x. On the right, the 2x's cancel.",
               "write": {
                 "math": "3x − 7 = 8"
+              },
+              "draw": {
+                "into": "boxes",
+                "alt": "3 x boxes are left over.",
+                "shapes": [
+                  { "arrow": [188, 150, 430, 150], "both": true, "color": "blue" },
+                  { "label": "3x", "at": [309, 180], "color": "blue" }
+                ]
               }
             }
           ]
@@ -225,6 +369,15 @@
               "say": "15 divided by 3 is 5, so x is 5.",
               "write": {
                 "answer": "x = 5"
+              },
+              "draw": {
+                "into": "boxes",
+                "alt": "Each of the 3 boxes that are left is worth 5.",
+                "shapes": [
+                  { "label": "5", "at": [225, 28], "size": 46, "color": "green" },
+                  { "label": "5", "at": [309, 28], "size": 46, "color": "green" },
+                  { "label": "5", "at": [393, 28], "size": 46, "color": "green" }
+                ]
               }
             }
           ]
@@ -296,12 +449,37 @@
               "mark": {
                 "circle": "eq",
                 "part": "3(x − 4)"
+              },
+              "draw": {
+                "id": "strip",
+                "size": [620, 350],
+                "alt": "A strip 3 tall and x wide. A piece 4 wide is shaded, to be cut off the end, so x − 4 is left.",
+                "shapes": [
+                  { "rect": [50, 70, 540, 150] },
+                  { "arrow": [50, 54, 590, 54], "both": true },
+                  { "label": "x", "at": [320, 26] },
+                  { "label": "3", "at": [24, 145] },
+                  { "line": [350, 70, 350, 220] },
+                  { "rect": [350, 70, 240, 150], "color": "red", "hatch": true },
+                  { "arrow": [350, 238, 590, 238], "both": true, "color": "red" },
+                  { "label": "4", "at": [470, 268], "color": "red" },
+                  { "arrow": [50, 238, 350, 238], "both": true, "color": "blue" },
+                  { "label": "x − 4", "at": [200, 268], "color": "blue" }
+                ]
               }
             },
             {
               "say": "That gives 3x minus 12. Why does this work? 3 groups of x minus 4 is 3 x's, minus 3 fours.",
               "write": {
                 "math": "3x − 12 = x + 6"
+              },
+              "draw": {
+                "into": "strip",
+                "alt": "The whole strip is 3x. The shaded piece is 3 times 4, which is 12. What is left is 3x − 12.",
+                "shapes": [
+                  { "label": "3x − 12", "at": [200, 145], "size": 52, "color": "blue" },
+                  { "label": "cut off 3 · 4 = 12", "at": [440, 322], "size": 36, "color": "red" }
+                ]
               }
             }
           ]

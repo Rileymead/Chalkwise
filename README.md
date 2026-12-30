@@ -27,7 +27,8 @@ Run the tests with **⌘U**. To build on a device, choose your team under
 
 `web/index.html` is a browser version of the same app: the same lesson files and
 the same playback state machine, ported to JavaScript, with the voice from the
-browser's built-in speech. Open the file in Safari or Chrome. After changing a
+browser's built-in speech. It also draws sketches next to the writing (see
+*Sketches* below). Open the file in Safari or Chrome. After changing a
 lesson, rebuild it with `python3 web/build.py`.
 
 ## How it's put together
@@ -74,6 +75,56 @@ A lesson is **Segments → Steps → Beats**:
 
 Board items: `math`, `answer` (circled), `note` (margin note), `text`, `rule`
 (boxed) and `graph`. Write `{top}/{bottom}` for a stacked fraction.
+
+#### Sketches
+
+A beat can also have a `draw`: a small picture the pen draws while the sentence
+is said (after `write`, if the beat has both). Only the browser version shows
+sketches; the iOS app skips them. So a sentence must make sense without its picture.
+
+```json
+{ "say": "Think of the equals sign as a balance.",
+  "draw": {
+    "id": "scale",
+    "size": [640, 300],
+    "alt": "A level balance scale with a box marked x on the left.",
+    "shapes": [
+      { "line": [40, 130, 600, 130] },
+      { "poly": [320, 134, 372, 230, 268, 230], "closed": true },
+      { "rect": [110, 56, 72, 72], "color": "blue" },
+      { "label": "x", "at": [146, 92], "color": "blue" }
+    ] } }
+```
+
+How to make one:
+
+1. **Pick a `size`**, `[width, height]`. That is your drawing paper: `0,0` is the
+   top left corner and y grows *downwards*. The widest that fits is about 640. The
+   board makes room for the picture and shrinks it if needed.
+2. **List the `shapes`** in the order a teacher would draw them:
+
+   | Shape | Numbers |
+   |---|---|
+   | `line` | `[x1, y1, x2, y2]` |
+   | `arrow` | the same, or more points for a bent arrow. `"both": true`: a head on each end |
+   | `rect` | `[x, y, width, height]` |
+   | `circle`, `ellipse` | `[centre x, centre y, radius]`, `[centre x, centre y, radius x, radius y]` |
+   | `arc` | `[centre x, centre y, radius, from, to]` in degrees: 0 is right, 90 is up |
+   | `poly` | `[x1, y1, x2, y2, ...]` with straight sides. `"closed": true` joins the ends |
+   | `curve` | `[x1, y1, x2, y2, ...]`, a smooth line through the points |
+   | `label` | the text, plus `"at": [x, y]` for its middle. `"size"` is 40 if you leave it out |
+
+   Any shape can have a `color` (`ink`, `blue`, `red`, `green` or `muted`) and
+   `"dashed": true`. Closed shapes can have `"hatch": true` to fill them with
+   slanted lines (don't put a label on top: it gets hard to read).
+3. **Describe it in `alt`**, one sentence for people who can't see the picture.
+4. **Build it up.** Give the sketch an `id`. A later beat in the same segment can
+   add to it with `"draw": { "into": "scale", "alt": "...", "shapes": [...] }`, using
+   the same coordinates. That is how the 3 weights on each side get crossed out.
+
+Keep it to a few big shapes and short labels, and check every number against the
+problem. Then run `python3 web/build.py` and `node --test web/tests/`: the tests
+tell you if a shape is misspelled, sticks out, or doesn't fit on the board.
 
 **To add a concept:** add `Content/Lessons/lesson-<id>.json`, then set
 `"lesson": "<id>"` on the concept in `curriculum.json`. No Swift changes are needed.

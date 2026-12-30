@@ -68,9 +68,34 @@
  *       graph is the lesson's {xRange, yRange, points, drawLine, showRiseRun}.
  *       Axes and their numbers use the colour name 'muted'.
  *
+ * SKETCHES   Small drawings, written as data in the lesson: the "draw" key of a beat.
+ *   {alt, size: [w, h], id, shapes: [...]}      a new sketch
+ *   {alt, into: id, shapes: [...]}              more strokes in an earlier sketch (same segment)
+ *       size    the sketch's own coordinate space: 0,0 is its top left corner, y grows
+ *               downwards. Every shape stays inside it. One unit is about one board unit.
+ *       alt     one sentence saying what is drawn, for people who can't see it.
+ *       shapes  drawn in this order. Each has exactly one of these keys:
+ *         line    [x1,y1, x2,y2]
+ *         arrow   [x1,y1, x2,y2, ...]   Head at the last point; more than two points bend it.
+ *                                       both: true puts a head on each end.
+ *         rect    [x, y, w, h]
+ *         circle  [cx, cy, r]
+ *         ellipse [cx, cy, rx, ry]
+ *         arc     [cx, cy, r, from, to]   Degrees, as on a protractor: 0 is right, 90 is up.
+ *         poly    [x1,y1, x2,y2, ...]   Straight sides. closed: true joins the ends.
+ *         curve   [x1,y1, x2,y2, ...]   A smooth line through the points.
+ *         label   "text"                Needs at: [x, y], the middle of the text. size is
+ *                                       optional (40). Fractions work as in all other text.
+ *       and may add: color (a colour name, default 'ink'), dashed: true, and hatch: true
+ *       (rect, circle, ellipse and closed poly: fills it with slanted lines).
+ *   Ink.sketchInk(draw, box, seed) -> [stroke]
+ *       Draws the shapes scaled to box, with a hand's wobble. For an `into` drawing,
+ *       pass the size and the box of the sketch it is added to.
+ *   Ink.SHAPES   the names of the shapes above.
+ *
  * A WHOLE BOARD
  *   Ink.layoutSegment(segment, {w, h, portrait}) ->
- *     {fs, fits, title, items, badges, marks}
+ *     {fs, fits, title, items, sketches, badges, marks}
  *       fs      how much the text was scaled to fit. fits is false if even the
  *               smallest size was too big (the tests make sure this never happens).
  *       title   {ink, box, layout}                  includes the underline
@@ -78,10 +103,12 @@
  *                 kind is math, answer, note, text, rule or graph. first is true
  *                 for the first item of its step. A graph has ink (see graphInk)
  *                 but no layout. write is the lesson's own data.
+ *       sketches [{id, step, first, draw, box, ink}]  one for every "draw", also the `into` ones,
+ *                 which have the box of the sketch they are added to. In lesson order.
  *       badges  [{step, box, ink}]                  steps 1 and up
  *       marks   [{id, step, target, kind, color, ink}]    target is an item id
  *     Everything is in board units. The ids are the ones LessonPlayer.board()
- *     uses: segment-step-beat, plus "-m" for a mark.
+ *     uses: segment-step-beat, plus "-d" for a sketch or "-m" for a mark.
  */
 var Ink = (() => {
   'use strict';
@@ -409,6 +436,7 @@ var Ink = (() => {
     text: {size: 46, color: 'ink'}, rule: {size: 54, color: 'ink'},
   };
   const NOTE_INDENT = 26, BADGE_R = 24, BADGE_LEFT = 52;   // a badge sits this far left of its column
+  const SKETCH_GAP = 14;                         // extra air above and below a sketch
   const kindOf = write => ['graph', 'math', 'answer', 'note', 'text', 'rule'].find(k => write[k] != null);
 
   // Writes one item with its top left corner at 0,0. `room` is the widest it may be.
@@ -519,9 +547,125 @@ var Ink = (() => {
     return strokes;
   }
 
-  /* Items flow down the left column, then into the right one. A graph goes at the
-     top of the right column (on a tall board: in line with the text). If anything
-     sticks out, everything is tried again slightly smaller. */
+  /* ---------- Sketches ----------
+     The lesson's "draw" data (see the top of this file) as pen strokes. A hand is
+     never exact: lines bend a little, and corners run past the point where they meet. */
+  const SKETCH_LINE = 4.5, LABEL_SIZE = 40, HATCH_GAP = 17;
+  // Each shape turns its numbers into outlines: lists of points, before any wobble.
+  const pairs = v => { const out = []; for (let i = 0; i + 1 < v.length; i += 2) out.push([v[i], v[i + 1]]); return out; };
+  const oval = ([cx, cy, rx, ry = rx]) => Array.from({length: 40}, (_, i) => [cx + rx * Math.cos(i * Math.PI / 20), cy + ry * Math.sin(i * Math.PI / 20)]);
+  const corners = ([x, y, w, h]) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  function arcPoints([cx, cy, r, from, to]) {
+    const n = Math.max(4, Math.ceil(Math.abs(to - from) / 8));
+    return Array.from({length: n + 1}, (_, i) => { const a = (from + (to - from) * i / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; });
+  }
+  // A smooth line through all the points (a Catmull-Rom spline).
+  function smooth(points) {
+    if (points.length < 3) return points;
+    const out = [points[0]], n = 10;
+    for (let i = 0; i + 1 < points.length; i++) {
+      const [a, b, c, d] = [points[i - 1] || points[i], points[i], points[i + 1], points[i + 2] || points[i + 1]];
+      for (let j = 1; j <= n; j++) {
+        const t = j / n;
+        out.push([0, 1].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)));
+      }
+    }
+    return out;
+  }
+  // Cuts a line into dashes.
+  function dashes(pts, on = 14, off = 11) {
+    const total = lengthOf(pts), n = Math.max(1, Math.round((total + off) / (on + off))), step = (total + off) / n, stroke = {pts}, out = [];
+    for (let i = 0; i < n; i++) {
+      const from = i * step / total, to = Math.min(1, (i * step + step - off) / total), dash = [];
+      for (let j = 0; j <= 3; j++) dash.push(...pointAt(stroke, from + (to - from) * j / 3));
+      out.push(dash);
+    }
+    return out;
+  }
+  // Slanted lines that fill an outline, drawn to and fro.
+  function hatching(outline, gap) {
+    const slant = ([x, y]) => (x + y) / Math.SQRT2, along = ([x, y]) => (x - y) / Math.SQRT2;
+    const far = outline.map(slant), out = [];
+    for (let s = Math.min(...far) + gap * 0.7; s < Math.max(...far) - gap * 0.3; s += gap) {
+      const hits = [];
+      outline.forEach((a, i) => {
+        const b = outline[(i + 1) % outline.length], sa = slant(a), sb = slant(b);
+        if ((sa <= s) !== (sb <= s)) hits.push(along(a) + (along(b) - along(a)) * (s - sa) / (sb - sa));
+      });
+      hits.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < hits.length; i += 2) {
+        const ends = [hits[i] + 3, hits[i + 1] - 3];
+        if (ends[1] - ends[0] < 4) continue;
+        if (out.length % 2) ends.reverse();
+        out.push(ends.flatMap(t => [(s + t) / Math.SQRT2, (s - t) / Math.SQRT2]));
+      }
+    }
+    return out;
+  }
+
+  const SHAPES = ['line', 'arrow', 'rect', 'circle', 'ellipse', 'arc', 'poly', 'curve', 'label'];
+
+  function sketchInk(draw, box, seed = 'sketch') {
+    const k = box.w / draw.size[0], strokes = [], width = Math.max(3, SKETCH_LINE * Math.min(1, k));
+    const place = ([x, y]) => [box.x + x * k, box.y + y * k];
+    draw.shapes.forEach((shape, n) => {
+      const kind = SHAPES.find(s => shape[s] != null), v = shape[kind], color = shape.color || 'ink', wobble = wobbler(`${seed}:${n}`);
+      const add = (pts, w = width) => { for (const p of shape.dashed ? dashes(pts) : [pts]) strokes.push({pts: p, color, width: w}); };
+      // One side from a to b. It bends a little, more so when it is long.
+      const side = (a, b) => { const loose = Math.min(4, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.02); return bend(a, [(a[0] + b[0]) / 2 + wobble() * loose, (a[1] + b[1]) / 2 + wobble() * loose], b, 8); };
+      const chain = points => points.slice(1).flatMap((b, i) => side(points[i], b).slice(i ? 2 : 0));
+      const shake = (p, by = 1.5) => [p[0] + wobble() * by, p[1] + wobble() * by];
+      const closed = points => {                     // the last side runs a little past the first corner
+        const [a, b] = [points[points.length - 1], points[0]], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, over = Math.min(5, d * 0.06);
+        const out = points.map(p => shake(p)), end = [b[0] + (b[0] - a[0]) / d * over, b[1] + (b[1] - a[1]) / d * over];
+        return chain([...out, end]);
+      };
+      const head = (from, tip) => {
+        const a = Math.atan2(tip[1] - from[1], tip[0] - from[0]), size = 17 * Math.min(1.1, Math.max(0.7, k));
+        const wing = turn => [tip[0] - size * Math.cos(a + turn), tip[1] - size * Math.sin(a + turn)];
+        strokes.push({pts: [...shake(wing(0.55)), ...tip, ...shake(wing(-0.55))], color, width});
+      };
+
+      let outline = null;                            // what hatching fills
+      if (kind === 'label') {
+        const size = (shape.size || LABEL_SIZE) * k, text = layoutText(v, {size, color, seed: `${seed}:${n}`}), ink = bounds(text.strokes);
+        if (!ink) return;
+        const [x, y] = place(shape.at), row = text.lines[0];
+        // Centred on the middle of the digits (or on the bar of a fraction), whatever the letters' tails do.
+        const middle = v.includes('}/{') ? row.axis : row.baseline - size * 0.33;
+        strokes.push(...translate(text.strokes, x - ink.x - ink.w / 2, y - middle));
+      } else if (kind === 'rect') { outline = corners(v).map(place); add(closed(outline)); }
+      else if (kind === 'circle' || kind === 'ellipse') {
+        const [cx, cy] = place(v), rx = v[2] * k, ry = (v[3] ?? v[2]) * k;
+        outline = oval([cx, cy, rx, ry]); add(loop(cx, cy, rx, ry, wobble));
+      } else if (kind === 'poly') {
+        const points = pairs(v).map(place);
+        if (shape.closed) { outline = points; add(closed(points)); } else add(chain(points.map(p => shake(p))));
+      } else if (kind === 'line') add(chain(pairs(v).map(p => shake(place(p)))));
+      else if (kind === 'curve') add(smooth(pairs(v).map(place)).flat());
+      else if (kind === 'arc') add(arcPoints(v).map(place).flat());
+      else if (kind === 'arrow') {
+        const points = pairs(v).map(place), pts = points.length > 2 ? smooth(points).flat() : side(...points), e = pts.length;
+        add(pts);
+        // Aim each head along the last bit of the line, not at the wobble of the very end.
+        const back = Math.min(e - 2, 6);
+        head([pts[e - 2 - back], pts[e - 1 - back]], [pts[e - 2], pts[e - 1]]);
+        if (shape.both) head([pts[back], pts[back + 1]], [pts[0], pts[1]]);
+      }
+      if (shape.hatch && outline) for (const pts of hatching(outline, HATCH_GAP * k)) strokes.push({pts, color, width: width * 0.6});
+    });
+    return strokes;
+  }
+
+  // A sketch's box. It is drawn at its own size if the column has room, smaller along with the text.
+  function sketchSize(draw, fs, colW, portrait) {
+    const [w, h] = draw.size, k = Math.min(portrait ? fs * 0.95 : fs, 1, colW / w);
+    return {w: w * k, h: h * k};
+  }
+
+  /* Items flow down the left column, then into the right one. Graphs and sketches go
+     at the top of the right column (on a tall board: in line with the text). If
+     anything sticks out, everything is tried again slightly smaller. */
   function layoutSegment(segment, dims) {
     const {w: W, h: H, portrait} = dims;
     const columns = portrait ? [{x: 120, w: 820}] : [{x: 130, w: 690}, {x: 900, w: 670}];
@@ -535,7 +679,7 @@ var Ink = (() => {
     const title = {ink: make([...titleText.strokes, ...line]), box: union([titleText, bounds(line)]), layout: titleText};
 
     // What has to be written, and which mark goes with which item.
-    const list = [], marks = [], byName = {};
+    const list = [], marks = [], additions = [], byName = {};   // additions: drawings that go `into` an earlier one
     segment.steps.forEach((step, s) => {
       let first = true;
       step.beats.forEach((beat, b) => {
@@ -545,26 +689,34 @@ var Ink = (() => {
           list.push(item); first = false;
           if (beat.write.id) byName[beat.write.id] = item;
         }
+        if (beat.draw) {
+          const sketch = {id: id + '-d', step: s, first: false, kind: 'sketch', draw: beat.draw};
+          if (beat.draw.into) additions.push(sketch);
+          else { list.push({...sketch, first}); first = false; }
+        }
         if (beat.mark) { const kind = ['circle', 'strike', 'tick', 'underline'].find(k => beat.mark[k]); marks.push({id: id + '-m', step: s, kind, mark: beat.mark}); }
       });
     });
     const ticked = new Set(marks.filter(m => m.kind === 'tick').map(m => byName[m.mark.tick]));
+
+    const picture = item => item.kind === 'graph' || item.kind === 'sketch';
 
     // One attempt at a given text scale.
     function attempt(fs) {
       const gap = 12 * fs, y = columns.map(() => top), items = [];
       let column = 0, fits = true;
       const place = (item, col, size, piece) => {
-        const dx = columns[col].x + (item.kind === 'note' ? NOTE_INDENT : 0) + (item.kind === 'graph' ? (columns[col].w - size.w) / 2 : 0), dy = y[col];
-        y[col] += size.h + gap;
-        if (y[col] - gap > bottom) fits = false;
-        items.push({...item, col, box: {x: dx, y: dy, w: size.w, h: size.h},
-          ink: make(piece ? translate(piece.strokes, dx, dy) : graphInk(item.write.graph, {x: dx, y: dy, w: size.w, h: size.h}, item.id)), layout: piece ? move(piece.layout, dx, dy) : null});
+        const dx = columns[col].x + (item.kind === 'note' ? NOTE_INDENT : 0) + (picture(item) ? (columns[col].w - size.w) / 2 : 0);
+        const dy = y[col] + (item.kind === 'sketch' ? SKETCH_GAP * fs : 0), box = {x: dx, y: dy, w: size.w, h: size.h};
+        y[col] = dy + size.h + (item.kind === 'sketch' ? SKETCH_GAP * fs : 0) + gap;
+        if (dy + size.h > bottom) fits = false;
+        const strokes = piece ? translate(piece.strokes, dx, dy) : item.kind === 'sketch' ? sketchInk(item.draw, box, item.id) : graphInk(item.write.graph, box, item.id);
+        items.push({...item, col, box, ink: make(strokes), layout: piece ? move(piece.layout, dx, dy) : null});
       };
-      const graph = item => place(item, last, graphSize(item.write.graph, fs, columns[last].w, portrait), null);
-      if (!portrait) list.filter(i => i.kind === 'graph').forEach(graph);
+      const placePicture = item => place(item, last, item.kind === 'sketch' ? sketchSize(item.draw, fs, columns[last].w, portrait) : graphSize(item.write.graph, fs, columns[last].w, portrait), null);
+      if (!portrait) list.filter(picture).forEach(placePicture);
       for (const item of list) {
-        if (item.kind === 'graph') { if (portrait) graph(item); continue; }
+        if (picture(item)) { if (portrait) placePicture(item); continue; }
         const space = col => columns[col].w - (item.kind === 'note' ? NOTE_INDENT : 0) - (ticked.has(item) ? TICK_ROOM : 0);
         let piece = writeItem(item, fs, space(column));
         if (y[column] + piece.box.h > bottom && column < last) piece = writeItem(item, fs, space(++column));
@@ -579,24 +731,35 @@ var Ink = (() => {
 
     // Step numbers, level with the first line of each step.
     const badges = result.items.filter(i => i.first && i.step > 0).map(i => {
-      const cx = (i.kind === 'graph' ? i.box.x : columns[i.col].x) - BADGE_LEFT;
+      const cx = (picture(i) ? i.box.x : columns[i.col].x) - BADGE_LEFT;
       const cy = i.layout ? i.layout.lines[0].axis : i.box.y + 35 * fs, strokes = badge(i.step, cx, cy, BADGE_R);
       return {step: i.step, box: bounds(strokes), ink: make(strokes)};
     });
 
+    // Drawings that go into an earlier sketch use its box and its size.
+    const sketches = result.items.filter(i => i.kind === 'sketch');
+    for (const more of additions) {
+      const target = sketches.find(k => k.draw.id === more.draw.into && !k.draw.into);
+      if (target) sketches.push({...more, box: target.box, ink: make(sketchInk({...more.draw, size: target.draw.size}, target.box, more.id))});
+    }
+    const order = segment.steps.flatMap((step, s) => step.beats.map((_, b) => `${segment.id}-${s}-${b}-d`));
+    sketches.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+
     // Marks, measured against the finished items.
     const draw = {circle, strike, tick, underline}, drawn = [];
     for (const {id, step, kind, mark} of marks) {
-      const target = kind && result.items.find(i => i.write.id === mark[kind]);
+      const target = kind && result.items.find(i => i.write?.id === mark[kind]);
       if (!target) continue;
       const boxes = target.layout && mark.part ? partBoxes(target.layout, mark.part, mark.all) : [target.box];
       const strokes = boxes.flatMap((b, n) => draw[kind](b, id + n, mark.color ? {color: mark.color} : {}));
       drawn.push({id, step, target: target.id, kind, color: strokes[0].color, ink: make(strokes)});
     }
-    return {fs, fits: result.fits, title, badges, marks: drawn, items: result.items.map(({col, ...item}) => item)};
+    return {fs, fits: result.fits, title, badges, marks: drawn,
+      sketches: sketches.map(({id, step, first, draw, box, ink}) => ({id, step, first, draw, box, ink})),
+      items: result.items.filter(i => i.kind !== 'sketch').map(({col, ...item}) => item)};
   }
 
   return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,
-    make, at, pointAt, path, translate, scale, move, bounds, graphInk, layoutSegment};
+    make, at, pointAt, path, translate, scale, move, bounds, graphInk, sketchInk, SHAPES, layoutSegment};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Ink;

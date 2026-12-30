@@ -98,6 +98,20 @@
               "say": "So the numbers are 2 and 3. They go into the blanks.",
               "write": {
                 "answer": "(x + 2)(x + 3)"
+              },
+              "draw": {
+                "id": "area",
+                "size": [460, 385],
+                "alt": "A box split into 4 parts. Its top side is x + 3 and its left side is x + 2.",
+                "shapes": [
+                  { "rect": [110, 60, 300, 260] },
+                  { "line": [290, 60, 290, 320] },
+                  { "line": [110, 240, 410, 240] },
+                  { "label": "x", "at": [200, 30], "color": "green" },
+                  { "label": "+ 3", "at": [350, 30], "color": "green" },
+                  { "label": "x", "at": [80, 150], "color": "green" },
+                  { "label": "+ 2", "at": [66, 280], "color": "green" }
+                ]
               }
             }
           ]
@@ -111,6 +125,16 @@
               "say": "We check by multiplying back out. x times x is x², x times 3 is 3x, 2 times x is 2x, and 2 times 3 is 6.",
               "write": {
                 "math": "x² + 3x + 2x + 6"
+              },
+              "draw": {
+                "into": "area",
+                "alt": "The four parts are filled in: x², 3x, 2x and 6.",
+                "shapes": [
+                  { "label": "x²", "at": [200, 150], "size": 46 },
+                  { "label": "3x", "at": [350, 150], "size": 46 },
+                  { "label": "2x", "at": [200, 280], "size": 46 },
+                  { "label": "6", "at": [350, 280], "size": 46 }
+                ]
               }
             },
             {
@@ -121,6 +145,15 @@
               },
               "mark": {
                 "tick": "chk"
+              },
+              "draw": {
+                "into": "area",
+                "alt": "3x and 2x are circled. Together they make 5x.",
+                "shapes": [
+                  { "circle": [350, 150, 38], "color": "red" },
+                  { "circle": [200, 279, 32], "color": "red" },
+                  { "label": "3x + 2x = 5x", "at": [260, 356], "color": "red" }
+                ]
               }
             }
           ]
@@ -146,6 +179,18 @@
               "say": "where p times q is c, the last number, and p plus q is b, the middle number.",
               "write": {
                 "note": "p × q = c   and   p + q = b"
+              },
+              "draw": {
+                "size": [480, 295],
+                "alt": "A big X. On top is c, the product of p and q. Below is b, their sum. p and q are at the sides.",
+                "shapes": [
+                  { "line": [100, 50, 380, 250] },
+                  { "line": [380, 50, 100, 250] },
+                  { "label": "p", "at": [120, 150], "size": 48, "color": "green" },
+                  { "label": "q", "at": [360, 150], "size": 48, "color": "green" },
+                  { "label": "p × q = c", "at": [240, 30], "color": "red" },
+                  { "label": "p + q = b", "at": [240, 266], "color": "blue" }
+                ]
               }
             },
             {
@@ -153,6 +198,23 @@
               "speech": "Why? Multiply out, x plus p, times x plus q. You get x squared, then p x plus q x, which is p plus q, times x. And finally, p times q.",
               "write": {
                 "text": "(x + p)(x + q) = x² + (p + q)x + pq"
+              },
+              "draw": {
+                "size": [460, 335],
+                "alt": "A box with sides x + p and x + q. Its parts are x², qx, px and pq.",
+                "shapes": [
+                  { "rect": [110, 60, 300, 260] },
+                  { "line": [290, 60, 290, 320] },
+                  { "line": [110, 240, 410, 240] },
+                  { "label": "x", "at": [200, 30], "color": "green" },
+                  { "label": "+ q", "at": [350, 24], "color": "green" },
+                  { "label": "x", "at": [80, 150], "color": "green" },
+                  { "label": "+ p", "at": [66, 280], "color": "green" },
+                  { "label": "x²", "at": [200, 150], "size": 46 },
+                  { "label": "px", "at": [200, 280], "size": 46, "color": "blue" },
+                  { "label": "qx", "at": [350, 150], "size": 46, "color": "blue" },
+                  { "label": "pq", "at": [350, 280], "size": 46, "color": "red" }
+                ]
               }
             },
             {
@@ -206,6 +268,19 @@
               "say": "The middle number is negative 1, because minus x means minus 1 x. The last number is negative 12.",
               "write": {
                 "note": "Need: p × q = −12   and   p + q = −1"
+              },
+              "draw": {
+                "id": "x",
+                "size": [480, 320],
+                "alt": "A big X with the product, −12, on top and the sum, −1, below. The sides are still empty.",
+                "shapes": [
+                  { "line": [100, 60, 380, 260] },
+                  { "line": [380, 60, 100, 260] },
+                  { "label": "product", "at": [240, 22], "size": 32, "color": "muted" },
+                  { "label": "−12", "at": [240, 72], "size": 48, "color": "red" },
+                  { "label": "−1", "at": [240, 250], "size": 48, "color": "blue" },
+                  { "label": "sum", "at": [240, 298], "size": 32, "color": "muted" }
+                ]
               }
             }
           ]
@@ -237,6 +312,14 @@
               "say": "The sum is negative, so the bigger one, 4, gets the minus sign. Negative 4 times 3 is negative 12.",
               "write": {
                 "math": "−4 · 3 = −12"
+              },
+              "draw": {
+                "into": "x",
+                "alt": "−4 and 3 are written at the sides of the X.",
+                "shapes": [
+                  { "label": "−4", "at": [120, 160], "size": 52, "color": "green" },
+                  { "label": "3", "at": [360, 160], "size": 52, "color": "green" }
+                ]
               }
             },
             {
@@ -364,7 +447,21 @@
               }
             },
             {
-              "say": "It's the same amount, just written so we can group it."
+              "say": "It's the same amount, just written so we can group it.",
+              "draw": {
+                "id": "area",
+                "size": [460, 335],
+                "alt": "A box split into 4 parts: 2x² and 6x in the top row, x and 3 in the bottom row.",
+                "shapes": [
+                  { "rect": [110, 60, 310, 260] },
+                  { "line": [250, 60, 250, 320] },
+                  { "line": [110, 250, 420, 250] },
+                  { "label": "2x²", "at": [180, 155], "size": 46 },
+                  { "label": "6x", "at": [335, 155], "size": 46 },
+                  { "label": "x", "at": [180, 285], "size": 46 },
+                  { "label": "3", "at": [335, 285], "size": 46 }
+                ]
+              }
             }
           ]
         },
@@ -377,6 +474,14 @@
               "write": {
                 "math": "2x(x + 3) + 1(x + 3)",
                 "id": "grp"
+              },
+              "draw": {
+                "into": "area",
+                "alt": "The left side of the top row is 2x, and of the bottom row is 1.",
+                "shapes": [
+                  { "label": "2x", "at": [74, 155], "color": "green" },
+                  { "label": "+ 1", "at": [66, 285], "color": "green" }
+                ]
               }
             }
           ]
@@ -395,6 +500,14 @@
                 "circle": "grp",
                 "part": "(x + 3)",
                 "all": true
+              },
+              "draw": {
+                "into": "area",
+                "alt": "The top side of both rows is x + 3.",
+                "shapes": [
+                  { "label": "x", "at": [180, 30], "color": "green" },
+                  { "label": "+ 3", "at": [335, 30], "color": "green" }
+                ]
               }
             }
           ]

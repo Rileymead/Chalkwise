@@ -118,6 +118,43 @@
               "say": "Why does this work? A straight line is equally steep everywhere. So any two points on it give the same answer.",
               "write": {
                 "note": "Any two points on a line give the same slope"
+              },
+              "draw": {
+                "size": [640, 325],
+                "alt": "One straight line with two steps under it. The small step has rise 1 and run 2. The big one has rise 2 and run 4. Both give one half.",
+                "shapes": [
+                  { "line": [20, 300, 600, 10] },
+                  { "line": [80, 270, 200, 270], "color": "red", "dashed": true },
+                  { "label": "run 2", "at": [140, 298], "size": 34, "color": "red" },
+                  { "line": [200, 270, 200, 210], "color": "red", "dashed": true },
+                  { "label": "rise 1", "at": [252, 240], "size": 34, "color": "red" },
+                  { "line": [280, 170, 520, 170], "color": "blue", "dashed": true },
+                  { "label": "run 4", "at": [400, 198], "size": 34, "color": "blue" },
+                  { "line": [520, 170, 520, 50], "color": "blue", "dashed": true },
+                  { "label": "rise 2", "at": [576, 112], "size": 34, "color": "blue" },
+                  { "label": "{1}/{2} = {2}/{4}", "at": [460, 268], "size": 46, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "Picture two lines with the same run. The one that rises more is steeper, so its slope is a bigger number.",
+              "draw": {
+                "size": [640, 340],
+                "alt": "Two lines with run 2. The steep one rises 4, so m is 2. The gentle one rises 1, so m is one half.",
+                "shapes": [
+                  { "line": [50, 250, 170, 10] },
+                  { "line": [60, 230, 160, 230], "color": "red", "dashed": true },
+                  { "label": "run 2", "at": [110, 258], "size": 34, "color": "red" },
+                  { "line": [160, 230, 160, 30], "color": "red", "dashed": true },
+                  { "label": "rise 4", "at": [216, 130], "size": 34, "color": "red" },
+                  { "label": "steep: m = 2", "at": [140, 304], "size": 38 },
+                  { "line": [360, 240, 500, 170] },
+                  { "line": [380, 230, 480, 230], "color": "blue", "dashed": true },
+                  { "label": "run 2", "at": [430, 258], "size": 34, "color": "blue" },
+                  { "line": [480, 230, 480, 180], "color": "blue", "dashed": true },
+                  { "label": "rise 1", "at": [536, 206], "size": 34, "color": "blue" },
+                  { "label": "gentle: m = {1}/{2}", "at": [460, 304], "size": 38 }
+                ]
               }
             },
             {
@@ -244,6 +281,17 @@
               "say": "Negative, just as we expected: the line goes down 1 for every 2 steps to the right.",
               "write": {
                 "note": "Negative slope: downhill"
+              },
+              "draw": {
+                "size": [490, 205],
+                "alt": "An arrow going downhill: 2 across and 1 down.",
+                "shapes": [
+                  { "line": [50, 50, 330, 50], "color": "blue", "dashed": true },
+                  { "label": "2 across", "at": [190, 24], "size": 36, "color": "blue" },
+                  { "line": [330, 50, 330, 190], "color": "blue", "dashed": true },
+                  { "label": "1 down", "at": [408, 120], "size": 36, "color": "blue" },
+                  { "arrow": [50, 50, 330, 190], "color": "red" }
+                ]
               }
             }
           ]

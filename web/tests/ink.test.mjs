@@ -40,7 +40,7 @@ test('every character shown on the board can be drawn', () => {
     texts.push(segment.title);
     for (const step of segment.steps) {
       texts.push(step.title || '', step.prompt || '');
-      for (const b of step.beats) { if (b.write) texts.push(itemText(b.write)); if (b.mark?.part) texts.push(b.mark.part); }
+      for (const b of step.beats) { if (b.write) texts.push(itemText(b.write)); if (b.mark?.part) texts.push(b.mark.part); for (const shape of b.draw?.shapes || []) if (shape.label) texts.push(shape.label); }
     }
   }
   for (const l of lessons) texts.push(l.title, l.summary || '');
@@ -296,21 +296,26 @@ for (const board of BOARDS) for (const {name, segment} of segments) {
     assert.ok(out.fs >= 0.8, `text is still readable, scale ${out.fs}`);
     assert.deepEqual(out.items.map(i => i.id), beats.filter(b => b.write).map(b => b.id));
     assert.deepEqual(out.marks.map(m => m.id), beats.filter(b => b.mark).map(b => b.id + '-m'));
+    assert.deepEqual(out.sketches.map(k => k.id), beats.filter(b => b.draw).map(b => b.id + '-d'));
     assert.deepEqual(out.badges.map(b => b.step), segment.steps.map((_, i) => i).slice(1));
 
-    // No two things overlap: title, items and step numbers.
-    const boxes = [['title', out.title.box], ...out.items.map(i => [i.id, i.box]), ...out.badges.map(b => ['badge ' + b.step, b.box])];
+    // No two things overlap: title, items, sketches and step numbers. (An `into` drawing shares its sketch's box.)
+    const boxes = [['title', out.title.box], ...out.items.map(i => [i.id, i.box]), ...out.sketches.filter(k => !k.draw.into).map(k => [k.id, k.box]), ...out.badges.map(b => ['badge ' + b.step, b.box])];
     boxes.forEach(([n, a], i) => {
       assert.ok(inside(a, board), `${n} is on the board`);
       for (const [m, b] of boxes.slice(i + 1)) assert.ok(!overlap(a, b), `${n} overlaps ${m}`);
     });
 
     // All ink is on the board, and each item's ink is inside its own box (give or take a wobble).
-    for (const {ink} of [out.title, ...out.items, ...out.badges, ...out.marks]) if (ink) assert.ok(inside(Ink.bounds(ink.strokes), board));
+    for (const {ink} of [out.title, ...out.items, ...out.sketches, ...out.badges, ...out.marks]) if (ink) assert.ok(inside(Ink.bounds(ink.strokes), board));
     for (const {ink, box, id, kind} of out.items) {
       if (kind === 'graph') continue;
       const b = Ink.bounds(ink.strokes);
       assert.ok(b.x >= box.x - 2 && b.y >= box.y - 2 && right(b) <= right(box) + 2 && bottom(b) <= bottom(box) + 2, `${id} stays in its box`);
+    }
+    for (const {ink, box, id} of out.sketches) {
+      const b = Ink.bounds(ink.strokes);
+      assert.ok(b.x >= box.x - 3 && b.y >= box.y - 3 && right(b) <= right(box) + 3 && bottom(b) <= bottom(box) + 3, `${id} stays in its box`);
     }
 
     // Teardown: nothing to clean up
@@ -350,6 +355,145 @@ test('every graph in the lessons gets ink on both boards', () => {
       assert.ok(item.ink.strokes.length > 10, name);
       assert.ok(inside(Ink.bounds(item.ink.strokes), board), `${name}: graph ink is on the board`);
     }
+  }
+
+  // Teardown: nothing to clean up
+});
+
+/* ---------- Sketches ---------- */
+const COLOR_NAMES = ['ink', 'blue', 'red', 'green', 'muted'];
+const OPTIONS = ['color', 'dashed', 'hatch', 'closed', 'both', 'at', 'size'];
+
+// The corners of the area a shape covers: [left, top, right, bottom].
+function extent(shape) {
+  const around = ([x, y, rx, ry = rx]) => [x - rx, y - ry, x + rx, y + ry];
+  if (shape.rect) { const [x, y, w, h] = shape.rect; return [x, y, x + w, y + h]; }
+  if (shape.circle || shape.ellipse) return around(shape.circle || shape.ellipse);
+  if (shape.arc) return around(shape.arc.slice(0, 3));
+  const v = shape.label ? shape.at : shape.line || shape.arrow || shape.poly || shape.curve;
+  const xs = v.filter((_, i) => i % 2 === 0), ys = v.filter((_, i) => i % 2);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+test('every sketch in the lessons is written correctly', () => {
+  // Setup
+  const counts = {line: [4], rect: [4], circle: [3], ellipse: [4], arc: [5]};   // the others take any number of points
+  let sketches = 0;
+
+  for (const {name, segment} of segments) {
+    const sizes = {};   // the sketches so far, by id
+    for (const {draw} of segment.steps.flatMap(s => s.beats)) {
+      if (!draw) continue;
+      sketches++;
+
+      // Execute
+      const size = draw.into ? sizes[draw.into] : draw.size;
+
+      // Test
+      assert.deepEqual(Object.keys(draw).filter(k => !['id', 'into', 'size', 'alt', 'shapes'].includes(k)), [], name);
+      assert.ok(size, `${name}: ${draw.into ? `"${draw.into}" is an earlier sketch` : 'a new sketch has a size'}`);
+      assert.ok(!(draw.into && (draw.size || draw.id)), `${name}: an "into" drawing uses the size and id of its sketch`);
+      assert.ok(draw.alt?.trim().length > 10, `${name}: has a description`);
+      assert.ok(draw.shapes.length > 0);
+      if (draw.id) { assert.ok(!sizes[draw.id], `${name}: id "${draw.id}" is used once`); sizes[draw.id] = size; }
+      for (const shape of draw.shapes) {
+        const where = `${name}: ${JSON.stringify(shape)}`, kinds = Object.keys(shape).filter(k => !OPTIONS.includes(k)), [kind] = kinds;
+        assert.ok(kinds.length === 1 && Ink.SHAPES.includes(kind), `${where} is one known shape`);
+        assert.ok(!shape.color || COLOR_NAMES.includes(shape.color), `${where} has a known colour`);
+        assert.ok(!shape.hatch || ['rect', 'circle', 'ellipse'].includes(kind) || shape.closed, `${where} can be hatched`);
+        const numbers = kind === 'label' ? shape.at : shape[kind];
+        assert.ok(numbers.every(Number.isFinite), where);
+        assert.ok(kind === 'label' ? numbers.length === 2 : counts[kind] ? counts[kind].includes(numbers.length) : numbers.length >= 4 && numbers.length % 2 === 0, `${where} has the right number of numbers`);
+        const [x0, y0, x1, y1] = extent(shape);
+        assert.ok(x0 >= 0 && y0 >= 0 && x1 <= size[0] && y1 <= size[1], `${where} is inside ${size}`);
+      }
+    }
+  }
+  assert.ok(sketches >= 20, 'the sketches were really read');
+
+  // Teardown: nothing to clean up
+});
+
+test('every shape can be drawn, inside its box and the same way each time', () => {
+  // Setup
+  const box = {x: 500, y: 300, w: 200, h: 200};
+  const examples = {line: [20, 20, 180, 150], arrow: [20, 180, 100, 60, 180, 100], rect: [20, 20, 160, 100], circle: [100, 100, 60], ellipse: [100, 100, 80, 40],
+    arc: [100, 100, 80, 0, 90], poly: [20, 180, 100, 20, 180, 180], curve: [20, 100, 60, 40, 120, 160, 180, 100], label: '{1}/{2}'};
+
+  for (const kind of Ink.SHAPES) {
+    const draw = {size: [200, 200], shapes: [{[kind]: examples[kind], at: [100, 100], color: 'blue'}]};
+
+    // Execute
+    const one = Ink.sketchInk(draw, box, 'a'), two = Ink.sketchInk(draw, box, 'a'), other = Ink.sketchInk(draw, box, 'b');
+    const half = Ink.sketchInk(draw, {...box, w: 100, h: 100}, 'a');
+
+    // Test
+    const b = Ink.bounds(one), small = Ink.bounds(half);
+    assert.ok(one.length && one.every(s => s.color === 'blue' && s.pts.every(Number.isFinite)), kind);
+    assert.ok(b.x >= box.x && b.y >= box.y && right(b) <= right(box) && bottom(b) <= bottom(box), `${kind} is in its box`);
+    assert.ok(near(small.w, b.w / 2, 6) && near(small.h, b.h / 2, 6), `${kind} scales with its box`);
+    assert.deepEqual(one, two);
+    if (kind !== 'arc' && kind !== 'curve') assert.notDeepEqual(one, other, `${kind} has a wobble`);
+  }
+
+  // Teardown: nothing to clean up
+});
+
+test('an arc goes counterclockwise from the right, and an arrow points at its end', () => {
+  // Setup
+  const box = {x: 0, y: 0, w: 200, h: 200}, draw = shape => Ink.sketchInk({size: [200, 200], shapes: [shape]}, box, 's');
+
+  // Execute
+  const [arc] = draw({arc: [100, 100, 50, 0, 90]}), arrow = draw({arrow: [20, 100, 180, 100]}), both = draw({arrow: [20, 100, 180, 100], both: true});
+
+  // Test
+  assert.ok(near(arc.pts[0], 150) && near(arc.pts[1], 100), 'starts on the right');
+  assert.ok(near(arc.pts.at(-2), 100) && near(arc.pts.at(-1), 50), 'ends at the top');
+  assert.equal(arrow.length, 2);
+  assert.deepEqual(arrow[1].pts.slice(2, 4), [180, 100], 'the head touches the end');
+  assert.ok(arrow[1].pts[0] < 180 && arrow[1].pts[4] < 180, 'and opens backwards');
+  assert.deepEqual(both[2].pts.slice(2, 4), [20, 100]);
+  assert.ok(both[2].pts[0] > 20 && both[2].pts[4] > 20);
+
+  // Teardown: nothing to clean up
+});
+
+test('dashes and hatching', () => {
+  // Setup
+  const box = {x: 0, y: 0, w: 200, h: 200}, draw = shape => Ink.sketchInk({size: [200, 200], shapes: [shape]}, box, 's');
+
+  // Execute
+  const dashed = draw({line: [10, 100, 190, 100], dashed: true}), plain = draw({rect: [40, 60, 120, 80]});
+  const [outline, ...lines] = draw({rect: [40, 60, 120, 80], hatch: true});
+
+  // Test
+  assert.ok(dashed.length >= 5);
+  for (let i = 1; i < dashed.length; i++) assert.ok(dashed[i].pts[0] > dashed[i - 1].pts.at(-2) + 5, 'there is a gap between dashes');
+  assert.deepEqual([outline], plain, 'the outline does not change');
+  assert.ok(lines.length >= 6);
+  const b = Ink.bounds(lines);
+  assert.ok(b.x >= 40 && b.y >= 60 && right(b) <= 160 && bottom(b) <= 140, 'hatching stays inside the outline');
+
+  // Teardown: nothing to clean up
+});
+
+test('an "into" drawing lands in the box of its sketch', () => {
+  // Setup
+  const segment = {id: 's', title: 'Test', steps: [{beats: [
+    {say: 'a', write: {math: 'x = 1'}, draw: {id: 'pic', size: [400, 200], alt: 'A line.', shapes: [{line: [10, 10, 390, 190]}]}},
+    {say: 'b', draw: {into: 'pic', alt: 'A dot.', shapes: [{circle: [200, 100, 10]}]}},
+  ]}, {beats: [{say: 'c', draw: {size: [100, 100], alt: 'A box.', shapes: [{rect: [10, 10, 80, 80]}]}}]}]};
+
+  for (const board of BOARDS) {
+    // Execute
+    const {sketches, badges} = Ink.layoutSegment(segment, board), [first, more, last] = sketches, dot = Ink.bounds(more.ink.strokes);
+
+    // Test
+    assert.deepEqual(sketches.map(k => k.id), ['s-0-0-d', 's-0-1-d', 's-1-0-d']);
+    assert.deepEqual(more.box, first.box);
+    assert.ok(near(dot.x + dot.w / 2, first.box.x + first.box.w / 2, 2) && near(dot.y + dot.h / 2, first.box.y + first.box.h / 2, 2));
+    assert.ok(last.first && badges.length === 1, 'a step that only draws still gets its number');
+    assert.ok(!overlap(first.box, last.box));
   }
 
   // Teardown: nothing to clean up
