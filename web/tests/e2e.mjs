@@ -176,6 +176,55 @@ await check('with reduced motion, writing appears at once and the lesson still p
   await page.context().close();
 });
 
+await check('earlier steps are dimmed while a new one is written, and a wipe leaves a faint trace', async () => {
+  // Setup
+  const page = await open(browser, {hash: 'linear-equations'});
+  const look = () => page.evaluate(() => ({dim: document.querySelectorAll('#strokes g.dim').length, ghosts: document.querySelectorAll('#ghost path').length, resting: document.getElementById('pen').classList.contains('rest')}));
+
+  // Execute
+  await page.click('#go');
+  await page.waitForFunction(() => document.getElementById('pen').classList.contains('rest'), null, {timeout: 15000});
+  const first = await look();
+  await page.waitForSelector('#think', {timeout: 60000});
+  await page.click('#think');
+  await page.waitForTimeout(500);
+  const second = await look();
+  await playToEnd(page);
+  const end = await look();
+  await page.click('#tabs [data-seg="1"]');
+  await page.waitForTimeout(1300);
+  const next = await look();
+
+  // Test
+  assert.equal(first.dim, 0, 'nothing is dimmed during the question');
+  assert.ok(first.resting, 'the pen waits on the board until the voice is done');
+  assert.ok(second.dim > 0, 'the question is dimmed during step 1');
+  assert.equal(end.dim, 0, 'everything is bright at the end');
+  assert.ok(next.ghosts > 20, 'the wiped problem is still faintly there');
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close();
+});
+
+await check('lines stay thick enough on a phone', async () => {
+  // Setup
+  const page = await open(browser, {viewport: {width: 844, height: 390}, hash: 'slope'});
+
+  // Execute
+  const widths = await page.evaluate(() => {
+    const scale = new DOMMatrix(getComputedStyle(document.getElementById('scaler')).transform).a;
+    return [...document.querySelectorAll('#strokes path')].filter(p => p.dataset.w >= 4).map(p => p.getAttribute('stroke-width') * scale);
+  });
+
+  // Test
+  assert.ok(widths.length > 20, 'there are lines to measure');
+  assert.ok(Math.min(...widths) >= 1.3, `the thinnest line is ${Math.min(...widths).toFixed(2)} px`);
+
+  // Teardown
+  await page.context().close();
+});
+
 await browser.close();
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

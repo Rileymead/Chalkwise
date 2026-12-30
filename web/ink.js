@@ -98,6 +98,7 @@
  *     {fs, fits, title, items, sketches, badges, marks}
  *       fs      how much the text was scaled to fit. fits is false if even the
  *               smallest size was too big (the tests make sure this never happens).
+ *               1 is the normal size, a short problem is written bigger.
  *       title   {ink, box, layout}                  includes the underline
  *       items   [{id, step, first, kind, write, box, ink, layout}]
  *                 kind is math, answer, note, text, rule or graph. first is true
@@ -125,6 +126,8 @@ var Ink = (() => {
   const THIN = 0.82;          // thinner line for small digits, so they stay clear
   const FALLBACK_ADVANCE = 500;
   const LIFT_COST = 0.3;      // moving with the pen up, compared with drawing
+  const NARROW = 0.86;        // letters are this much narrower than the font draws them...
+  const SLANT = 0.1;          // ...and lean to the right, like quick marker writing
 
   let font = null;
   const setFont = json => { font = json; };
@@ -148,6 +151,7 @@ var Ink = (() => {
 
   // Symbols the font lacks, or draws badly for maths (its × is the letter x).
   const DRAWN = {
+    '1': {a: 330, s: [[92, 268, 150, 216, 208, 134, 200, 460, 196, 784]]},   // the font's 1 is a bare line: 11 looked like ||
     '−': {a: 551, s: [[95, 526, 290, 516, 495, 521]]},
     '→': {a: 760, s: [[70, 526, 350, 516, 660, 520], [510, 395, 665, 520, 520, 650]]},
     '×': {a: 500, s: [[115, 385, 385, 655], [385, 385, 115, 655]]},
@@ -159,20 +163,20 @@ var Ink = (() => {
   const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹', LOWERED = '₀₁₂₃₄₅₆₇₈₉';
 
   // A small copy of a glyph, moved down by dy.
-  const small = (glyph, k, dy) => ({thin: true, a: glyph.a * k + 30, s: glyph.s.map(s => s.map((v, i) => i % 2 ? v * k + dy : v * k))});
+  const small = (glyph, k, dy) => ({thin: true, a: glyph.a * k + 55, s: glyph.s.map(s => s.map((v, i) => i % 2 ? v * k + dy : v * k + 30))});
 
   function glyphFor(ch) {
     if (!font) throw new Error('Ink.setFont(font) must be called first');
     ch = SAME_AS[ch] || ch;
     if (ch === ' ') return {a: SPACE, s: []};
     if (DRAWN[ch]) return DRAWN[ch];
-    if (RAISED.includes(ch)) return small(font.glyphs[RAISED.indexOf(ch)], 0.55, -30);
-    if (LOWERED.includes(ch)) return small(font.glyphs[LOWERED.indexOf(ch)], 0.5, 520);
+    if (RAISED.includes(ch)) return small(glyphFor(String(RAISED.indexOf(ch))), 0.55, -30);
+    if (LOWERED.includes(ch)) return small(glyphFor(String(LOWERED.indexOf(ch))), 0.55, 480);
     return font.glyphs[ch] || null;
   }
 
   const missing = text => [...new Set(plainText(text))].filter(ch => !glyphFor(ch));
-  const penWidth = size => Math.max(3, size * 0.072);
+  const penWidth = size => Math.max(3, size * 0.06 + 2);   // one marker: small text is a bit bolder for its size
 
   /* ---------- Small geometry helpers ---------- */
   const translate = (strokes, dx, dy) => strokes.map(s => ({...s, pts: s.pts.map((v, i) => v + (i % 2 ? dy : dx))}));
@@ -225,15 +229,15 @@ var Ink = (() => {
      First every character or fraction becomes a "piece", drawn as if its
      baseline were at 0,0. Then the pieces are placed one after another. */
   function characterPiece(ch, size, style, seed) {
-    const u = size / 1000, glyph = glyphFor(ch) || {a: FALLBACK_ADVANCE, s: []}, advance = (glyph.a + TRACKING) * u;
+    const u = size / 1000, glyph = glyphFor(ch) || {a: FALLBACK_ADVANCE, s: []}, wide = ch === ' ' ? glyph.a : glyph.a * NARROW, advance = (wide + TRACKING) * u;
     if (glyph.thin) style = {...style, width: style.width * THIN};
     // No two hand-written letters are alike: nudge, tilt and resize a little.
     const wobble = wobbler(seed), dx = wobble() * 9, dy = wobble() * 11, tilt = wobble() * 0.028, k = 1 + wobble() * 0.025;
-    const cos = Math.cos(tilt) * k, sin = Math.sin(tilt) * k, midX = glyph.a / 2, midY = AXIS;
+    const cos = Math.cos(tilt) * k, sin = Math.sin(tilt) * k, midX = wide / 2, midY = AXIS;
     const strokes = glyph.s.map(s => {
       const pts = [];
       for (let i = 0; i < s.length; i += 2) {
-        const x = s[i] - midX, y = s[i + 1] - midY;
+        const y = s[i + 1] - midY, x = s[i] * NARROW - midX - y * SLANT;
         pts.push((midX + x * cos - y * sin + dx) * u, (midY + x * sin + y * cos + dy - BASELINE) * u);
       }
       return {pts, ...style};
@@ -430,13 +434,14 @@ var Ink = (() => {
   }
 
   /* ---------- A whole board ---------- */
-  const TITLE_SIZE = 72;
+  const TITLE_SIZE = 88;
   const TEXT = {                                 // size at fs = 1, and marker colour
     math: {size: 64, color: 'ink'}, answer: {size: 68, color: 'green'}, note: {size: 42, color: 'blue'},
     text: {size: 46, color: 'ink'}, rule: {size: 54, color: 'ink'},
   };
-  const NOTE_INDENT = 26, BADGE_R = 24, BADGE_LEFT = 52;   // a badge sits this far left of its column
+  const NOTE_INDENT = 26, BADGE_R = 27, BADGE_LEFT = 54;   // a badge sits this far left of its column
   const SKETCH_GAP = 14;                         // extra air above and below a sketch
+  const BIGGEST = 1.32;                          // how much text and sketches may grow when there is room
   const kindOf = write => ['graph', 'math', 'answer', 'note', 'text', 'rule'].find(k => write[k] != null);
 
   // Writes one item with its top left corner at 0,0. `room` is the widest it may be.
@@ -458,7 +463,7 @@ var Ink = (() => {
   // column to itself, so it stays big even when the text has to shrink.
   function graphSize(graph, fs, colW, portrait) {
     const pad = 1.6, ratio = (graph.yRange[1] - graph.yRange[0] + pad) / (graph.xRange[1] - graph.xRange[0] + pad);
-    const [maxW, maxH] = portrait ? [Math.min(colW, 760 * fs), 520 * fs] : [Math.min(colW, 600), 540];
+    const [maxW, maxH] = portrait ? [Math.min(colW, 760 * fs), 520 * fs] : [Math.min(colW, 640), 560];
     const h = Math.min(maxW * ratio, maxH);
     return {w: h / ratio, h};
   }
@@ -523,12 +528,12 @@ var Ink = (() => {
     for (let x = Math.ceil(x0); x <= x1; x++) {
       if (x === ay) continue;
       strokes.push({pts: [X(x), Y(ax) - 6, X(x), Y(ax) + 6], color: grey, width: 2.5});
-      if (x % 2 === 0 && !onPoint(x, ax)) strokes.push(...label(number(x), [X(x), Y(ax) + 4], grey, [[0, 1]], 0.8));
+      if (x % 2 === 0 && !onPoint(x, ax)) strokes.push(...label(number(x), [X(x), Y(ax) + 4], grey, [[0, 1], [-1, 1], [1, 1], [0, -1]], 0.8));
     }
     for (let y = Math.ceil(y0); y <= y1; y++) {
       if (y === ax) continue;
       strokes.push({pts: [X(ay) - 6, Y(y), X(ay) + 6, Y(y)], color: grey, width: 2.5});
-      if (y % 2 === 0 && !onPoint(ay, y)) strokes.push(...label(number(y), [X(ay) - 2, Y(y)], grey, [[-1, 0]], 0.8));
+      if (y % 2 === 0 && !onPoint(ay, y)) strokes.push(...label(number(y), [X(ay) - 2, Y(y)], grey, [[-1, 0], [-1, 0.8], [-1, -0.8], [1, 0.8], [1, -0.8]], 0.8));
     }
     // 2. The points: a fat dot and its coordinates.
     for (const q of graph.points) {
@@ -550,7 +555,7 @@ var Ink = (() => {
   /* ---------- Sketches ----------
      The lesson's "draw" data (see the top of this file) as pen strokes. A hand is
      never exact: lines bend a little, and corners run past the point where they meet. */
-  const SKETCH_LINE = 4.5, LABEL_SIZE = 40, HATCH_GAP = 17;
+  const SKETCH_LINE = 5, LABEL_SIZE = 40, HATCH_GAP = 17;
   // Each shape turns its numbers into outlines: lists of points, before any wobble.
   const pairs = v => { const out = []; for (let i = 0; i + 1 < v.length; i += 2) out.push([v[i], v[i + 1]]); return out; };
   const oval = ([cx, cy, rx, ry = rx]) => Array.from({length: 40}, (_, i) => [cx + rx * Math.cos(i * Math.PI / 20), cy + ry * Math.sin(i * Math.PI / 20)]);
@@ -657,26 +662,30 @@ var Ink = (() => {
     return strokes;
   }
 
-  // A sketch's box. It is drawn at its own size if the column has room, smaller along with the text.
+  // A sketch's box. It grows and shrinks along with the text.
   function sketchSize(draw, fs, colW, portrait) {
-    const [w, h] = draw.size, k = Math.min(portrait ? fs * 0.95 : fs, 1, colW / w);
+    const [w, h] = draw.size, k = Math.min(portrait ? fs * 0.95 : fs, colW / w);
     return {w: w * k, h: h * k};
   }
 
   /* Items flow down the left column, then into the right one. Graphs and sketches go
      at the top of the right column (on a tall board: in line with the text). If
-     anything sticks out, everything is tried again slightly smaller. */
+     anything sticks out, everything is tried again slightly smaller. The biggest size
+     that fits wins, and room left over becomes space between the lines and the steps.
+     A step stays together in one column, unless that would make everything too small. */
   function layoutSegment(segment, dims) {
     const {w: W, h: H, portrait} = dims;
-    const columns = portrait ? [{x: 120, w: 820}] : [{x: 130, w: 690}, {x: 900, w: 670}];
-    const top = 150, bottom = H - 45, last = columns.length - 1;
+    const columns = portrait ? [{x: 120, w: 820}] : [{x: 130, w: 780}, {x: 1000, w: 710}];
+    const top = 172, bottom = H - 45, last = columns.length - 1;
 
     // Title, as big as fits on one line, and its underline.
     const titleAt = size => layoutText(segment.title, {size, seed: segment.id + 'title'});
     const wide = titleAt(TITLE_SIZE).w, room = W - 140;
-    const titleText = move(titleAt(TITLE_SIZE * Math.min(1, room / wide)), 70, 28);
-    const line = underline({x: 70, y: 0, w: titleText.w, h: titleText.lines[0].baseline + 32}, segment.id + 'underline', {color: 'ink', width: 4});
+    const titleText = move(titleAt(TITLE_SIZE * Math.min(1, room / wide)), 70, 30);
+    const line = underline({x: 70, y: 0, w: titleText.w, h: titleText.lines[0].baseline + 26}, segment.id + 'underline', {color: 'ink', width: 5});
     const title = {ink: make([...titleText.strokes, ...line]), box: union([titleText, bounds(line)]), layout: titleText};
+    // Next to a short title there is room, so the right column can start higher up.
+    const beside = !portrait && title.box.x + title.box.w < columns[last].x - BADGE_LEFT - BADGE_R - 40;
 
     // What has to be written, and which mark goes with which item.
     const list = [], marks = [], additions = [], byName = {};   // additions: drawings that go `into` an earlier one
@@ -701,33 +710,54 @@ var Ink = (() => {
 
     const picture = item => item.kind === 'graph' || item.kind === 'sketch';
 
-    // One attempt at a given text scale.
-    function attempt(fs) {
-      const gap = 12 * fs, y = columns.map(() => top), items = [];
+    const sizeOf = (item, fs) => item.kind === 'sketch' ? sketchSize(item.draw, fs, columns[last].w, portrait) : graphSize(item.write.graph, fs, columns[last].w, portrait);
+
+    // One attempt at a given text scale. loose adds air between lines, and more between steps.
+    // With whole, a step that doesn't fit below the others starts the next column.
+    function attempt(fs, loose, whole) {
+      const gap = (12 + 8 * loose) * fs, stepGap = 26 * loose * fs;   // stepGap comes on top, above a new step
+      const y = columns.map((_, i) => i && beside ? 75 : top), tops = [...y], items = [];
       let column = 0, fits = true;
+      // On a wide board sketches may be a bit smaller than the text, if they are what fills the column.
+      let sketchFs = fs;
+      const sketchesFit = k => tops[last] + list.filter(picture).reduce((sum, i) => sum + sizeOf(i, k).h + 2 * SKETCH_GAP * fs + gap + stepGap, 0) <= bottom;
+      while (!portrait && sketchFs > 0.9 && !sketchesFit(sketchFs)) sketchFs *= 0.97;
       const place = (item, col, size, piece) => {
         const dx = columns[col].x + (item.kind === 'note' ? NOTE_INDENT : 0) + (picture(item) ? (columns[col].w - size.w) / 2 : 0);
-        const dy = y[col] + (item.kind === 'sketch' ? SKETCH_GAP * fs : 0), box = {x: dx, y: dy, w: size.w, h: size.h};
+        const dy = y[col] + (item.first && y[col] > tops[col] ? stepGap : 0) + (item.kind === 'sketch' ? SKETCH_GAP * fs : 0), box = {x: dx, y: dy, w: size.w, h: size.h};
         y[col] = dy + size.h + (item.kind === 'sketch' ? SKETCH_GAP * fs : 0) + gap;
         if (dy + size.h > bottom) fits = false;
         const strokes = piece ? translate(piece.strokes, dx, dy) : item.kind === 'sketch' ? sketchInk(item.draw, box, item.id) : graphInk(item.write.graph, box, item.id);
         items.push({...item, col, box, ink: make(strokes), layout: piece ? move(piece.layout, dx, dy) : null});
       };
-      const placePicture = item => place(item, last, item.kind === 'sketch' ? sketchSize(item.draw, fs, columns[last].w, portrait) : graphSize(item.write.graph, fs, columns[last].w, portrait), null);
+      const placePicture = item => place(item, last, sizeOf(item, sketchFs), null);
       if (!portrait) list.filter(picture).forEach(placePicture);
       for (const item of list) {
         if (picture(item)) { if (portrait) placePicture(item); continue; }
         const space = col => columns[col].w - (item.kind === 'note' ? NOTE_INDENT : 0) - (ticked.has(item) ? TICK_ROOM : 0);
+        if (whole && item.first && column < last && y[column] > tops[column]) {
+          const step = list.filter(i => i.step === item.step && !picture(i)), need = step.reduce((sum, i) => sum + writeItem(i, fs, space(column)).box.h + gap, stepGap - gap);
+          if (y[column] + need > bottom) column++;
+        }
         let piece = writeItem(item, fs, space(column));
-        if (y[column] + piece.box.h > bottom && column < last) piece = writeItem(item, fs, space(++column));
+        if (whole && !item.first && y[column] + piece.box.h > bottom) fits = false;
+        // A formula broken in two is hard to read (at a wide gap it is fine): rather a size smaller.
+        if (whole && item.kind === 'text' && piece.layout.lines.length > 1 && !/ {3}/.test(item.write.text)) fits = false;
+        if (y[column] + (item.first ? stepGap : 0) + piece.box.h > bottom && column < last) piece = writeItem(item, fs, space(++column));
         if (piece.box.w > space(column)) fits = false;
         place(item, column, piece.box, piece);
       }
       items.sort((a, b) => list.findIndex(i => i.id === a.id) - list.findIndex(i => i.id === b.id));
       return {fs, fits, items};
     }
-    let fs = portrait ? 1.3 : 1.12, result = attempt(fs);
-    while (!result.fits && fs > 0.4) result = attempt(fs *= 0.96);
+    const search = (whole, smallest) => {
+      for (let fs = BIGGEST; fs > smallest; fs *= 0.96) if (attempt(fs, fs > 1 ? 0.5 : 0, whole).fits) {
+        for (const loose of [1.5, 1, 0.5]) { const roomy = attempt(fs, loose, whole); if (roomy.fits) return roomy; }
+        return attempt(fs, 0, whole);
+      }
+      return null;
+    };
+    const result = search(true, 0.95) || search(false, 0.4) || attempt(0.4, 0, false), fs = result.fs;
 
     // Step numbers, level with the first line of each step.
     const badges = result.items.filter(i => i.first && i.step > 0).map(i => {

@@ -11,7 +11,7 @@ const LESSONS = '../../Chalkwise/Content/Lessons/';
 const lessons = readdirSync(new URL(LESSONS, import.meta.url)).filter(f => f.startsWith('lesson-')).map(f => readJSON(LESSONS + f));
 const curriculum = readJSON(LESSONS + 'curriculum.json');
 const segments = lessons.flatMap(l => l.segments.map(s => ({name: `${l.id}/${s.id}`, segment: s})));
-const BOARDS = [{w: 1600, h: 1000, portrait: false}, {w: 1000, h: 1500, portrait: true}];
+const BOARDS = [{w: 1780, h: 1000, portrait: false}, {w: 1000, h: 1500, portrait: true}];
 Ink.setFont(readJSON('../font.json'));
 
 // The text of a written item, as it is drawn.
@@ -123,6 +123,60 @@ test('a fraction is stacked: top, then bar, then bottom', () => {
   assert.ok(near(middle(bar), middle(minus), 3), 'the bar is level with the minus sign');
   const ink = Ink.bounds(layout.strokes);
   assert.ok(ink.y >= 0 && bottom(ink) <= layout.h, 'the line grew to hold the fraction');
+
+  // Teardown: nothing to clean up
+});
+
+test('a 1 has a flag, so 11 does not look like two bars', () => {
+  // Setup
+  const flagOf = layout => { const {pts} = layout.strokes[0], ys = pts.filter((_, i) => i % 2), top = ys.indexOf(Math.min(...ys)); return {top, dx: pts[top * 2] - pts[0], dy: pts[1] - ys[top], h: Math.max(...ys) - ys[top]}; };
+
+  // Execute
+  const one = Ink.layoutText('1', {size: 100}), eleven = Ink.layoutText('11', {size: 100}), seven = Ink.layoutText('7', {size: 100}), raised = Ink.layoutText('¹', {size: 100});
+  const flag = flagOf(one), small = flagOf(raised);
+
+  // Test
+  assert.equal(one.strokes.length, 1, 'written without lifting the pen');
+  assert.ok(flag.top > 0 && flag.dx > 0 && flag.dy > 0, 'the pen goes up to the right first, then down');
+  assert.ok(flag.dy < flag.h * 0.35, 'the flag is short');
+  assert.ok(small.top > 0 && small.dy > 0, 'a raised 1 has a flag too');
+  assert.ok(one.boxes[0].w < seven.boxes[0].w * 0.6, 'much narrower than a 7');
+  assert.ok(eleven.boxes[1].x > right(eleven.boxes[0]), 'two of them stay apart');
+
+  // Teardown: nothing to clean up
+});
+
+test('text grows when there is room, and a step stays in one column', () => {
+  // Setup
+  const problem = count => ({id: 'p', title: 'Test', steps: Array.from({length: count}, () => ({beats: [{say: 'a', write: {math: '2x = 8'}}, {say: 'b', write: {math: 'x = 4'}}]}))});
+
+  for (const board of BOARDS) {
+    // Execute
+    const short = Ink.layoutSegment(problem(2), board), long = Ink.layoutSegment(problem(board.portrait ? 9 : 8), board);
+
+    // Test
+    assert.ok(short.fits && long.fits);
+    assert.ok(short.fs > 1.2, `a short problem is written bigger, scale ${short.fs}`);
+    assert.ok(long.fs < short.fs, 'a long one is smaller');
+    for (const {items} of [short, long]) for (let i = 0; i < items.length; i += 2) {
+      assert.ok(near(items[i].box.x, items[i + 1].box.x) && items[i].box.y < items[i + 1].box.y, `step ${items[i].step} is in one column`);
+    }
+  }
+
+  // Teardown: nothing to clean up
+});
+
+test('numbers on the axes keep clear of the line', () => {
+  // Setup: this line crosses the y axis at 4, where there is also a number
+  const graph = {xRange: [-4, 6], yRange: [-1, 7], points: [{x: -2, y: 5}, {x: 4, y: 2}], drawLine: true}, box = {x: 900, y: 150, w: 600, h: 500};
+
+  // Execute
+  const strokes = Ink.graphInk(graph, box, 'g'), line = strokes.find(s => s.color === 'ink');
+  const numbers = strokes.filter(s => s.color === 'muted' && Ink.bounds([s]).h < 40 && s.pts.length > 6);
+
+  // Test
+  assert.ok(numbers.length >= 6);
+  for (const n of numbers) for (let i = 0; i < n.pts.length; i += 2) assert.ok(distanceToStroke([n.pts[i], n.pts[i + 1]], line) > 5, 'no number touches the line');
 
   // Teardown: nothing to clean up
 });

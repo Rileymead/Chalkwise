@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"> <!-- "print", then "all": the page never waits for the fonts -->
 <style>
-:root{color-scheme:light;--wall:#d9d8d2;--wall2:#cbc9c1;--board:#fbfbf9;--board2:#eef0ee;--frame:#e4e6e5;--frameEdge:#b9bdbd;
-  --ink:#24272c;--blue:#2356c4;--red:#cf3a2f;--green:#1f8a4c;--soon:#9a9ea6;--note:#fff1a8;--noteInk:#3b3520;
-  --text:#2b2e33;--muted:#6d7178;--chip:#ffffffd0;--chipEdge:#00000014;--btn:#24272c;--btnInk:#fff;
+:root{color-scheme:light;--wall:#d0cdc5;--wall2:#c6c3ba;--board:#f8f9f9;--board2:#eceeee;--frame:#dfddd3;--frameEdge:#b5b2a6;
+  --ink:#282a2d;--blue:#2450ae;--red:#bf352d;--green:#1f8555;--soon:#9a9ea6;--note:#fff1a8;--noteInk:#3b3520;
+  --text:#2b2e33;--muted:#5f625f;--chip:#ffffffd0;--chipEdge:#00000014;--btn:#24272c;--btnInk:#fff;--dot:#fbfbf8;--ring:#0000001f;
   --hand:"Patrick Hand","Noteworthy","Chalkboard SE","Comic Sans MS",cursive;--sans:"Nunito",system-ui,-apple-system,sans-serif}
 body.dark{color-scheme:dark;--wall:#121615;--wall2:#0c0f0e;--board:#2a3833;--board2:#1d2925;--frame:#6b4f36;--frameEdge:#3e2c1d;
   --ink:#f3f1e8;--blue:#9cc8ff;--red:#ff9f8f;--green:#9fe0b8;--soon:#6f7b76;--note:#334139;--noteInk:#f5d27a;
-  --text:#e9e7df;--muted:#9ba39f;--chip:#1c2421d0;--chipEdge:#ffffff14;--btn:#f3f1e8;--btnInk:#121615}
+  --text:#e9e7df;--muted:#9ba39f;--chip:#1c2421d0;--chipEdge:#ffffff14;--btn:#f3f1e8;--btnInk:#121615;--dot:#2a3833;--ring:#ffffff26}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;overflow:hidden;color:var(--text);font:16px/1.45 var(--sans);background:radial-gradient(120% 80% at 50% 30%,var(--wall),var(--wall2))}
@@ -36,34 +36,41 @@ button,select{font:inherit;color:inherit}
 #stage{flex:1;min-height:0;display:grid;place-items:center;padding:8px max(2vw,10px)}
 #fit{position:relative}
 #scaler{position:absolute;left:0;top:0;transform-origin:0 0}
-.surface{position:absolute;left:0;top:0;border-radius:14px;overflow:hidden;
-  background:linear-gradient(115deg,#ffffff55 0 22%,transparent 38%),radial-gradient(ellipse 30% 9% at 70% 22%,#00000008,transparent 70%),linear-gradient(var(--board),var(--board2));
-  box-shadow:0 0 0 14px var(--frame),0 0 0 15px var(--frameEdge),0 24px 50px -10px #0000004d,inset 0 2px 8px #0000000f}
+.surface{position:absolute;left:0;top:0;border-radius:12px;overflow:hidden;
+  background:linear-gradient(107deg,transparent 8%,#fff7 20%,transparent 31%,transparent 36%,#fffb 49%,transparent 62%,transparent 72%,#fff6 83%,transparent 94%),
+    radial-gradient(60% 70% at 0 0,#dfe6e880,transparent),radial-gradient(50% 70% at 100% 100%,#d9e3e680,transparent),linear-gradient(var(--board),var(--board2));
+  box-shadow:0 0 0 1.5px #0000001f,0 0 0 8px var(--frame),0 0 0 9.5px var(--frameEdge),0 26px 46px -8px #00000045,inset 0 2px 7px #00000012}
 body.dark .surface{background:radial-gradient(ellipse 30% 9% at 30% 60%,#ffffff0a,transparent 70%),radial-gradient(ellipse 25% 7% at 75% 25%,#ffffff08,transparent 70%),linear-gradient(var(--board),var(--board2))}
-.tray{position:absolute;height:26px;border-radius:0 0 10px 10px;background:linear-gradient(var(--frame),var(--frameEdge));box-shadow:0 8px 14px -6px #0006}
-.tray i{position:absolute;bottom:14px;height:13px;width:78px;border-radius:7px 3px 3px 7px;background:#2b2e33;transition:transform .3s}
-.tray i::after{content:"";position:absolute;right:-4px;top:2px;width:26px;height:9px;border-radius:2px 6px 6px 2px;background:var(--c)}
-.tray i.up{transform:translateY(-10px) rotate(-3deg)}
-.tray .er{width:110px;height:20px;bottom:12px;border-radius:4px;background:linear-gradient(#f4f4f2 0 45%,#3a3d42 45%)}
-body.dark .tray i{background:var(--c);width:52px;height:11px;border-radius:5px}
-body.dark .tray i::after{display:none}
-body.dark .tray .er{background:linear-gradient(#c9b79c 0 45%,#4a3b2b 45%)}
+.tray{position:absolute;height:15px;border-radius:0 0 7px 7px;background:linear-gradient(var(--frame),var(--frameEdge));box-shadow:0 9px 12px -6px #0005}
+/* markers lying down: a white barrel with bands in the ink's colour. The one in the hand is gone from the tray. */
+.tray i{position:absolute;bottom:13px;height:13px;width:104px;border-radius:3px;transition:opacity .25s;
+  background:linear-gradient(90deg,var(--c) 0 34%,#f6f6f3 34% 46%,var(--c) 46% 76%,#f6f6f3 76% 91%,var(--c) 91%)}
+.tray i.up{opacity:0}
+.tray .er{width:146px;height:26px;border-radius:4px 4px 2px 2px;background:linear-gradient(#f7f7f4 0 52%,#26282b 52%)}
+body.dark .tray i{background:var(--c);width:76px;height:11px;border-radius:5px}
+body.dark .tray .er{width:146px;height:26px;border-radius:4px 4px 2px 2px;background:linear-gradient(#c9b79c 0 45%,#4a3b2b 45%)}
 /* what's written: strokes is the ink, words holds links, hidden text and the graph */
-#words,#strokes{position:absolute;inset:0;width:100%;height:100%}
-#strokes{pointer-events:none;overflow:visible}
-#strokes path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#words,#strokes,#ghost{position:absolute;inset:0;width:100%;height:100%}
+#strokes,#ghost{pointer-events:none;overflow:visible}
+#strokes path,#ghost path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* earlier steps step back while a new one is being worked out */
+#strokes g{transition:opacity .6s}
+#strokes g.dim{opacity:.6}
+/* what a wipe leaves behind: old writing, barely there */
+#ghost{opacity:.03;filter:blur(3px)}
 .link{position:absolute;border-radius:18px;transition:background .15s}
 .link:hover,.link:focus-visible{background:color-mix(in srgb,var(--blue) 9%,transparent)}
 /* the pen: #pen is a point, and the tip of the marker is drawn exactly on it */
 #pen{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .15s;pointer-events:none;z-index:4}
 #pen.off{opacity:0;transition:opacity .25s .2s}
-#pen svg{position:absolute;left:0;top:0;width:110px;height:110px;overflow:visible;filter:drop-shadow(2px 4px 3px #0004);transition:transform .08s}
-#pen.up svg{transform:translate(3px,-8px);filter:drop-shadow(5px 14px 6px #0003)}
+#pen svg{position:absolute;left:0;top:0;width:110px;height:110px;overflow:visible;filter:drop-shadow(2px 4px 3px #0003);transition:transform .1s}
+#pen.up svg{transform:translate(2px,-5px);filter:drop-shadow(5px 12px 5px #0002)}
+#pen.rest svg{transform:translate(var(--rx,0px),var(--ry,40px));transition:transform .45s ease-in-out .12s}   /* nothing to write: wait just below the last line */
 #pen .chalk{display:none}
 body.dark #pen .marker{display:none}
 body.dark #pen .chalk{display:inline}
-#eraser{position:absolute;top:0;left:-260px;width:220px;height:90px;border-radius:10px;background:linear-gradient(#f4f4f2 0 55%,#3a3d42 55%);box-shadow:0 10px 18px #0003;z-index:5;pointer-events:none;opacity:0}
-body.dark #eraser{background:linear-gradient(#c9b79c 0 55%,#4a3b2b 55%)}
+#eraser{position:absolute;top:0;left:0;width:86px;border-radius:9px;background:linear-gradient(90deg,#e3e4e2,#fafaf8 30%,#ecedeb 80%);box-shadow:inset 0 0 0 9px #ffffff90,7px 5px 0 -1px #3a3d42,14px 16px 18px #0003;z-index:5;pointer-events:none;opacity:0}
+body.dark #eraser{background:#c9b79c;box-shadow:inset 0 0 0 9px #ffffff20,7px 5px 0 -1px #4a3b2b,14px 16px 18px #0005}
 .sticky{position:absolute;z-index:3;width:520px;padding:22px 28px;background:var(--note);color:var(--noteInk);border:0;text-align:left;cursor:pointer;
   font-family:var(--hand);box-shadow:3px 8px 18px #0003;transform:rotate(-1.5deg);animation:pop .35s ease-out}
 body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
@@ -71,22 +78,25 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 .sticky span{display:block;margin-top:8px;font:700 22px var(--sans);opacity:.7}
 @keyframes pop{from{opacity:0;transform:rotate(-1.5deg) scale(.9)}}
 /* caption bar */
-.cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:6px max(3vw,14px) 14px;max-width:1500px;margin:0 auto;width:100%}
+.cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:4px 0 16px;margin:0 auto;width:min(100% - 28px,max(var(--bw,900px),760px));min-height:100px}   /* as wide as the board */
 .capL{flex:1 1 320px}
-.lab{font-size:13px;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:8px}
-.lab i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--ink)}
+.lab{font-size:14px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px}
+.lab i{display:inline-block;width:18px;height:6px;border-radius:2px;background:var(--pc,var(--ink));transition:background .2s}   /* the marker in use */
 #sub{font-size:clamp(15px,1.5vw,18px);font-weight:700;min-height:1.45em;margin-top:2px}
 #sub em{font-style:normal;color:var(--muted);opacity:.75}
 .capR{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.dots{display:flex;gap:4px;align-items:center}
-.dots button{width:30px;height:30px;border-radius:50%;border:2px solid var(--muted);background:none;cursor:pointer;font:800 13px var(--sans);color:var(--muted);padding:0}
-.dots button.done{border-color:var(--green);color:var(--green)}
-.dots button.cur{background:var(--btn);border-color:var(--btn);color:var(--btnInk)}
+.dots{display:flex;gap:8px;align-items:center;margin-right:4px}
+.dots button{width:32px;height:32px;border-radius:50%;border:2px solid var(--ring);background:none;cursor:pointer;font:700 13px var(--sans);color:var(--muted);padding:0}
+.dots button.done{border:2.5px solid var(--green);color:var(--green)}
+/* the step being worked on: its ring fills up as it goes */
+.dots button.cur{border:0;color:var(--text);font-weight:800;background:radial-gradient(closest-side,var(--dot) 80%,transparent 83%),conic-gradient(var(--green) calc(var(--p,0)*1%),var(--ring) 0)}
 .ib{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:12px}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib:disabled{opacity:.35;cursor:default}
 .ib.on{background:var(--chip);box-shadow:0 0 0 1px var(--chipEdge)}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:12px;border:1.5px solid var(--chipEdge);background:var(--chip);cursor:pointer;font-weight:800}
+.pill:disabled{opacity:.4;cursor:default}
+#pp{background:none;border-color:var(--ring);min-width:104px;justify-content:center}
 .pill.main{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .pill svg{width:16px;height:16px;fill:currentColor}
 select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);font-weight:800;padding:0 8px;border-radius:12px;cursor:pointer}
@@ -94,12 +104,13 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .turn{display:none;text-align:center;font-weight:700;color:var(--muted);font-size:13px;padding:0 16px}
-@media(max-width:700px){.cap{gap:8px}.capR{width:100%;justify-content:space-between}.dots button{width:28px;height:28px}}
-@media(max-width:560px) and (orientation:portrait){.turn{display:block}}
+@media(max-width:700px){.cap{gap:8px;min-height:0}.capR{width:100%;justify-content:space-between}.dots{gap:4px;margin:0}.dots button{width:28px;height:28px}#pp{min-width:44px;padding:0}#ppT{display:none}}
+@media(max-width:560px) and (orientation:portrait){.turn{display:block}.dots{flex:1 0 100%}.dots:empty{display:none}}
 @media(max-height:500px){.top{min-height:40px;padding-top:2px}.back,.tabs button{min-height:34px;padding-top:2px;padding-bottom:2px}#stage{padding:2px 8px}
-  .cap{flex-wrap:nowrap;padding:0 12px 6px;gap:10px}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}#sub{font-size:14px}
+  .cap{flex-wrap:nowrap;padding:0 0 4px;gap:10px;min-height:0}#pp{min-width:40px;padding:0}#ppT{display:none}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}#sub{font-size:14px}
   .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}select{height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
-@media(prefers-reduced-motion:reduce){#pen,#pen svg{transition:none}.sticky{animation:none}}
+@media(prefers-contrast:more){#strokes g.dim{opacity:1}}
+@media(prefers-reduced-motion:reduce){#pen,#pen svg,#pen.rest svg,#strokes g{transition:none}.sticky{animation:none}}
 </style>
 </head>
 <body>
@@ -113,16 +124,17 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
   <div id="stage">
     <div id="fit"><div id="scaler">
       <div class="surface" id="surface">
+        <svg id="ghost" aria-hidden="true"></svg>
         <svg id="strokes" aria-hidden="true"></svg>
         <div id="words"></div>
         <div id="pen" class="off" aria-hidden="true"><svg viewBox="0 0 110 110">
-          <g class="marker" transform="rotate(48) scale(.78)"><path d="M0 0 L14 -8 L14 8 Z" fill="var(--pc)"/><rect x="14" y="-11" width="20" height="22" rx="3" fill="#cfd2d4"/><rect x="34" y="-13" width="86" height="26" rx="6" fill="#2b2e33"/><rect x="98" y="-14" width="34" height="28" rx="6" fill="var(--pc)"/></g>
+          <g class="marker" transform="rotate(46)"><path d="M10 -3 L27 -8.5 H88 Q95 -8.5 95 0 Q95 8.5 88 8.5 H27 L10 3 Z" fill="#f4f4f1" stroke="#0003"/><path d="M0 0 L11 -3.5 V3.5 Z" fill="var(--pc)"/><path d="M29 -9 H59 V9 H29 Z M77 -9 H89 Q96 -9 96 0 Q96 9 89 9 H77 Z" fill="var(--pc)"/><path d="M29 -5 H59 M77 -5 H91" stroke="#fff" stroke-opacity=".28" stroke-width="3"/></g>
           <g class="chalk" transform="rotate(48) scale(.78)"><path d="M0 0 L10 -8 H84 Q90 -8 90 0 Q90 8 84 8 H10 Z" fill="var(--pc)"/><path d="M0 0 L10 -8 H18 V8 H10 Z" fill="#fff" opacity=".5"/></g>
         </svg></div>
         <div id="eraser"></div>
         <div id="stickyHost"></div>
       </div>
-      <div class="tray" id="tray"><i style="--c:#24272c" data-c="ink"></i><i style="--c:#2356c4" data-c="blue"></i><i style="--c:#cf3a2f" data-c="red"></i><i style="--c:#1f8a4c" data-c="green"></i><i class="er"></i></div>
+      <div class="tray" id="tray"><i class="er"></i><i style="--c:var(--ink)" data-c="ink"></i><i style="--c:var(--blue)" data-c="blue"></i><i style="--c:var(--red)" data-c="red"></i><i style="--c:var(--green)" data-c="green"></i></div>
     </div></div>
   </div>
   <div class="turn" id="turn">Tip: turn your phone sideways for a bigger board.</div>
@@ -130,7 +142,7 @@ select{height:42px;border:1.5px solid var(--chipEdge);background:var(--chip);fon
     <div class="capL" id="capL"></div>
     <div class="capR" id="capR">
       <div class="dots" id="dots"></div>
-      <button class="ib" id="pp" aria-label="Pause"><svg viewBox="0 0 24 24" id="ppI"></svg></button>
+      <button class="pill" id="pp" aria-label="Pause"><svg viewBox="0 0 24 24" id="ppI"></svg><span id="ppT">Pause</span></button>
       <button class="ib" id="replay" aria-label="Replay this step"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
       <button class="ib" id="mute" aria-label="Mute voice"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><g id="waves"><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></g><g id="xx" style="display:none"><path d="M17 9.5l5 5M22 9.5l-5 5"/></g></svg></button>
       <button class="ib" id="cc" aria-label="Subtitles"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg></button>
@@ -265,6 +277,7 @@ class LessonPlayer {
     this.paused = false; this.done = new Set(); this.sub = null; this.subP = 0; this.token = 0; this.restart = false;
     this.onChange = () => {};
     this.inkLength = () => 1;   // how much pen work an entry of board() is. The page sets this.
+    this.haste = () => 1;       // how many times faster than the voice a beat is written. The page sets this too.
     const h = e => this.handle(e); voice.onEvent = h; silent.onEvent = h;
   }
   get segment() { return this.lesson.segments[this.seg]; }
@@ -281,7 +294,7 @@ class LessonPlayer {
       st.beats.forEach((b, i) => {
         let p;
         if (s < this.step || i < this.beat) p = 1;
-        else if (s === this.step && i === this.beat && this.phase === 'talk') p = this.bp;
+        else if (s === this.step && i === this.beat && this.phase === 'talk') p = Math.min(1, this.bp * this.haste(s, i));
         else return;
         const id = `${this.segment.id}-${s}-${i}`;
         const parts = [];
@@ -340,27 +353,37 @@ themeChoice = store.get('theme', null);
 applyTheme();
 
 /* ---------- The board: a fixed surface in board units, scaled to fit ---------- */
-let dims = {w: 1600, h: 1000, portrait: false}, scale = 1;
+let dims = {w: 1780, h: 1000, portrait: false}, scale = 1;
 // Ink names its colours; the real ones come from the CSS theme, so dark mode recolours everything by itself.
 const COLORS = {ink: 'var(--ink)', blue: 'var(--blue)', red: 'var(--red)', green: 'var(--green)', soon: 'var(--soon)', muted: 'var(--muted)'};
 
 // Returns true if the board changed shape, so what's on it has to be laid out again.
-function fitBoard() {
-  const st = $('stage'), aw = st.clientWidth - 34, ah = st.clientHeight - 44;
-  const portrait = aw / ah < 0.95;
-  const want = portrait ? {w: 1000, h: 1500, portrait} : {w: 1600, h: 1000, portrait};
+// keepShape: only scale it.
+function fitBoard(keepShape = false) {
+  const st = $('stage'), aw = st.clientWidth - 24, ah = st.clientHeight - 26;
+  const portrait = keepShape ? dims.portrait : aw / ah < 0.95;
+  const want = portrait ? {w: 1000, h: 1500, portrait} : {w: 1780, h: 1000, portrait};
   const changed = want.w !== dims.w;
   dims = want;
   scale = Math.max(0.1, Math.min(aw / dims.w, ah / (dims.h + 30)));
   const sc = $('scaler'), sf = $('surface'), tray = $('tray');
   sf.style.width = dims.w + 'px'; sf.style.height = dims.h + 'px';
-  tray.style.cssText = `left:${dims.w * 0.2}px;width:${dims.w * 0.6}px;top:${dims.h + 14}px`;
-  [...tray.children].forEach((m, i) => m.style.left = (dims.w * 0.6 * (i < 4 ? 0.06 + i * 0.12 : 0.78)) + 'px');
+  tray.style.cssText = `left:${dims.w * 0.18}px;width:${dims.w * 0.64}px;top:${dims.h + 8}px`;
+  // the eraser on the left, the markers side by side on the right
+  [...tray.children].forEach((m, i) => m.style.left = (i ? dims.w * 0.64 - 12 - (5 - i) * 110 : dims.portrait ? 20 : 50) + 'px');
   sc.style.transform = `scale(${scale})`;
   $('fit').style.width = dims.w * scale + 'px'; $('fit').style.height = (dims.h + 40) * scale + 'px';
-  $('strokes').setAttribute('viewBox', `0 0 ${dims.w} ${dims.h}`);
+  document.documentElement.style.setProperty('--bw', Math.round(dims.w * scale) + 'px');
+  for (const id of ['strokes', 'ghost']) $(id).setAttribute('viewBox', `0 0 ${dims.w} ${dims.h}`);
+  if (changed) $('ghost').innerHTML = '';
+  document.querySelectorAll('#strokes path').forEach(p => p.setAttribute('stroke-width', screenWidth(+p.dataset.w)));
   return changed;
 }
+
+// On a small screen the board shrinks so much that lines would nearly vanish. Keep normal
+// lines at least MIN_LINE screen pixels thick. Fine ones (hatching) stay finer than the rest.
+const MIN_LINE = 1.35;
+const screenWidth = w => Math.max(w, MIN_LINE / scale * Math.min(1, w / 4)).toFixed(1);
 
 /* ---------- Things written on the board ----------
    Every line, mark and step number is one Writing: an ink (a list of pen strokes,
@@ -370,12 +393,14 @@ function fitBoard() {
 class Writing {
   // id, from, to: this writing follows the lesson entry `id` while that goes from `from` to `to`.
   // pace: write it in this many seconds. Without a pace it keeps up with the voice.
-  constructor(ink, {id = null, from = 0, to = 1, pace = null} = {}) {
-    Object.assign(this, {ink, id, from, to, pace, total: ink.total || 1, shown: 0, target: 0, done: 0});
+  // step, touched: its lesson step, and the later steps that come back to it (see dimOldSteps).
+  // top: the fastest it may be written, in board units per second.
+  constructor(ink, {id = null, from = 0, to = 1, pace = null, step = null, touched = null, top = 0} = {}) {
+    Object.assign(this, {ink, id, from, to, pace, step, touched, top, total: ink.total || 1, shown: 0, target: 0, done: 0});
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.innerHTML = ink.strokes.map(s => `<path d="${Ink.path(s)}" pathLength="1" stroke="${COLORS[s.color] || COLORS.ink}" stroke-width="${s.width.toFixed(1)}" visibility="hidden"/>`).join('');
+    g.innerHTML = ink.strokes.map(s => `<path d="${Ink.path(s)}" pathLength="1" stroke="${COLORS[s.color] || COLORS.ink}" data-w="${s.width.toFixed(1)}" stroke-width="${screenWidth(s.width)}" visibility="hidden"/>`).join('');
     $('strokes').appendChild(g);
-    this.paths = [...g.children];
+    this.g = g; this.paths = [...g.children];
   }
   // Show the writing up to p. Returns where the pen is: {pen: [x, y], down, color}.
   draw(p) {
@@ -395,15 +420,15 @@ class Writing {
 /* ---------- The hand ----------
    There is one pen, so writings are drawn one at a time, in the order of hand.list.
    Every frame the hand moves the first unfinished one closer to its target. */
-const hand = {list: [], now: null, glide: null, pen: null, seen: 0, last: 0, raf: 0};
+const hand = {list: [], now: null, glide: null, pen: null, last: 0, raf: 0};
 const CATCH_UP = 0.15;    // seconds the pen trails behind the voice, which moves in jumps
-const TOP_SPEED = 3000;   // board units per second. Long lines may go faster: at worst 0.4 s for a whole line.
+const PEN_SPEED = 950;    // board units per second: a brisk, steady hand, about 11 letters a second
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 function speedOf(w) {
   if (w.pace) return w.total / w.pace;
   const behind = (w.target - w.shown) * w.total;
-  return clamp(behind / CATCH_UP, 300, Math.max(TOP_SPEED, w.total / 0.4));
+  return clamp(behind / CATCH_UP, PEN_SPEED * 0.6, w.top || PEN_SPEED * 1.5);
 }
 
 const wakeHand = () => { if (!hand.raf) { hand.last = performance.now(); hand.raf = requestAnimationFrame(moveHand); } };
@@ -414,33 +439,34 @@ function moveHand(now) {
   if (reduced.matches) time = Infinity;                        // no animation: straight to the target
   hand.last = now;
   while (time > 0 && (w = hand.list.find(w => w.shown < w.target))) {
-    if (w !== hand.now) startGlide(w, now);
+    if (w !== hand.now) startGlide(w);
     if (hand.glide) { time = glide(time); continue; }
     const speed = speedOf(w), behind = (w.target - w.shown) * w.total;
     if (speed * time >= behind) { time -= behind / speed; holdPen(w.draw(w.target)); }
     else { holdPen(w.draw(w.shown + speed * time / w.total)); time = 0; }
   }
   const busy = hand.list.some(w => w.shown < w.target), waiting = hand.now && hand.now.shown > 0 && hand.now.shown < 1;
-  if (busy || waiting) hand.seen = now; else hidePen();
+  if (!busy && !waiting) restPen();
   if (busy) wakeHand();
   if (starting && hand.list[0]?.shown === 1) begin();          // the title is written: start talking
 }
 
 // Carry the lifted pen to where the next writing begins. If it was hidden, it just appears there.
-function startGlide(w, now) {
+function startGlide(w) {
   const to = w.draw(w.shown).pen, from = hand.pen;
   hand.now = w; hand.glide = null;
-  if (!from || reduced.matches || now - hand.seen > 400) return;
+  if (!from || reduced.matches || $('pen').classList.contains('off')) return;
   const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  hand.glide = {from, to, t: 0, dur: Math.min(0.2, far / Math.max(5000, 2 * speedOf(w)))};
+  // A menu is written in a hurry. In a lesson the hand takes its time, like a person's.
+  hand.glide = {from, to, t: 0, dur: w.id || hand.list[0].id ? clamp(far / 2600, 0.06, 0.34) : Math.min(0.2, far / Math.max(5000, 2 * speedOf(w)))};
 }
 // Spend `time` seconds on the glide. Returns the time left over.
 function glide(time) {
   const g = hand.glide, use = Math.min(time, g.dur - g.t);
   g.t += use;
-  const f = g.dur ? g.t / g.dur : 1;
+  const t = g.dur ? g.t / g.dur : 1, f = t * t * (3 - 2 * t);   // sets off and lands gently
   holdPen({pen: [g.from[0] + (g.to[0] - g.from[0]) * f, g.from[1] + (g.to[1] - g.from[1]) * f], down: false, color: null});
-  if (f >= 1) hand.glide = null;
+  if (t >= 1) hand.glide = null;
   return time - use;
 }
 
@@ -466,10 +492,10 @@ function holdPen({pen: [x, y], down, color}) {
   const el = $('pen');
   hand.pen = [x, y];
   el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-  el.classList.remove('off'); el.classList.toggle('up', !down);
+  el.classList.remove('off', 'rest'); el.classList.toggle('up', !down);
   if (color && color !== hand.color) {
     hand.color = color;
-    el.style.setProperty('--pc', COLORS[color]);
+    document.body.style.setProperty('--pc', COLORS[color]);   // also colours the dash in the caption
   }
   // the marker in use is missing from the tray (grey writing uses the black one)
   const marker = document.querySelector(`#tray i[data-c="${hand.color}"]`) || document.querySelector('#tray i[data-c="ink"]');
@@ -477,6 +503,16 @@ function holdPen({pen: [x, y], down, color}) {
 }
 const putMarkersBack = () => document.querySelectorAll('#tray i.up').forEach(m => m.classList.remove('up'));
 function hidePen() { $('pen').classList.add('off'); putMarkersBack(); }
+// Nothing to write just now. While the tutor talks the pen waits on the board, otherwise it goes back to the tray.
+function restPen() {
+  const el = $('pen'), b = hand.now && Ink.bounds(hand.now.ink.strokes);
+  if (player?.phase !== 'talk' || starting || !b || !hand.pen) return hidePen();
+  if (el.classList.contains('rest')) return;
+  // below what was just written, so the marker doesn't cover it
+  el.style.setProperty('--rx', '-26px');
+  el.style.setProperty('--ry', clamp(b.y + b.h + 22, 0, dims.h - 60) - hand.pen[1] + 'px');
+  el.classList.add('up', 'rest');
+}
 
 function clearBoard() {
   $('words').innerHTML = $('strokes').innerHTML = $('stickyHost').innerHTML = '';
@@ -533,32 +569,32 @@ function writeMenu(rows, instant) {
 }
 
 function showHome(instant) {
-  const P = dims.portrait, columns = P ? 2 : 3, colW = P ? 460 : 490;
+  const P = dims.portrait, columns = P ? 2 : 3, colW = P ? 460 : 555;
   const rows = [
-    {x: 70, y: 28, size: 72, text: 'What do you want to learn?', underline: true},
-    {x: 74, y: 142, size: 36, color: 'muted', text: 'Pick a class. I\'ll write it out and talk you through it.'},
+    {x: 70, y: 28, size: 88, text: 'What do you want to learn?', underline: true},
+    {x: 74, y: 160, size: 40, color: 'muted', text: 'Pick a class. I\'ll write it out and talk you through it.'},
   ];
   courses.forEach((c, i) => {
     const ok = available(c), color = ok ? 'blue' : 'soon';
-    rows.push({x: (P ? 80 : 110) + (i % columns) * colW, y: 235 + Math.floor(i / columns) * 218, size: 60, maxWidth: colW - 10, color, text: c.title,
+    rows.push({x: (P ? 80 : 110) + (i % columns) * colW, y: 262 + Math.floor(i / columns) * 212, size: 66, maxWidth: colW - 10, color, text: c.title,
       href: ok && '#' + c.id, circle: ok, label: c.title + (ok ? '' : ', coming soon'),
-      sub: {text: ok ? c.tagline : 'coming soon', size: 30, color: ok ? 'red' : 'soon'}});
+      sub: {text: ok ? c.tagline : 'coming soon', size: 34, color: ok ? 'red' : 'soon'}});
   });
-  rows.push({x: 110, y: dims.h - 80, size: 32, color: 'green', text: P ? 'New here? Tap Algebra, then Linear equations.' : 'New here? Tap Algebra, then Linear equations. The first problem takes about two minutes.'});
+  rows.push({x: 110, y: dims.h - 78, size: 36, color: 'green', text: P ? 'New here? Tap Algebra, then Linear equations.' : 'New here? Tap Algebra, then Linear equations. The first problem takes about two minutes.'});
   writeMenu(rows, instant);
   $('capL').innerHTML = `<div class="lab"><i></i>Chalkwise</div><div id="sub">A patient math tutor that writes each step on the board and talks you through why.</div>`;
 }
 
 function showCourse(c, instant) {
   const rows = [
-    {x: 70, y: 28, size: 72, text: c.title, underline: true},
-    {x: 74, y: 142, size: 36, color: 'red', text: c.tagline},
+    {x: 70, y: 28, size: 88, text: c.title, underline: true},
+    {x: 74, y: 160, size: 40, color: 'red', text: c.tagline},
   ];
   c.concepts.forEach((x, i) => {
     const ok = !!x.lesson;
-    rows.push({x: 110, y: 240 + i * (dims.portrait ? 180 : 146), size: 60, color: ok ? 'blue' : 'soon', text: `${i + 1}.  ${x.title}${ok ? '  →' : ''}`,
+    rows.push({x: 110, y: 256 + i * (dims.portrait ? 184 : 146), size: 66, color: ok ? 'blue' : 'soon', text: `${i + 1}.  ${x.title}${ok ? '  →' : ''}`,
       href: ok && '#' + x.lesson, label: x.title + (ok ? '' : ', coming soon'),
-      sub: {text: ok ? x.blurb : 'coming soon', size: 34, color: ok ? 'muted' : 'soon'}});
+      sub: {text: ok ? x.blurb : 'coming soon', size: 36, color: ok ? 'muted' : 'soon'}});
   });
   writeMenu(rows, instant);
   $('capL').innerHTML = `<div class="lab"><i></i>${esc(c.title)}</div><div id="sub">Pick a concept. Each one starts with the simplest problem, then the rule, then two harder ones.</div>`;
@@ -566,7 +602,6 @@ function showCourse(c, instant) {
 
 /* ---------- Lesson rendering ---------- */
 let layout = null, wiping = null, starting = false, captionFor = '', raf = 0;
-const TITLE_TIME = 1.2;   // seconds to write and underline the title
 const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
 // Only touch the page if something changed: replacing a button would lose its focus or a click.
 const setHTML = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; } };
@@ -577,19 +612,30 @@ function buildSegment() {
   const seg = player.segment;
   layout = Ink.layoutSegment(seg, dims);
   captionFor = '';
-  const title = new Writing(layout.title.ink, {pace: TITLE_TIME});
+  const title = new Writing(layout.title.ink, {pace: clamp(layout.title.ink.total / (PEN_SPEED * 1.3), 1, 2.6)});
   title.target = 1;
   hand.list.push(title);
   addWords('h1', spoken(seg.title));
   layout.words = {};
-  seg.steps.forEach((step, s) => step.beats.forEach((_, b) => {
+  // Later steps mark an earlier line or add to an earlier sketch. touched[id] is the set of those steps.
+  const touched = {}, note = (id, step) => (touched[id] ||= new Set()).add(step);
+  const home = thing => thing.target || (thing.draw?.into && layout.sketches.find(k => k.draw.id === thing.draw.into)?.id) || thing.id;
+  for (const thing of [...layout.items, ...layout.sketches, ...layout.marks]) note(home(thing), thing.step);
+  const haste = {};
+  seg.steps.forEach((step, s) => step.beats.forEach((beat, b) => {
     const id = `${seg.id}-${s}-${b}`, item = layout.items.find(i => i.id === id), mark = layout.marks.find(m => m.id === id + '-m'), sketch = layout.sketches.find(k => k.id === id + '-d');
+    // The hand writes at its own steady speed and then waits for the voice. Only if there is
+    // more to write than fits in the sentence does it go faster.
+    const parts = [item, sketch, mark].filter(Boolean), badgeOf = thing => thing.first ? layout.badges.find(b => b.step === thing.step) : undefined;
+    const ink = parts.reduce((sum, t) => sum + t.ink.total + (badgeOf(t)?.ink.total || 0), 0), needed = ink / estimate(beat.speech || beat.say, 1);
+    const pace = Math.max(PEN_SPEED, needed * 1.15);
+    haste[s + '-' + b] = ink ? pace / needed : 1;
     const add = thing => {
       // The step's number comes first and takes its share of the time.
-      const badge = thing.first && layout.badges.find(b => b.step === thing.step);
+      const badge = badgeOf(thing), about = {id: thing.id, step: s, touched: touched[home(thing)], top: pace * 1.5 * settings.speed};
       const share = badge ? badge.ink.total / (badge.ink.total + thing.ink.total) : 0;
-      if (badge) hand.list.push(new Writing(badge.ink, {id: thing.id, to: share}));
-      hand.list.push(new Writing(thing.ink, {id: thing.id, from: share}));
+      if (badge) hand.list.push(new Writing(badge.ink, {...about, to: share}));
+      hand.list.push(new Writing(thing.ink, {...about, from: share}));
     };
     if (item) {
       add(item);
@@ -605,19 +651,41 @@ function buildSegment() {
   const lengths = {};
   for (const w of hand.list) if (w.id) lengths[w.id] = (lengths[w.id] || 0) + w.total;
   player.inkLength = id => lengths[id] || 1;
+  player.haste = (s, b) => haste[s + '-' + b] || 1;
 }
 
 // Wipe the board, then call fn. If a wipe is already going on, only the newest fn is called.
+// The eraser goes to and fro over the rows that have writing, and the ink goes where it has been.
 function eraseThen(fn) {
   if (wiping) { wiping = fn; return; }
-  if (reduced.matches || !$('strokes').children.length) return fn();
+  const seen = hand.list.flatMap(w => w.ink.strokes.slice(0, w.done + (w.shown < 1 ? 1 : 0))), area = Ink.bounds(seen);
+  if (reduced.matches || !area) return fn();
   wiping = fn;
   hand.list = []; hand.now = hand.glide = null; hidePen(); $('stickyHost').innerHTML = '';
-  const er = $('eraser'), rows = 3, dur = 700;
-  er.style.opacity = 1;
-  er.animate(Array.from({length: rows * 2}, (_, i) => ({left: (i % 2 ? dims.w : -240) + 'px', top: (Math.floor(i / 2) + 0.5) * dims.h / rows - 45 + 'px'})), {duration: dur, easing: 'ease-in-out'});
-  for (const el of [$('words'), $('strokes')]) el.animate([{opacity: 1}, {opacity: 0}], {duration: dur, easing: 'ease-in'});
-  setTimeout(() => { er.style.opacity = 0; const next = wiping; wiping = null; applyTheme(); next(); }, dur);
+  const {w: W, h: H} = dims, er = $('eraser'), rubber = document.querySelector('#tray .er'), ink = $('strokes');
+  const x0 = Math.max(0, area.x - 30), x1 = Math.min(W, area.x + area.w + 30), y0 = area.y - 20;
+  const rows = clamp(Math.ceil((area.h + 40) / 190), 1, 8), rowH = (area.h + 40) / rows, dur = Math.min(950, 260 * rows), began = performance.now();
+  $('ghost').innerHTML = [...ink.querySelectorAll('path[visibility="visible"]')].map(p => p.outerHTML).join('');
+  er.style.height = Math.max(90, rowH) + 'px'; er.style.opacity = 1; rubber.classList.add('up');
+  const rub = now => {
+    if (!wiping) return;
+    const at = clamp((now - began) / dur, 0, 0.9999) * rows, row = Math.floor(at), t = at - row, f = t * t * (3 - 2 * t);
+    const ltr = row % 2 === 0, x = ltr ? x0 + (x1 - x0) * f : x1 - (x1 - x0) * f, top = y0 + row * rowH, end = top + rowH;
+    er.style.transform = `translate(${x - 43}px,${top}px) rotate(${ltr ? -3 : 3}deg)`;
+    // what is left: the rest of this row, and everything below it
+    ink.style.clipPath = 'polygon(' + (ltr ? [[x, top], [W, top], [W, H], [0, H], [0, end], [x, end]] : [[0, top], [x, top], [x, end], [W, end], [W, H], [0, H]]).map(p => p.map(v => v.toFixed(0) + 'px').join(' ')).join() + ')';
+    requestAnimationFrame(rub);
+  };
+  rub(began);
+  // A timer, because a tab in the background gets no animation frames.
+  setTimeout(() => { er.style.opacity = 0; rubber.classList.remove('up'); ink.innerHTML = ''; ink.style.clipPath = ''; const next = wiping; wiping = null; applyTheme(); next(); }, dur);
+}
+
+// While a step is worked out, the steps before it are dimmed, except for what this step
+// goes back to. During a pause and at the end everything is bright again.
+function dimOldSteps() {
+  const now = player.phase === 'talk' ? player.step : 0;
+  for (const w of hand.list) w.g.classList.toggle('dim', w.step != null && w.step < now && !w.touched?.has(now));
 }
 
 const showSegment = () => { buildSegment(); render(); };
@@ -641,6 +709,8 @@ function render() {
   for (const w of hand.list) if (w.id) aim(w, clamp(((progress[w.id] || 0) - w.from) / (w.to - w.from), 0, 1));
   for (const [id, el] of Object.entries(layout.words)) el.hidden = !(progress[id] > 0);
   if (player.phase !== 'idle') hand.list[0].pace = 0.4;   // already talking: hurry up with the title
+  dimOldSteps();
+  if (player.phase === 'wait' || player.phase === 'end') hand.list.every(w => w.shown >= w.target) && hidePen();
   wakeHand();
   // the "what comes next?" note goes where the next step will be written
   if (player.phase !== 'wait') setHTML($('stickyHost'), '');
@@ -664,7 +734,11 @@ function renderControls() {
   }
   const can = player.phase === 'talk' || player.phase === 'wait';
   $('pp').disabled = !can; $('pp').setAttribute('aria-label', player.paused ? 'Resume' : 'Pause');
-  setHTML($('ppI'), player.paused ? '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3"/>');
+  setHTML($('ppI'), player.paused ? '<path d="M7 4.5v15l12-7.5z"/>' : '<path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/>');
+  setHTML($('ppT'), player.paused ? 'Resume' : 'Pause');
+  // how far the current step is, for the ring around its number
+  const beats = player.steps[player.step]?.beats.length || 1;
+  $('dots').style.setProperty('--p', player.phase === 'talk' ? Math.round((player.beat + player.bp) / beats * 100) : 0);
   $('replay').disabled = player.phase === 'idle';
 }
 
@@ -746,10 +820,14 @@ addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) player?.pause(); });
 // Turning the phone changes the shape of the board: lay everything out again, already written as far as it was.
-let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => {
-  if (!fitBoard() || wiping) return;   // same shape: it only had to be scaled. Wiping: the new shape is used right after.
+// The caption below can also take more or less room. Then the board is only scaled.
+let rT, seenSize = innerWidth + 'x' + innerHeight;
+new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => {
+  const size = innerWidth + 'x' + innerHeight, turned = size !== seenSize;
+  seenSize = size;
+  if (!fitBoard(!turned) || wiping) return;   // same shape: it only had to be scaled. Wiping: the new shape is used right after.
   if (player) { showSegment(); skipAhead(); } else showMenu(true);
-}, 150); });
+}, 150); }).observe($('stage'));
 
 /* ---------- Routing: #algebra, #linear-equations, … ---------- */
 const currentHash = () => decodeURIComponent(location.hash.slice(1));
