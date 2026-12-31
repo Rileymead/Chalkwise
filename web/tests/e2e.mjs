@@ -416,6 +416,50 @@ for (const lesson of LESSONS) check(`the pen never leaves a line unfinished on a
   }
 });
 
+check('every control fits, on every size of screen', async () => {
+  for (const [width, height] of [[360, 560], [375, 553], [375, 667], [390, 664], [402, 780], [430, 932], [480, 320], [568, 260], [640, 300], [667, 331], [750, 323], [932, 430], [768, 1024], [1024, 600], [1280, 620], [1440, 900]]) {
+    // Setup
+    const page = await (await browser.newContext({viewport: {width, height}})).newPage(), errors = [], at = `${width}x${height}`;
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(fakeClock);
+    await page.addInitScript(() => localStorage.setItem('chalkwise.muted', 'true'));
+    await page.goto('file://' + new URL('../index.html', import.meta.url).pathname + '#inequalities');
+    const settle = async () => { for (let i = 0; i < 3; i++) { await page.waitForTimeout(30); await page.evaluate(() => { for (let j = 0; j < 60; j++) advance(16); }); } };
+    const wrong = () => page.evaluate(() => {
+      const box = e => e.getBoundingClientRect(), seen = e => box(e).width && getComputedStyle(e).visibility !== 'hidden', out = [];
+      const overlap = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+      const all = [...document.querySelectorAll('#surface,#back,#theme,#tabs,.turn,#capR>*,.opts button')].filter(seen), name = e => e.id || e.className || e.textContent;
+      for (const [i, e] of all.entries()) {
+        const b = box(e);
+        if (b.left < -1 || b.top < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) out.push(name(e) + ' is off the screen');
+        for (const other of all.slice(0, i)) if (overlap(b, box(other))) out.push(name(e) + ' is on ' + name(other));
+      }
+      const slider = document.querySelector('#speed');
+      if (seen(slider) && box(slider).width < 76) out.push('the speed slider is too short');
+      return out;
+    });
+
+    // Execute
+    await settle();
+    const start = await wrong();
+    await page.evaluate(() => { document.querySelector('#go').click(); for (let i = 0; i < 3000 && !document.querySelector('.ask.open'); i++) advance(16); });
+    await settle();
+    const question = await wrong();
+    await page.evaluate(() => document.querySelector('#tabs [data-seg="1"]').click());
+    const {finished} = await playStuttering(page);
+    await settle();
+    const end = await wrong();
+
+    // Test
+    assert.ok(finished, at);
+    assert.deepEqual({start, question, end}, {start: [], question: [], end: []}, at);
+    assert.deepEqual(errors, [], at);
+
+    // Teardown
+    await page.context().close();
+  }
+});
+
 check('a question survives switching to the chalkboard and turning the phone', async () => {
   // Setup: wait for the first question with its two choices
   const page = await open(browser, {viewport: {width: 750, height: 323}, hash: 'inequalities'});
