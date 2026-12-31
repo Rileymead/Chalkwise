@@ -596,6 +596,24 @@ test('every look fits both boards however it is written, and nothing overlaps', 
   // Teardown: nothing to clean up
 });
 
+test('margin notes keep away from other writing on the same row', () => {
+  // Setup
+  const near = 45, crowded = []; let count = 0;
+  // Execute
+  for (const {name, segment} of segments) for (const board of BOARDS) for (const look of [0, 1, 2]) {
+    const out = Ink.layoutSegment(segment, {...board, look, take: 0});
+    for (const note of out.doodles.filter(d => d.kind === 'note')) {
+      count++;
+      const b = Ink.bounds(note.ink.strokes.slice(0, -2));   // without its arrow
+      const others = [...out.items.filter(i => i.layout && i.id !== note.target).flatMap(i => i.layout.boxes.filter(c => c.w)), ...out.badges.map(c => c.box)];
+      if (others.some(o => o.y < b.y + b.h && o.y + o.h > b.y && o.x < b.x + b.w + near && o.x + o.w > b.x - near)) crowded.push(`${name} look ${look + 1}: ${note.id}`);
+    }
+  }
+  // Test: on a full board one may have no better place
+  assert.ok(count > 100 && crowded.length <= 1, crowded.join(', '));
+  // Teardown: nothing to clean up
+});
+
 test('doodles are written correctly', () => {
   // Setup
   const ends = {};

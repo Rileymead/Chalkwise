@@ -829,6 +829,7 @@ var Ink = (() => {
   }
 
   // Strokes for one doodle at box b, or null if there is no room. taken: boxes to keep clear of.
+  const CROWDED = 90;
   function doodleInk(doodle, b, taken, board, seed) {
     const kind = Object.keys(DOODLES).find(k => doodle[k]), wobble = wobbler(seed), color = doodle.color || DOODLES[kind];
     const ink = (lines, width = 4) => lines.map(pts => ({pts, color, width}));
@@ -854,7 +855,8 @@ var Ink = (() => {
       if (far < 34) return Infinity;
       for (let i = 0; i < pts.length; i += 2) if (overlaps({x: pts[i], y: pts[i + 1], w: 0, h: 0}, {x: at.x, y: at.y, w: size.w, h: size.h}, 3)) return Infinity;   // not through its own words
       for (let i = 0; i < pts.length; i += 2) if (others.some(t => overlaps({x: pts[i], y: pts[i + 1], w: 0, h: 0}, t, 5))) return Infinity;
-      return Math.abs(far - 80) * 0.6;
+      const row = {x: at.x - 50, y: at.y, w: size.w + 100, h: size.h};   // on one row with other writing it should keep some distance, or they read as one line
+      return Math.abs(far - 80) * 0.6 + (others.some(t => overlaps(row, t, 0)) ? CROWDED : 0);
     });
     if (!spot) return null;
     const {pts} = arrow(spot), e = pts.length, a = Math.atan2(pts[e - 1] - pts[e - 5], pts[e - 2] - pts[e - 6]);
@@ -1010,11 +1012,13 @@ var Ink = (() => {
      Where the notes go: the question, and below or beside it the two choices and a small link. They
      cover as little as possible of what is on the board already, and stay near the place where the step
      will be written. scale: how many screen pixels a board unit is, to keep things readable on a phone.
-     Returns {x, y, w, h: the whole group, ask: the question, notes: [{key, x, y, w, h}], link, size, wide, hidden}.
+     Returns {hint, x, y, w, h: the whole group, ask: the question, notes: [{key, x, y, w, h}], link, size, wide, hidden}.
      Everything inside the group counts from x, y. hidden: how bad it is what the group covers (0: nothing). */
   function layoutQuestion(layout, {step, prompt, choice, order = ['right', 'wrong'], w: W, h: H, scale = 1}) {
     // The question fits on a square note, or on a flat one with a single line.
-    const askNote = wide => { const t = layoutText(prompt, {size: 44, maxWidth: wide}); return {size: 44, wide, w: Math.max(520, t.w + 60), h: t.h + 82}; };
+    // hint: the small print below it. On a phone it would be too small to read, so there it makes room for the lesson.
+    const hint = !choice || 22 * scale >= 9;
+    const askNote = wide => { const t = layoutText(prompt, {size: 44, maxWidth: wide}); return {size: 44, wide, w: Math.max(hint ? 520 : 440, t.w + 60), h: t.h + (hint ? 82 : 46)}; };
     const asks = [askNote(460), askNote(W - 160)], sizes = [];
     let size, wide, link, make = () => [];
     if (!choice) sizes.push({ask: asks[0], w: asks[0].w, h: asks[0].h, spots: []});
@@ -1022,15 +1026,19 @@ var Ink = (() => {
       size = Math.min(56, Math.max(13 / scale, order.some(k => choice[k].includes('{')) ? 54 : 40));
       wide = Math.min(size * 10, (W - 60 - 26) / 2 - 56);
       const texts = order.map(k => layoutText(choice[k], {size, maxWidth: wide})), g = 26;
-      const w = Math.max(300, ...texts.map(t => t.w)) + 56, h = Math.max(...texts.map(t => t.h)) + 48;
-      const small = Math.min(51, Math.max(24, 12 / scale)), last = small * 1.7 + 14;   // 51: the link still fits below the question, next to a column of choices
+      const w = Math.max(300, ...texts.map(t => t.w)) + 56, h = Math.max(...texts.map(t => t.h)) + (hint ? 48 : 32);
+      const small = Math.min(51, Math.max(24, 12 / scale)), last = small * 1.7 + 14;
       make = spots => spots.map(([x, y], i) => ({key: order[i], x, y, w, h}));
-      const add = (ask, spots, y) => sizes.push({ask, w: Math.max(ask.w, ...spots.map(q => q[0] + w)), h: Math.max(y + last, ...spots.map(q => q[1] + h)), spots, link: {x: 2, y: y + 12, w: small * 10.5, h: small * 1.7, size: small}});
+      const add = (ask, spots, y) => sizes.push({ask, w: Math.max(ask.w, small * 10.5 + 2, ...spots.map(q => q[0] + w)), h: Math.max(y + last, ...spots.map(q => q[1] + h)), spots, link: {x: 2, y: y + 12, w: small * 10.5, h: small * 1.7, size: small}});
+      const flat = ask => sizes.push({ask, w: Math.max(ask.w + g + small * 10.5, 2 * w + g), h: ask.h + g + h, spots: [[0, ask.h + g], [w + g, ask.h + g]],
+        link: {x: ask.w + g, y: ask.h - small * 1.7 - 8, w: small * 10.5, h: small * 1.7, size: small}});
       for (const ask of asks) add(ask, [[0, ask.h + g], [w + g, ask.h + g]], ask.h + g + h);       // side by side below the question
       const [ask] = asks;
       add(ask, [[0, ask.h + g], [0, ask.h + 2 * g + h]], ask.h + 2 * (g + h));                       // all three in a column
       add(ask, [[ask.w + g, 0], [ask.w + 2 * g + w, 0]], Math.max(ask.h, h));                        // all three in a row
-      add(ask, [[ask.w + g, 0], [ask.w + g, h + g]], ask.h);                                         // the choices in a column beside it
+      const next = Math.max(ask.w, small * 10.5 + 2) + g;
+      add(ask, [[next, 0], [next, h + g]], ask.h);                                                   // the choices in a column beside it
+      flat(ask);                                                                                     // side by side below the question, with the link beside it: the flattest
     }
     // Some boards are nearly full. Then an old drawing may be covered, but not the lines that lead to the answer.
     const taken = [], cover = (things, worth) => things.forEach(t => { const b = t.step < step && bounds(t.ink.strokes); if (b) taken.push({...b, worth: worth(t)}); });
@@ -1056,7 +1064,7 @@ var Ink = (() => {
         if (!best || cost < best.cost) best = {...s, x, y, hidden, cost};
       }
     });
-    return {x: best.x, y: best.y, w: best.w, h: best.h, hidden: best.hidden, ask: best.ask, notes: make(best.spots), link: best.link, size, wide};
+    return {x: best.x, y: best.y, w: best.w, h: best.h, hidden: best.hidden, ask: best.ask, notes: make(best.spots), link: best.link, size, wide, hint};
   }
 
   return {setFont, layoutText, partBoxes, plainText, missing, penWidth, circle, strike, tick, underline, badge,

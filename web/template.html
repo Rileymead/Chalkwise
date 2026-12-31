@@ -83,6 +83,7 @@ body.dark #eraser{background:#c9b79c;box-shadow:inset 0 0 0 9px #ffffff20,7px 5p
 .pick{display:flex;align-items:center;justify-content:center;padding:0 28px;animation:none;opacity:0;visibility:hidden;transform:translateY(14px) rotate(var(--turn))}
 .open .pick{opacity:1;visibility:visible;transform:rotate(var(--turn));transition:opacity .3s,transform .3s}
 .open .pick:nth-child(3){transition-delay:.12s}
+.show::after{content:'';position:absolute;inset:-6px -30px -46px}   /* easier to tap: it's small on a phone */
 @media(hover:hover){.open .pick:not([aria-disabled=true]):hover{transform:rotate(0) scale(1.03)}}
 .pick .tick,.pick .cross{position:absolute;stroke-width:7;visibility:hidden}   /* nothing may show before the tap: it would give the answer away */
 .crossed .cross,.picked .tick{visibility:visible}
@@ -136,10 +137,10 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 .msg{margin:0 0 8px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.turn{display:none;text-align:center;font-weight:700;color:var(--muted);font-size:13px;padding:0 16px}
+.turn{display:none;text-align:center;font-weight:700;color:var(--muted);font-size:min(13px,3.6vw);padding:0 12px}
 @media(max-width:700px){.cap{gap:8px;min-height:0}.capR{width:100%;justify-content:space-between}.dots{gap:4px;margin:0}.dots button{width:28px;height:28px}#pp{min-width:44px;padding:0}#ppT{display:none}}
 @media(max-width:560px){.tabs:not(:empty)+.mark{display:none}}
-@media(max-width:560px) and (orientation:portrait){.turn{display:block}#stage{place-items:start center}.cap{position:relative;bottom:var(--lift,0);padding-bottom:28px}.speed{flex:1 0 100%}#speed{flex:1}.dots{flex:1 0 100%}.dots:empty{display:none}}
+@media(max-width:560px) and (orientation:portrait){.opts{gap:6px}.opts .pill{padding:0 10px;font-size:min(14px,3.7vw)}.turn{display:block}#stage{place-items:start center}.cap{position:relative;bottom:var(--lift,0);padding-bottom:28px}.wide{display:none}.speed{flex:1 0 100%}#speed{flex:1}.dots{flex:1 0 100%}.dots:empty{display:none}}
 @media(max-height:500px){.top{min-height:40px;padding-top:2px}.back,.tabs button{min-height:34px;padding-top:2px;padding-bottom:2px}#stage{padding:2px 8px}
   .cap{flex-wrap:nowrap;padding:0 0 4px;gap:10px;min-height:0}#pp{min-width:40px;padding:0}#ppT{display:none}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}.sub{font-size:14px;margin:0}
   .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}.who button{height:34px;padding:0 8px;font-size:14px}#speed{width:96px;height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
@@ -159,7 +160,7 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 </style>
 </head>
 <body>
-<div id="app">
+<main id="app">
   <div class="top">
     <button class="back" id="back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backT">Back</span></button>
     <div class="tabs" id="tabs" role="tablist" aria-label="Lesson parts"></div>
@@ -195,7 +196,7 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
       <label class="speed"><span class="sr">Speed</span><input type="range" id="speed" min="0.5" max="2" step="0.05"><output id="speedT" for="speed">1×</output></label>
     </div>
   </div>
-</div>
+</main>
 
 <script type="application/json" id="data">__DATA__</script>
 <script type="application/json" id="font">__FONT__</script>
@@ -607,9 +608,9 @@ class Writing {
 }
 
 /* ---------- The hand ----------
-   There is one pen, so writings are drawn one at a time, in the order of hand.list.
-   Every frame the hand moves the first unfinished one closer to its target. */
-const hand = {list: [], now: null, glide: null, pen: null, last: 0, raf: 0};
+   There is one pen, so writings are drawn one at a time, in the order the voice gets to them (see pieceOf).
+   Every frame the hand moves the one it is on closer to its target. */
+const hand = {list: [], now: null, free: false, glide: null, pen: null, last: 0, raf: 0};   // free: a piece is done, so it can go to another one
 const CATCH_UP = 0.15;    // seconds the pen trails behind the voice, which moves in jumps
 const PEN_SPEED = 950;    // board units per second: a brisk, steady hand, about 11 letters a second
 
@@ -621,18 +622,31 @@ function speedOf(w) {
 
 const wakeHand = () => { if (!hand.raf) { hand.last = performance.now(); hand.raf = requestAnimationFrame(moveHand); } };
 
+// The piece of a writing that comes next: {t0: when its words are said, end: how far the writing is when it's done}.
+// A line and a sketch can take turns during one sentence. What isn't part of this sentence is overdue, so it goes first.
+function pieceOf(w) {
+  const at = w.from + w.shown * (w.to - w.from), x = w.id && player?.timeline?.parts[w.id]?.find(x => x.p1 > at + 1e-6);
+  return x ? {t0: x.t0, end: Math.min(1, (x.p1 - w.from) / (w.to - w.from))} : {t0: -1, end: 1};
+}
+function nextWriting() {
+  let best = null, first = Infinity;
+  for (const w of hand.list) if (w.shown < w.target) { const {t0} = pieceOf(w); if (t0 < first) { best = w; first = t0; } }
+  return best;
+}
+
 function moveHand(now) {
   hand.raf = 0;
   let time = clamp((now - hand.last) / 1000, 0.001, 0.1), w;   // seconds to spend in this frame
   if (reduced.matches) time = Infinity;                        // no animation: straight to the target
   hand.last = now;
   const behindNow = w => w && w.shown < w.target;
-  // it finishes the thing it is on before it goes to another one
-  while (time > 0 && (w = behindNow(hand.now) ? hand.now : hand.list.find(behindNow))) {
+  // it finishes the piece it is on before it goes to another one
+  while (time > 0 && (w = behindNow(hand.now) && !hand.free ? hand.now : nextWriting())) {
+    hand.free = false;
     if (w !== hand.now) startGlide(w);
     if (hand.glide) { time = glide(time); continue; }
-    const speed = speedOf(w), behind = (w.target - w.shown) * w.total;
-    if (speed * time >= behind) { time -= behind / speed; holdPen(w.draw(w.target)); }
+    const {end} = pieceOf(w), goal = Math.min(w.target, end), speed = speedOf(w), behind = (goal - w.shown) * w.total;
+    if (speed * time >= behind) { time -= behind / speed; holdPen(w.draw(goal)); hand.free = goal === end; }
     else { holdPen(w.draw(w.shown + speed * time / w.total)); time = 0; }
   }
   const busy = hand.list.some(w => w.shown < w.target), waiting = hand.now && hand.now.shown > 0 && hand.now.shown < 1;
@@ -660,21 +674,27 @@ function glide(time) {
   return time - use;
 }
 
-// Finish every writing at once, without animation. A half-written line keeps the pen on it.
+// Finish every writing at once, without animation.
 function skipAhead() {
-  hand.glide = null; hand.now = null;
-  for (const w of hand.list) {
-    if (w.shown === w.target) { if (w.shown > 0 && w.shown < 1) hand.now = w; continue; }
-    const at = w.draw(w.target);
-    if (w.target < 1) { hand.now = w; holdPen(at); }
-  }
+  for (const w of hand.list) if (w.shown !== w.target) w.draw(w.target);
+  penToVoice();
   wakeHand();
 }
 
-// Set how far a writing should be. Going back (a replay) rubs it out right away.
+// Put the pen on the half-written thing the voice is at, if there is one.
+function penToVoice() {
+  hand.now = hand.glide = null; hand.free = false;
+  let first = Infinity;
+  for (const w of hand.list) if (w.shown > 0 && w.shown < 1) { const {t0} = pieceOf(w); if (t0 < first) { first = t0; hand.now = w; } }
+  if (hand.now) holdPen(hand.now.draw(hand.now.shown));
+}
+
+// Set how far a writing should be. Going back (a replay) rubs it out right away. Returns true if it did.
 function aim(w, target) {
   w.target = target;
-  if (target < w.shown) { w.draw(target); if (hand.now === w) { hand.now = null; hand.glide = null; } }
+  if (target >= w.shown) return false;
+  w.draw(target);
+  return true;
 }
 
 // Put the tip of the pen on the board. color null keeps the marker that is in the hand.
@@ -922,7 +942,9 @@ function render() {
   if (wiping) return;
   // Tell the hand how far everything should be written. It does the rest, in moveHand.
   const progress = Object.fromEntries(player.board().map(e => [e.id, e.p]));
-  for (const w of hand.list) if (w.id) aim(w, clamp(((progress[w.id] || 0) - w.from) / (w.to - w.from), 0, 1));
+  let rubbed = false;
+  for (const w of hand.list) if (w.id && aim(w, clamp(((progress[w.id] || 0) - w.from) / (w.to - w.from), 0, 1))) rubbed = true;
+  if (rubbed) penToVoice();
   for (const [id, el] of Object.entries(layout.words)) el.hidden = !(progress[id] > 0);
   if (player.phase !== 'idle') hand.list[0].pace = 0.4;   // already talking: hurry up with the title
   dimOldSteps();
@@ -941,7 +963,7 @@ function renderQuestion() {
   const host = $('stickyHost'), {quiz, choice} = player;
   if (player.phase !== 'wait') { asking = ''; return setHTML(host, ''); }
   const now = [L.id, player.seg, player.step, dims.w, scale].join();
-  if (now !== asking) { asking = now; setHTML(host, questionHTML(choice)); }
+  if (now !== asking || !host.firstElementChild) { asking = now; setHTML(host, questionHTML(choice)); }   // empty: the board was wiped meanwhile
   if (!quiz) return;
   const group = host.firstElementChild;
   group.classList.toggle('open', quiz.open);
@@ -953,12 +975,12 @@ function renderQuestion() {
 function questionHTML(choice) {
   // The right one is not always on the same side, and changes sides when the part is played again.
   const order = [...(player.segment.id + player.step)].reduce((n, c) => n + c.charCodeAt(0), view.take) % 2 ? ['right', 'wrong'] : ['wrong', 'right'];
-  const {x, y, ask, notes, size, wide, link} = Ink.layoutQuestion(layout, {step: player.step, prompt: player.prompt, choice, order, ...dims, scale});
+  const {x, y, ask, notes, size, wide, link, hint} = Ink.layoutQuestion(layout, {step: player.step, prompt: player.prompt, choice, order, ...dims, scale});
   const question = (tag, attrs) => `<${tag} class="sticky" ${attrs}><span class="sr">${esc(player.prompt)}</span>${inkSVG(player.prompt, ask.size, ask.wide, 'currentColor')}`;
   if (!choice) return `${question('button', `id="think" style="left:${x}px;top:${y}px"`)}<span>Think it over, then tap the board</span></button>`;
   const mark = {right: () => '<svg class="tick" viewBox="0 0 100 80"><path pathLength="1" d="M8 44 Q22 56 34 72 Q52 30 94 6"/></svg>',
     wrong: (w, h) => `<svg class="cross" viewBox="0 0 ${w} ${h}"><path pathLength="1" d="M${w * 0.07} ${h * 0.14} Q${w * 0.48} ${h * 0.42} ${w * 0.94} ${h * 0.88}"/><path pathLength="1" d="M${w * 0.92} ${h * 0.1} Q${w * 0.55} ${h * 0.5} ${w * 0.08} ${h * 0.9}"/></svg>`};
-  return `<div class="ask" style="left:${x}px;top:${y}px">${question('div', `style="left:0;top:0;width:${ask.w}px"`)}<span class="before">Take a moment to think</span><span class="after">Which one would you pick?</span></div>`
+  return `<div class="ask" style="left:${x}px;top:${y}px">${question('div', `style="left:0;top:0;width:${ask.w}px"`)}${hint ? '<span class="before">Take a moment to think</span><span class="after">Which one would you pick?</span>' : ''}</div>`
     + notes.map((n, i) => `<button class="sticky pick" data-pick="${n.key}" aria-label="${esc(spoken(choice[n.key]))}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--turn:${i ? 1 : -1.2}deg">${inkSVG(choice[n.key], size, wide, 'currentColor')}${mark[n.key](n.w, n.h)}</button>`).join('')
     + `<button class="show" id="show" style="left:${link.x}px;top:${link.y}px;width:${link.w}px;height:${link.h}px;font-size:${link.size}px">Not sure, show me</button></div>`;
 }
@@ -1016,7 +1038,7 @@ function renderCaption() {
       opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Try ' + segLabel(o.i)]);
       msg = sg.kind === 'rule' ? "That's the core idea. Want to try a harder one?" : opts.length ? 'Great job on a harder one!' : "You've done every problem in this lesson. Well done!";
     }
-    capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(240, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? '<span class="wide">&nbsp;with a new sketch</span>' : ''}</button><button class="pill wide" id="toConcepts">Back to concepts</button></div>`;
+    capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(240, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? '<span class="wide">with a new sketch</span>' : ''}</button><button class="pill wide" id="toConcepts">Back to concepts</button></div>`;
   } else {
     capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div class="sub" id="sub"></div>`;
   }

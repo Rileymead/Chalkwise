@@ -361,6 +361,90 @@ check('on an upright phone the tip is above the board, and the buttons are off t
   }
 });
 
+// A clock the test moves by hand: window.advance(ms) runs the timers and draws one frame. A whole part takes a second.
+const fakeClock = () => {
+  let now = 1000, id = 1;
+  const timers = new Map(), frames = new Map(), add = (f, ms = 0, every, more) => { timers.set(id, {at: now + ms, every, run: () => f(...more)}); return id++; };
+  performance.now = () => now;
+  window.setTimeout = (f, ms, ...more) => add(f, ms, 0, more); window.setInterval = (f, ms, ...more) => add(f, ms, ms, more);
+  window.clearTimeout = window.clearInterval = i => timers.delete(i);
+  window.requestAnimationFrame = f => { frames.set(id, f); return id++; }; window.cancelAnimationFrame = i => frames.delete(i);
+  window.advance = ms => {
+    now += ms;
+    for (const [i, t] of [...timers].filter(([, t]) => t.at <= now).sort((a, b) => a[1].at - b[1].at)) if (timers.has(i)) { if (t.every) t.at += t.every; else timers.delete(i); t.run(); }
+    const run = [...frames.values()]; frames.clear(); run.forEach(f => f(now));
+  };
+};
+// Plays to the end of the part, with frames of 5 to 245 ms like on a busy phone. Returns the frames in which the pen was
+// not at the end of the line it was writing.
+const playStuttering = page => page.evaluate(() => {
+  const $ = s => document.querySelector(s), lost = [];
+  for (let i = 0, seed = 7; i < 30000 && !$('#toConcepts'); i++) {
+    advance(5 + (seed = seed * 16807 % 2147483647) % 240);
+    if ($('.ask.open:not(.picked)')) $('#show').click();
+    const pen = $('#pen'), lines = [...document.querySelectorAll('#strokes path[stroke-dasharray]')].filter(p => p.getAttribute('visibility') === 'visible');
+    if (!lines.length || pen.classList.contains('off') || pen.classList.contains('up')) continue;
+    const [, x, y] = pen.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/).map(Number);
+    for (const p of lines) { const end = p.getPointAtLength(parseFloat(p.getAttribute('stroke-dasharray')) * p.getTotalLength()), gap = Math.hypot(end.x - x, end.y - y); if (gap > 3) lost.push(`${gap.toFixed(0)} away at "${$('#sub')?.textContent.slice(0, 50)}"`); }
+  }
+  for (let i = 0; i < 150; i++) advance(16);
+  return {lost, finished: !!$('#toConcepts')};
+});
+
+for (const lesson of LESSONS) check(`the pen never leaves a line unfinished on a busy phone (${lesson})`, async () => {
+  const {segments} = JSON.parse(readFileSync(new URL(`../../Chalkwise/Content/Lessons/lesson-${lesson}.json`, import.meta.url)));
+  for (const [part, {id}] of segments.entries()) for (const look of [0, 1, 2]) {
+    // Setup
+    const page = await (await browser.newContext({viewport: {width: 750, height: 323}})).newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(fakeClock);
+    await page.addInitScript(([key, look]) => { localStorage.setItem('chalkwise.muted', 'true'); localStorage.setItem('chalkwise.speed', '2'); localStorage.setItem('chalkwise.plays', JSON.stringify({[key]: look})); }, [`${lesson}/${id}`, look]);
+    await page.goto('file://' + new URL('../index.html', import.meta.url).pathname + '#' + lesson);
+
+    // Execute
+    await page.evaluate(part => { for (let i = 0; i < 100; i++) advance(16); document.querySelector(part ? `#tabs [data-seg="${part}"]` : '#go').click(); }, part);
+    const {lost, finished} = await playStuttering(page), seen = await board(page);
+
+    // Test
+    assert.ok(finished, `${id} ends`);
+    assert.deepEqual(lost.slice(0, 3), [], `${id}, look ${look + 1}: the pen is where the line ends`);
+    assert.equal(seen.hidden + seen.partial, 0, `${id}: everything is written`);
+    assert.deepEqual(errors, []);
+
+    // Teardown
+    await page.context().close();
+  }
+});
+
+check('a question survives switching to the chalkboard and turning the phone', async () => {
+  // Setup: wait for the first question with its two choices
+  const page = await open(browser, {viewport: {width: 750, height: 323}, hash: 'inequalities'});
+  await page.click('#go');
+  await page.waitForSelector('.ask.open .pick', {timeout: 60000});
+  const notes = () => page.evaluate(() => [...document.querySelectorAll('.ask.open .pick')].map(n => n.getAttribute('aria-label')).sort());
+  const before = await notes();
+
+  // Execute
+  await page.click('#theme');
+  await page.waitForTimeout(1500);
+  const dark = await notes();
+  await page.setViewportSize({width: 390, height: 844});
+  await page.waitForTimeout(700);
+  const turned = await notes(), seen = await board(page);
+  await page.click('[data-pick=right]');
+  await page.waitForSelector('.ask', {state: 'detached', timeout: 8000});
+
+  // Test
+  assert.equal(before.length, 2);
+  assert.deepEqual([dark, turned], [before, before], 'the same two choices are still there');
+  assert.equal(seen.hidden === seen.total || seen.offBoard > 0, false, 'the writing is back');
+  assert.ok(seen.dark);
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close();
+});
+
 check('a phone on its side has a big board, with everything else beside it', async () => {
   for (const [width, height] of [[750, 323], [667, 310], [844, 390]]) {
     // Setup
