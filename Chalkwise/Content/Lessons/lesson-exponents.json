@@ -20,7 +20,7 @@
               "write": { "math": "2³ = 2 · 2 · 2 = 8", "id": "e" }
             },
             {
-              "say": "But what is 2 to the power of negative 3? We can't multiply something negative 3 times. So let's look for a pattern.",
+              "say": "But what is 2 to the power of negative 3? We can't write down negative 3 twos. So let's look for a pattern.",
               "when": {
                 "write": [["What", "what is"]]
               },
@@ -243,7 +243,7 @@
       "steps": [
         {
           "title": "Why it works",
-          "recap": "Multiply: add the exponents. Divide: subtract them. A power of a power: multiply them. A minus means 1 over, a fraction means a root.",
+          "recap": "Powers of the same number: times means add the exponents, divided by means subtract. A power of a power: multiply. A minus: 1 over. A fraction: a root.",
           "beats": [
             {
               "say": "The rule: when we multiply powers of the same number, we add the exponents. And when we divide, we subtract them.",
@@ -282,9 +282,9 @@
               }
             },
             {
-              "say": "A power of a power is different. 5 squared, three times: that's 3 groups of 2 fives. So here we multiply the exponents.",
+              "say": "A power of a power is different. 5 squared, and all of that cubed: that's 3 groups of 2 fives. So here we multiply the exponents.",
               "when": {
-                "write": [["(5²)", "5 squared"], ["³", "three times"], ["= 5⁶", "we multiply"]],
+                "write": [["(5²)", "5 squared"], ["³", "all of that cubed"], ["= 5⁶", "we multiply"]],
                 "draw2": [[0, "that's 3 groups"], [14, "we multiply"]]
               },
               "write": { "math": "(5²)³ = 5⁶", "id": "mul" },
@@ -626,13 +626,13 @@
         },
         {
           "title": "The 3",
-          "recap": "The 3 below the line means the cube root. 3 · 3 · 3 = 27, so it is 3.",
+          "recap": "The 3 below the line means the cube root. 3 · 3 · 3 = 27, so the root is 3.",
           "pauseBefore": true,
           "prompt": "The 3 is below the line. What does it tell us?",
           "choice": { "right": "Take the cube root", "wrong": "Divide by 3", "why": "27 divided by 3 is 9. But 9 times 9 times 9 is way more than 27." },
           "beats": [
             {
-              "say": "Below the line, it's the cube root. Which number, three times, makes 27? 3 times 3 times 3. So it's 3.",
+              "say": "Below the line, it's the cube root. Which number, multiplied three times, makes 27? 3 times 3 times 3. So it's 3.",
               "when": {
                 "write": [["27¹ᐟ³", "Below the line"], ["= ∛27", "the cube root"], ["= 3", "So it's 3"]],
                 "draw": [[0, "Below the line"], [1, "the cube root"]],
@@ -727,7 +727,7 @@
           "title": "Check",
           "recap": "The exponents 2/3 and −2/3 add up to 0, and 27⁰ = 1. And 9 · 1/9 = 1 fits.",
           "pauseBefore": true,
-          "prompt": "Multiply both versions, with plus and with minus. What has to come out?",
+          "prompt": "Multiply the two powers of 27, the one with plus and the one with minus. What has to come out?",
           "choice": { "right": "1", "wrong": "0", "why": "The exponents add up to 0. But a number to the power of 0 is 1." },
           "beats": [
             {

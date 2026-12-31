@@ -204,7 +204,7 @@
               "doodle": [{"note": "ten", "text": "10 · 10 · 10"}, {"note": "ten", "text": "base 10"}, {"note": "ten", "text": "the calculator key"}]
             },
             {
-              "say": "Exponents are added when we multiply. So a log turns times into plus. And in the same way, it turns divided by into minus.",
+              "say": "Exponents are added when we multiply. So a log turns times into plus. And in the same way, it turns division into subtraction.",
               "when": {
                 "write": [["log₂(4 · 8)", "when we multiply"], ["= log₂ 4", "a log turns"], ["+ log₂ 8", "into plus"]],
                 "draw3": [[0, "when we multiply"], [5, "a log turns"], [9, "into plus"]]
@@ -233,9 +233,9 @@
               }
             },
             {
-              "say": "An exponent inside a log can step out to the front, because it's the same as adding the log five times.",
+              "say": "An exponent inside a log can step out to the front. 2 to the power of 5 is five twos, so we add the log of 2 five times.",
               "when": {
-                "write": [["log 2⁵", "An exponent"], ["= 5 ·", "step out"], ["log 2", "adding the log"]]
+                "write": [["log 2⁵", "An exponent"], ["= 5 ·", "step out"], ["log 2", "add the log"]]
               },
               "write": { "math": "log 2⁵ = 5 · log 2", "id": "pow" }
             },
@@ -469,7 +469,7 @@
           "choice": {
             "right": "Divide both sides by 100",
             "wrong": "Multiply 100 by 2",
-            "why": "The exponent belongs to the 2 alone. So the 100 and the 2 can't be put together to 200."
+            "why": "The exponent belongs to the 2 alone. So we can't multiply the 100 by the 2 to get 200."
           },
           "beats": [
             {
@@ -589,7 +589,7 @@
           "recap": "Plus between logs means times inside: log₂(x(x − 6)) = 4.",
           "pauseBefore": true,
           "prompt": "How do we turn the two logs into one?",
-          "choice": { "right": "Multiply x and x − 6", "wrong": "Add x and x − 6", "why": "Logs are exponents. Adding exponents belongs to multiplying the numbers." },
+          "choice": { "right": "Multiply x and x − 6", "wrong": "Add x and x − 6", "why": "Logs are exponents. And we add exponents when we multiply the numbers." },
           "beats": [
             {
               "say": "Plus between the logs means times inside. So it's one log, with x times x minus 6 in it.",
