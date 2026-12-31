@@ -101,4 +101,6 @@ struct Verification: Codable, Hashable, Sendable {
     let cases: [[String: Double]]
     let reference: String?
     var functions: [String: String]? = nil
+    /// More values of x, written as on the board: "3i". For numbers that a decimal can't hold.
+    var solutions: [String]? = nil
 }

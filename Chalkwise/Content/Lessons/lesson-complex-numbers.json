@@ -1,0 +1,801 @@
+{
+  "id": "complex-numbers",
+  "title": "Complex numbers",
+  "summary": "Meet i, the number whose square is −1, and calculate with it.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Solve x² + 9 = 0",
+      "verify": { "cases": [], "solutions": ["3i", "−3i"] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "We square a number and add 9. Can the result be 0?",
+              "when": {
+                "write": [["x²", "We square"], ["+ 9", "add 9"], ["= 0", "be 0"]]
+              },
+              "write": { "math": "x² + 9 = 0", "id": "p" },
+              "doodle": [{"note": "p", "text": "looks harmless"}, {"note": "p", "text": "hmm, can it?"}, {"note": "p", "text": "a tricky one"}]
+            },
+            {
+              "say": "With the numbers we know, it can't. A square is never below 0, so with 9 added we never get below 9.",
+              "when": {
+                "draw": [[0, "it can't"], [6, "A square"], [7, "never get below 9"]],
+                "draw2": [[0, "A square"], [3, "never below 0"]],
+                "draw3": [[0, "it can"], [27, "A square"], [30, "never below 0"]]
+              },
+              "draw": {
+                "id": "par",
+                "size": [645.6, 233.0],
+                "alt": "The graph of x² + 9 is a U shape. Its lowest point is at 9, so it never reaches the x axis.",
+                "shapes": [
+                  { "arrow": [20, 194.4, 565.6, 194.4], "color": "muted" },
+                  { "arrow": [292.8, 219.0, 292.8, 14], "color": "muted" },
+                  { "line": [106.8, 188.4, 106.8, 200.4], "color": "muted" },
+                  { "label": "−3", "at": [106.8, 219.4], "size": 28, "color": "muted" },
+                  { "line": [478.8, 188.4, 478.8, 200.4], "color": "muted" },
+                  { "label": "3", "at": [478.8, 219.4], "size": 28, "color": "muted" },
+                  {
+                    "curve": [
+                      82.0,
+                      25.8,
+                      112.1,
+                      51.0,
+                      142.2,
+                      72.2,
+                      172.3,
+                      89.6,
+                      202.5,
+                      103.2,
+                      232.6,
+                      112.9,
+                      262.7,
+                      118.7,
+                      292.8,
+                      120.6,
+                      322.9,
+                      118.7,
+                      353.0,
+                      112.9,
+                      383.1,
+                      103.2,
+                      413.3,
+                      89.6,
+                      443.4,
+                      72.2,
+                      473.5,
+                      51.0,
+                      503.6,
+                      25.8
+                    ],
+                    "color": "blue"
+                  },
+                  { "circle": [292.8, 120.6, 9], "color": "green" },
+                  { "circle": [292.8, 120.6, 5], "color": "green" },
+                  { "circle": [292.8, 120.6, 2], "color": "green" },
+                  { "label": "9", "at": [322.8, 142.6], "size": 36, "color": "green" },
+                  { "label": "never 0", "at": [531, 162.4], "size": 34, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "sq",
+                "size": [640, 215],
+                "alt": "3 times 3 is 9, 0 times 0 is 0, and −3 times −3 is 9. A square is never below 0.",
+                "shapes": [
+                  { "label": "3 · 3 = 9", "at": [150, 40], "size": 44, "color": "blue" },
+                  { "label": "0 · 0 = 0", "at": [150, 105], "size": 44, "color": "blue" },
+                  { "label": "(−3) · (−3) = 9", "at": [165, 170], "size": 44, "color": "blue" },
+                  { "poly": [345, 22, 365, 22, 365, 190, 345, 190] },
+                  { "label": "never", "at": [485, 75], "size": 46, "color": "red" },
+                  { "label": "below 0", "at": [485, 130], "size": 46, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "nl",
+                "size": [640, 190],
+                "alt": "A number line. All squares are at 0 or to the right of it. There is none at −9.",
+                "shapes": [
+                  { "arrow": [20, 120, 620, 120], "both": true },
+                  { "line": [45, 110, 45, 130] },
+                  { "line": [75.6, 110, 75.6, 130] },
+                  { "line": [106.1, 110, 106.1, 130] },
+                  { "line": [136.7, 110, 136.7, 130] },
+                  { "line": [167.2, 110, 167.2, 130] },
+                  { "line": [197.8, 110, 197.8, 130] },
+                  { "line": [228.3, 110, 228.3, 130] },
+                  { "line": [258.9, 110, 258.9, 130] },
+                  { "line": [289.4, 110, 289.4, 130] },
+                  { "line": [320, 110, 320, 130] },
+                  { "line": [350.6, 110, 350.6, 130] },
+                  { "line": [381.1, 110, 381.1, 130] },
+                  { "line": [411.7, 110, 411.7, 130] },
+                  { "line": [442.2, 110, 442.2, 130] },
+                  { "line": [472.8, 110, 472.8, 130] },
+                  { "line": [503.3, 110, 503.3, 130] },
+                  { "line": [533.9, 110, 533.9, 130] },
+                  { "line": [564.4, 110, 564.4, 130] },
+                  { "line": [595, 110, 595, 130] },
+                  { "label": "−9", "at": [45, 156], "size": 30 },
+                  { "label": "−6", "at": [136.7, 156], "size": 30 },
+                  { "label": "−3", "at": [228.3, 156], "size": 30 },
+                  { "label": "0", "at": [320, 156], "size": 30 },
+                  { "label": "3", "at": [411.7, 156], "size": 30 },
+                  { "label": "6", "at": [503.3, 156], "size": 30 },
+                  { "label": "9", "at": [595, 156], "size": 30 },
+                  { "circle": [320, 120, 13], "color": "blue" },
+                  { "circle": [320, 120, 9], "color": "blue" },
+                  { "circle": [320, 120, 5], "color": "blue" },
+                  { "circle": [320, 120, 2], "color": "blue" },
+                  { "arrow": [336, 117, 629, 117], "color": "blue" },
+                  { "label": "squares are here", "at": [463.6, 70], "size": 34, "color": "blue" },
+                  { "label": "none here", "at": [161.1, 70], "size": 34, "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Move the 9",
+          "recap": "Subtract 9 on both sides: x² = −9.",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 9 from both sides",
+            "wrong": "Take the root of both sides",
+            "why": "There's still a 9 next to x². First x² has to be alone, and then a root helps."
+          },
+          "beats": [
+            {
+              "say": "Let's go on anyway. We take 9 away from both sides, so x² is negative 9.",
+              "when": {
+                "write": [["x²", "so x²"], ["= −9", "is negative 9"]]
+              },
+              "write": { "math": "x² = −9", "id": "m" }
+            }
+          ]
+        },
+        {
+          "title": "A new number",
+          "recap": "Someone simply invented a number whose square is −1. It is called i.",
+          "pauseBefore": true,
+          "prompt": "Is there a real number whose square is −9?",
+          "choice": { "right": "No, squares are never negative", "wrong": "Yes, −3", "why": "Negative 3 times negative 3 is plus 9. Two minus signs make a plus." },
+          "beats": [
+            {
+              "say": "No real number can do that. So mathematicians invented a new one. They called it i, and its square is negative 1.",
+              "when": {
+                "write": [["i²", "called it i"], ["= −1", "is negative 1"]]
+              },
+              "write": { "math": "i² = −1", "id": "i" },
+              "doodle": [{"note": "i", "text": "i for imaginary"}, {"note": "i", "text": "brand new!"}, {"note": "i", "text": "the only new rule"}]
+            }
+          ]
+        },
+        {
+          "title": "Take the root",
+          "recap": "−9 = 9 · (−1). The root of 9 is 3, and the root of −1 is i. So √(−9) = 3i.",
+          "pauseBefore": true,
+          "prompt": "So what's the square root of −9?",
+          "choice": { "right": "3i", "wrong": "9i", "why": "9i times 9i would be 81 times negative 1. The 9 still gets its normal root." },
+          "beats": [
+            {
+              "say": "Negative 9 is 9 times negative 1. The root of 9 is 3, and the root of negative 1 is i. That makes 3i.",
+              "when": {
+                "write": [["√−9", "Negative 9"], ["= √9", "The root of 9"], ["· √−1", "the root of negative 1"], ["= 3i", "That makes"]]
+              },
+              "write": { "math": "√{−9} = √9 · √{−1} = 3i", "id": "r" }
+            }
+          ]
+        },
+        {
+          "title": "Both solutions",
+          "recap": "Both 3i and −3i give −9 when we square them. So there are two solutions.",
+          "pauseBefore": true,
+          "prompt": "How many solutions are there?",
+          "choice": { "right": "Two: 3i and −3i", "wrong": "One: 3i", "why": "If we square negative 3i, we also get negative 9. The minus sign disappears." },
+          "beats": [
+            {
+              "say": "As always with a square, plus and minus both work. So x is 3i, or x is negative 3i.",
+              "when": {
+                "write": [["x = 3i", "So x is 3i"], ["or", "or x is"]],
+                "draw2": [[0, "As always"], [6, "So x is 3i"], [10, "or x is"]],
+                "draw3": [[0, "As always"], [6, "So x is 3i"], [10, "or x is"]]
+              },
+              "write": { "answer": "x = 3i or x = −3i", "id": "ans" },
+              "draw2": {
+                "id": "pl",
+                "size": [620, 253],
+                "alt": "Real numbers go left and right. The number 3i is 3 up from 0, and −3i is 3 down.",
+                "shapes": [
+                  { "arrow": [30, 126.5, 580, 126.5], "color": "muted" },
+                  { "arrow": [305, 239, 305, 14], "color": "muted" },
+                  { "line": [140, 120.5, 140, 132.5], "color": "muted" },
+                  { "label": "−3", "at": [140, 151.5], "size": 28, "color": "muted" },
+                  { "line": [470, 120.5, 470, 132.5], "color": "muted" },
+                  { "label": "3", "at": [470, 151.5], "size": 28, "color": "muted" },
+                  { "circle": [305, 51.5, 9], "color": "green" },
+                  { "circle": [305, 51.5, 5], "color": "green" },
+                  { "circle": [305, 51.5, 2], "color": "green" },
+                  { "label": "3i", "at": [347, 51.5], "size": 38, "color": "green" },
+                  { "circle": [305, 201.5, 9], "color": "green" },
+                  { "circle": [305, 201.5, 5], "color": "green" },
+                  { "circle": [305, 201.5, 2], "color": "green" },
+                  { "label": "−3i", "at": [353, 201.5], "size": 38, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "pl3",
+                "size": [620, 253],
+                "alt": "Real numbers go left and right, imaginary ones up and down: 3i is above 0, and −3i is below it.",
+                "shapes": [
+                  { "arrow": [30, 126.5, 580, 126.5], "color": "muted" },
+                  { "arrow": [305, 239, 305, 14], "color": "muted" },
+                  { "line": [140, 120.5, 140, 132.5], "color": "muted" },
+                  { "label": "−3", "at": [140, 151.5], "size": 28, "color": "muted" },
+                  { "line": [470, 120.5, 470, 132.5], "color": "muted" },
+                  { "label": "3", "at": [470, 151.5], "size": 28, "color": "muted" },
+                  { "circle": [305, 51.5, 9], "color": "green" },
+                  { "circle": [305, 51.5, 5], "color": "green" },
+                  { "circle": [305, 51.5, 2], "color": "green" },
+                  { "label": "3i", "at": [347, 51.5], "size": 38, "color": "green" },
+                  { "circle": [305, 201.5, 9], "color": "green" },
+                  { "circle": [305, 201.5, 5], "color": "green" },
+                  { "circle": [305, 201.5, 2], "color": "green" },
+                  { "label": "−3i", "at": [353, 201.5], "size": 38, "color": "green" },
+                  { "label": "real", "at": [525, 98.5], "size": 30, "color": "muted" },
+                  { "label": "imaginary", "at": [195, 49.5], "size": 30, "color": "muted" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "(3i)² = 9i² = −9, and −9 + 9 = 0. With −3i it is the same.",
+          "pauseBefore": true,
+          "prompt": "How could we check the 3i?",
+          "choice": { "right": "Put 3i in for x", "wrong": "Put 3 in for x", "why": "3 squared plus 9 is 18, not 0. The i is part of the solution." },
+          "beats": [
+            {
+              "say": "3i squared is 9 times i squared, so 9 times negative 1. And with plus 9, that's 0.",
+              "when": {
+                "write": [["(3i)²", "3i squared"], ["= 9", "so 9 times"], ["+ 9 =", "with plus 9"], ["= 0", "that's 0"]],
+                "mark": "that's 0"
+              },
+              "write": { "math": "(3i)² + 9 = 9 · (−1) + 9 = 0", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: i² = −1",
+      "verify": { "cases": [{}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "i² = −1. A number like 3 + 2i has a real part, 3, and an imaginary part, 2. Calculate as usual, and swap every i² for −1.",
+          "beats": [
+            {
+              "say": "The rule: i squared is negative 1. So the root of a negative number is just a normal root, times i.",
+              "when": {
+                "write": [["i²", "i squared"], ["√", "the root of"]]
+              },
+              "write": { "rule": "i² = −1      √{−9} = 3i", "id": "r" },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "that's all that's new"}, {"bang": "r"}]
+            },
+            {
+              "say": "Put a real number and an imaginary one together, and you get a complex number, like 3 plus 2i. 3 is the real part, and 2 is the imaginary part.",
+              "when": {
+                "write": [["3", "like 3"], ["+ 2i", "plus 2i"], ["real", "is the real"], ["imaginary", "is the imaginary"]],
+                "draw2": [[0, "like 3"], [4, "is the real"], [5, "is the imaginary"]],
+                "draw3": [[0, "a complex number"], [14, "like 3"], [18, "is the real"], [20, "is the imaginary"]]
+              },
+              "write": { "text": "3 + 2i      real part 3, imaginary part 2", "id": "z" },
+              "draw2": {
+                "id": "cards",
+                "size": [640, 190],
+                "alt": "Two cards: 3 is the real part, and 2i is the imaginary part.",
+                "shapes": [
+                  { "rect": [95, 20, 150, 95], "color": "blue" },
+                  { "label": "3", "at": [170, 68], "size": 56, "color": "blue" },
+                  { "label": "+", "at": [320, 68], "size": 56 },
+                  { "rect": [395, 20, 150, 95], "color": "red" },
+                  { "label": "real part", "at": [170, 155], "size": 36, "color": "blue" },
+                  { "label": "2i", "at": [470, 68], "size": 56, "color": "red" },
+                  { "label": "imaginary part", "at": [470, 155], "size": 36, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "pl",
+                "size": [608, 248.8],
+                "alt": "The number 3 + 2i as a point: 3 to the right and 2 up.",
+                "shapes": [
+                  { "arrow": [30, 167.6, 558, 167.6], "color": "muted" },
+                  { "arrow": [158, 234.8, 158, 14], "color": "muted" },
+                  { "line": [238, 161.6, 238, 173.6], "color": "muted" },
+                  { "label": "1", "at": [238, 192.6], "size": 28, "color": "muted" },
+                  { "line": [318, 161.6, 318, 173.6], "color": "muted" },
+                  { "label": "2", "at": [318, 192.6], "size": 28, "color": "muted" },
+                  { "line": [398, 161.6, 398, 173.6], "color": "muted" },
+                  { "label": "3", "at": [398, 192.6], "size": 28, "color": "muted" },
+                  { "line": [478, 161.6, 478, 173.6], "color": "muted" },
+                  { "label": "4", "at": [478, 192.6], "size": 28, "color": "muted" },
+                  { "line": [152, 119.6, 164, 119.6], "color": "muted" },
+                  { "label": "i", "at": [124, 119.6], "size": 28, "color": "muted" },
+                  { "line": [152, 71.6, 164, 71.6], "color": "muted" },
+                  { "label": "2i", "at": [124, 71.6], "size": 28, "color": "muted" },
+                  { "circle": [398, 71.6, 9], "color": "green" },
+                  { "circle": [398, 71.6, 5], "color": "green" },
+                  { "circle": [398, 71.6, 2], "color": "green" },
+                  { "label": "3 + 2i", "at": [470, 57.6], "size": 38, "color": "green" },
+                  { "line": [158, 162.6, 398, 162.6], "color": "blue" },
+                  { "label": "real", "at": [278, 139.6], "size": 30, "color": "blue" },
+                  { "line": [398, 167.6, 398, 81.6], "color": "red", "dashed": true },
+                  { "label": "imaginary", "at": [474, 123.6], "size": 30, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "To add them, we add the real parts, and then the imaginary parts. It works like numbers and x: they don't mix.",
+              "when": {
+                "write": [["(3", "To add them"], ["= 4", "the real parts"], ["− 2i", "the imaginary parts"]]
+              },
+              "write": { "math": "(3 + 2i) + (1 − 4i) = 4 − 2i", "id": "add" },
+              "doodle": [{"note": "add", "text": "real with real"}, {"note": "add", "text": "3 + 1, 2 − 4"}, {"note": "add", "text": "like 3 + 2x"}]
+            },
+            {
+              "say": "And here's something nice. Keep multiplying by i, and you go around in a circle: i, negative 1, negative i, and 1.",
+              "when": {
+                "write": [["i, then", "a circle"], ["−1", "negative 1"], ["−i", "negative i"], ["1, and", "and 1"]],
+                "draw": [[0, "Keep multiplying"], [2, "a circle"], [4, "negative 1"], [6, "negative i"], [8, "and 1"]]
+              },
+              "write": { "note": "i, then −1, then −i, then 1, and around again", "id": "pow" },
+              "draw": {
+                "id": "turn",
+                "size": [640, 270],
+                "alt": "A circle with 1 on the right, i at the top, −1 on the left and −i at the bottom. Each time we multiply by i, it is a quarter turn.",
+                "shapes": [
+                  { "arrow": [150, 135, 450, 135], "color": "muted" },
+                  { "arrow": [300, 260, 300, 8], "color": "muted" },
+                  { "curve": [381.6, 126.4, 377.5, 108.3, 369.5, 91.5, 358.0, 77.0, 343.5, 65.5, 326.7, 57.5, 308.6, 53.4], "color": "blue" },
+                  { "label": "i", "at": [324, 33], "size": 40, "color": "green" },
+                  { "curve": [291.4, 53.4, 273.3, 57.5, 256.5, 65.5, 242.0, 77.0, 230.5, 91.5, 222.5, 108.3, 218.4, 126.4], "color": "blue" },
+                  { "label": "−1", "at": [184, 109], "size": 40, "color": "green" },
+                  { "curve": [218.4, 143.6, 222.5, 161.7, 230.5, 178.5, 242.0, 193.0, 256.5, 204.5, 273.3, 212.5, 291.4, 216.6], "color": "blue" },
+                  { "label": "−i", "at": [330, 239], "size": 40, "color": "green" },
+                  { "curve": [308.6, 216.6, 326.7, 212.5, 343.5, 204.5, 358.0, 193.0, 369.5, 178.5, 377.5, 161.7, 381.6, 143.6], "color": "blue" },
+                  { "label": "1", "at": [408, 109], "size": 40, "color": "green" },
+                  { "label": "times i: a quarter turn", "at": [500, 235], "size": 28, "color": "blue" }
+                ]
+              },
+              "doodle": [{"smile": "pow"}, {"wave": "pow"}, {"star": "pow"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multiply",
+      "kind": "challenge",
+      "title": "Multiply (2 + 3i)(4 − i)",
+      "verify": { "cases": [{}], "reference": "11 + 10i" },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Two complex numbers, multiplied. It works just like with x.",
+              "write": { "math": "(2 + 3i)(4 − i)", "id": "p" },
+              "doodle": [{"note": "p", "text": "like (2 + 3x)(4 − x)"}, {"note": "p", "text": "no panic"}, {"note": "p", "text": "everything times everything"}]
+            },
+            {
+              "say": "Each part on the left meets each part on the right. So there will be four products.",
+              "when": {
+                "draw": [[0, "Each part"], [3, "on the left"], [5, "on the right"]],
+                "draw2": [[0, "Each part"], [2, "meets each"], [4, "So there will"]],
+                "draw3": "Each part"
+              },
+              "draw": {
+                "id": "area",
+                "size": [640, 235],
+                "alt": "A multiplication box with 4 and −i along the top, and 2 and 3i down the side.",
+                "shapes": [
+                  { "rect": [170, 55, 380, 164] },
+                  { "line": [360, 55, 360, 219] },
+                  { "line": [170, 137, 550, 137] },
+                  { "label": "2", "at": [130, 96], "size": 42, "color": "blue" },
+                  { "label": "3i", "at": [126, 178], "size": 42, "color": "blue" },
+                  { "label": "4", "at": [265, 24], "size": 42, "color": "red" },
+                  { "label": "−i", "at": [455, 24], "size": 42, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "arcs",
+                "size": [640, 215],
+                "alt": "Arrows lead from 2 to 4 and to −i, and from 3i to 4 and to −i.",
+                "shapes": [
+                  { "label": "2 + 3i", "at": [160, 108], "size": 58, "color": "blue" },
+                  { "label": "4 − i", "at": [470, 108], "size": 58, "color": "red" },
+                  { "arrow": [95, 72, 250, 14, 405, 68], "color": "green" },
+                  { "arrow": [95, 72, 310, 4, 525, 68], "color": "green" },
+                  { "arrow": [215, 146, 310, 192, 410, 150], "color": "green" },
+                  { "arrow": [215, 146, 370, 208, 528, 150], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "pl",
+                "size": [647.6, 260.8],
+                "alt": "Two points: 2 + 3i, and 4 − i.",
+                "shapes": [
+                  { "arrow": [40, 213.5, 607.6, 213.5], "color": "muted" },
+                  { "arrow": [74.4, 246.8, 74.4, 14], "color": "muted" },
+                  { "line": [547.4, 207.5, 547.4, 219.5], "color": "muted" },
+                  { "label": "11", "at": [547.4, 238.5], "size": 28, "color": "muted" },
+                  { "circle": [160.4, 161, 9], "color": "blue" },
+                  { "circle": [160.4, 161, 5], "color": "blue" },
+                  { "circle": [160.4, 161, 2], "color": "blue" },
+                  { "label": "2 + 3i", "at": [158.4, 133], "size": 38, "color": "blue" },
+                  { "circle": [246.4, 231, 9], "color": "red" },
+                  { "circle": [246.4, 231, 5], "color": "red" },
+                  { "circle": [246.4, 231, 2], "color": "red" },
+                  { "label": "4 − i", "at": [314.4, 235], "size": 38, "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Multiply out",
+          "recap": "2(4 − i) = 8 − 2i, and 3i(4 − i) = 12i − 3i².",
+          "pauseBefore": true,
+          "prompt": "First the 2, times both parts of the second number. What do we get?",
+          "choice": { "right": "8 − 2i", "wrong": "8 − i", "why": "The 2 multiplies both parts in the brackets, not just the first one." },
+          "beats": [
+            {
+              "say": "2 times 4 is 8, and 2 times negative i is negative 2i.",
+              "when": {
+                "write": [["2(4", "2 times 4"], ["= 8", "is 8"], ["− 2i", "is negative 2i"]],
+                "draw": [[0, "is 8"], [1, "is negative 2i"]]
+              },
+              "write": { "math": "2(4 − i) = 8 − 2i", "id": "a" },
+              "draw": {
+                "into": "area",
+                "alt": "The first row: 8 and −2i.",
+                "shapes": [{"label": "8", "at": [265, 96], "size": 42}, {"label": "−2i", "at": [455, 96], "size": 42}]
+              }
+            },
+            {
+              "say": "3i times 4 is 12i, and 3i times negative i is negative 3 i squared.",
+              "when": {
+                "write": [["3i(4", "3i times 4"], ["= 12i", "is 12i"], ["− 3i²", "is negative 3"]],
+                "draw": [[0, "is 12i"], [1, "is negative 3"]]
+              },
+              "write": { "math": "3i(4 − i) = 12i − 3i²", "id": "b" },
+              "draw": {
+                "into": "area",
+                "alt": "The second row: 12i and −3i².",
+                "shapes": [{"label": "12i", "at": [265, 178], "size": 42}, {"label": "−3i²", "at": [455, 178], "size": 42}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Swap the i²",
+          "recap": "i² is −1, so −3i² = −3 · (−1) = 3. An ordinary number!",
+          "pauseBefore": true,
+          "prompt": "What happens to the −3i²?",
+          "choice": {
+            "right": "It turns into +3",
+            "wrong": "It turns into −3",
+            "why": "i squared is negative 1. So negative 3 times negative 1, and two minus signs make a plus."
+          },
+          "beats": [
+            {
+              "say": "i squared is negative 1. So we get negative 3 times negative 1, and that's plus 3.",
+              "when": {
+                "write": [["−3i²", "i squared"], ["= −3 · (−1)", "negative 3 times"], ["= 3", "that's plus 3"]],
+                "draw": "that's plus 3"
+              },
+              "write": { "math": "−3i² = −3 · (−1) = 3", "id": "s" },
+              "draw": {
+                "into": "area",
+                "alt": "−3i² is the same as plus 3.",
+                "shapes": [{"label": "= 3", "at": [592, 178], "size": 42, "color": "green"}]
+              },
+              "doodle": [{"note": "s", "text": "the i is gone!"}, {"note": "s", "text": "minus minus: plus"}, {"note": "s", "text": "here is the trick"}]
+            }
+          ]
+        },
+        {
+          "title": "Collect",
+          "recap": "Real: 8 + 3 = 11. Imaginary: −2i + 12i = 10i.",
+          "pauseBefore": true,
+          "prompt": "How do we put the four pieces together?",
+          "choice": {
+            "right": "Real with real, i with i",
+            "wrong": "Add all four numbers",
+            "why": "8 and 12i are different kinds of numbers, like 8 and 12x. They don't mix."
+          },
+          "beats": [
+            {
+              "say": "The real parts are 8 and 3. The imaginary parts are negative 2i and 12i.",
+              "when": {
+                "write": [["8 + 3", "are 8"], ["− 2i", "are negative 2i"], ["+ 12i", "and 12i"]]
+              },
+              "write": { "math": "8 + 3 − 2i + 12i", "id": "c" }
+            },
+            {
+              "say": "Together that's 11 plus 10i.",
+              "when": {
+                "write": [["(2", "Together"], ["= 11", "that's 11"], ["+ 10i", "plus 10i"]],
+                "draw3": "that's 11"
+              },
+              "write": { "answer": "(2 + 3i)(4 − i) = 11 + 10i", "id": "ans" },
+              "draw3": {
+                "into": "pl",
+                "alt": "The product is far out, at 11 + 10i.",
+                "shapes": [
+                  { "circle": [547.4, 38.5, 9], "color": "green" },
+                  { "circle": [547.4, 38.5, 5], "color": "green" },
+                  { "circle": [547.4, 38.5, 2], "color": "green" },
+                  { "label": "11 + 10i", "at": [452.4, 40.5], "size": 38, "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "Distance from 0, squared: 2² + 3² = 13 and 4² + 1² = 17. Multiplied, 221, and 11² + 10² is 221 too.",
+          "pauseBefore": true,
+          "prompt": "Let's check with distances. What is the distance from 0 to 2 + 3i, squared?",
+          "choice": { "right": "2² + 3²", "wrong": "2² − 3²", "why": "A distance comes from Pythagoras, and there we add the two squares." },
+          "beats": [
+            {
+              "say": "For 2 plus 3i, that's 4 plus 9, so 13. For 4 minus i, it's 16 plus 1, so 17. And 13 times 17 is 221.",
+              "when": {
+                "write": [["(2²", "For 2 plus"], ["(4²", "For 4 minus"], ["= 13", "And 13"], ["· 17", "times 17"], ["= 221", "is 221"]]
+              },
+              "write": { "math": "(2² + 3²)(4² + 1²) = 13 · 17 = 221", "id": "k1" }
+            },
+            {
+              "say": "When we multiply two numbers, these have to multiply as well. For our result it's 121 plus 100, so 221. It fits.",
+              "when": {
+                "write": [["11²", "our result"], ["= 121", "it's 121"], ["+ 100", "plus 100"], ["= 221", "so 221"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "11² + 10² = 121 + 100 = 221", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quadratic",
+      "kind": "challenge",
+      "title": "Solve x² − 4x + 13 = 0",
+      "verify": { "cases": [], "solutions": ["2 + 3i", "2 − 3i"] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "A quadratic equation. It doesn't factor nicely, so we take the quadratic formula.",
+              "when": { "draw": [[0, "A quadratic"], [4, "doesn't factor"]] },
+              "write": { "math": "x² − 4x + 13 = 0", "id": "p" },
+              "draw": {
+                "id": "par",
+                "size": [582.8, 241.2],
+                "alt": "The graph is a U shape with its lowest point at 2 across and 9 up. It never reaches the x axis.",
+                "shapes": [
+                  { "arrow": [20, 202.6, 552.8, 202.6], "color": "muted" },
+                  { "arrow": [135.2, 227.2, 135.2, 14], "color": "muted" },
+                  { "line": [279.2, 196.6, 279.2, 208.6], "color": "muted" },
+                  { "label": "2", "at": [279.2, 227.6], "size": 28, "color": "muted" },
+                  {
+                    "curve": [
+                      59.6,
+                      52.5,
+                      91.0,
+                      72.8,
+                      122.3,
+                      89.9,
+                      153.7,
+                      103.9,
+                      185.1,
+                      114.8,
+                      216.5,
+                      122.6,
+                      247.8,
+                      127.2,
+                      279.2,
+                      128.8,
+                      310.6,
+                      127.2,
+                      341.9,
+                      122.6,
+                      373.3,
+                      114.8,
+                      404.7,
+                      103.9,
+                      436.1,
+                      89.9,
+                      467.4,
+                      72.8,
+                      498.8,
+                      52.5
+                    ],
+                    "color": "blue"
+                  },
+                  { "circle": [279.2, 128.8, 9], "color": "green" },
+                  { "circle": [279.2, 128.8, 5], "color": "green" },
+                  { "circle": [279.2, 128.8, 2], "color": "green" },
+                  { "label": "it never comes down to 0", "at": [394.4, 168.2], "size": 30, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "p", "text": "formula time"}, {"note": "p", "text": "a, b, c?"}, {"note": "p", "text": "no factors here"}]
+            },
+            {
+              "say": "a is 1, b is negative 4, and c is 13.",
+              "when": {
+                "write": [["a", "a is 1"], ["b", "b is"], ["c", "c is"]]
+              },
+              "write": { "text": "a = 1, b = −4, c = 13", "id": "abc" }
+            }
+          ]
+        },
+        {
+          "title": "Under the root",
+          "recap": "b² − 4ac = 16 − 52 = −36. Below 0, so there is no real solution.",
+          "pauseBefore": true,
+          "prompt": "What do we get under the root?",
+          "choice": { "right": "16 − 52", "wrong": "16 + 52", "why": "c is positive here, so there's no second minus sign. We take 52 away." },
+          "beats": [
+            {
+              "say": "Negative 4 squared is 16. 4 times 1 times 13 is 52. And 16 minus 52 is negative 36.",
+              "when": {
+                "write": [["(−4)²", "Negative 4 squared"], ["− 4 · 1", "4 times 1"], ["= 16", "And 16"], ["− 52", "minus 52"], ["= −36", "is negative 36"]]
+              },
+              "write": { "math": "(−4)² − 4 · 1 · 13 = 16 − 52 = −36", "id": "d" },
+              "doodle": [{"note": "d", "text": "below 0!"}, {"note": "d", "text": "uh-oh..."}, {"note": "d", "text": "no real solution"}]
+            }
+          ]
+        },
+        {
+          "title": "Take the root",
+          "recap": "√(−36) = 6i, because 36 has the root 6, and −1 has the root i.",
+          "pauseBefore": true,
+          "prompt": "There's a negative number under the root. What now?",
+          "choice": { "right": "Go on, with i", "wrong": "Stop, no solution", "why": "There's no real solution, that's true. But with i we can take this root." },
+          "beats": [
+            {
+              "say": "The root of 36 is 6, so the root of negative 36 is 6i.",
+              "when": {
+                "write": [["√−36", "the root of negative 36"], ["= 6i", "is 6i"]]
+              },
+              "write": { "math": "√{−36} = 6i", "id": "r" }
+            },
+            {
+              "say": "Now the whole formula. The opposite of negative 4 is 4, then plus or minus 6i, all over 2.",
+              "when": {
+                "write": [["x = 4", "is 4"], ["± 6i", "plus or minus"], ["/", "all over 2"]]
+              },
+              "write": { "math": "x = {4 ± 6i}/{2}", "id": "x1" }
+            }
+          ]
+        },
+        {
+          "title": "Divide by 2",
+          "recap": "4 ÷ 2 = 2 and 6i ÷ 2 = 3i, so x = 2 ± 3i.",
+          "pauseBefore": true,
+          "prompt": "What does the 2 below the line divide?",
+          "choice": { "right": "Divide both parts by 2", "wrong": "Divide only the 6i by 2", "why": "The line goes under the whole top. So the 4 gets divided as well." },
+          "beats": [
+            {
+              "say": "Half of 4 is 2, and half of 6i is 3i. So there are two solutions: 2 plus 3i, and 2 minus 3i.",
+              "when": {
+                "write": [["x = 2", "is 2"], ["± 3i", "is 3i"]],
+                "draw2": [[0, "Half of 4"], [6, "2 plus 3i"], [10, "2 minus 3i"]],
+                "draw3": [[0, "2 plus 3i"], [3, "2 minus 3i"]]
+              },
+              "write": { "answer": "x = 2 ± 3i", "id": "ans" },
+              "draw2": {
+                "id": "pl",
+                "size": [627.2, 253],
+                "alt": "Two points: 2 + 3i above the real axis, and 2 − 3i below it.",
+                "shapes": [
+                  { "arrow": [30, 126.5, 577.2, 126.5], "color": "muted" },
+                  { "arrow": [202.8, 239, 202.8, 14], "color": "muted" },
+                  { "line": [196.8, 51.5, 208.8, 51.5], "color": "muted" },
+                  { "label": "3i", "at": [168.8, 51.5], "size": 28, "color": "muted" },
+                  { "line": [196.8, 201.5, 208.8, 201.5], "color": "muted" },
+                  { "label": "−3i", "at": [168.8, 201.5], "size": 28, "color": "muted" },
+                  { "circle": [346.8, 51.5, 9], "color": "green" },
+                  { "circle": [346.8, 51.5, 5], "color": "green" },
+                  { "circle": [346.8, 51.5, 2], "color": "green" },
+                  { "label": "2 + 3i", "at": [424.8, 53.5], "size": 38, "color": "green" },
+                  { "circle": [346.8, 201.5, 9], "color": "green" },
+                  { "circle": [346.8, 201.5, 5], "color": "green" },
+                  { "circle": [346.8, 201.5, 2], "color": "green" },
+                  { "label": "2 − 3i", "at": [424.8, 199.5], "size": 38, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "pair",
+                "size": [640, 200],
+                "alt": "Two cards: 2 + 3i and 2 − 3i.",
+                "shapes": [
+                  { "rect": [40, 25, 230, 95], "color": "green" },
+                  { "label": "2 + 3i", "at": [155, 72], "size": 52, "color": "green" },
+                  { "line": [320, 15, 320, 130], "color": "muted", "dashed": true },
+                  { "rect": [370, 25, 230, 95], "color": "green" },
+                  { "label": "2 − 3i", "at": [485, 72], "size": 52, "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "They're like mirror images: the same real part, and opposite imaginary parts. That always happens here.",
+              "when": {
+                "write": "mirror images",
+                "draw2": [[0, "mirror images"]],
+                "draw3": "mirror images"
+              },
+              "write": { "note": "A pair, like mirror images", "id": "pair" },
+              "draw2": {
+                "into": "pl",
+                "alt": "One is the mirror image of the other.",
+                "shapes": [
+                  { "arrow": [346.8, 66.5, 346.8, 186.5], "color": "red", "both": true, "dashed": true },
+                  { "label": "mirror", "at": [408.8, 100.5], "size": 30, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "pair",
+                "alt": "They are mirror images of each other.",
+                "shapes": [{"arrow": [155, 140, 320, 178, 485, 140], "color": "red", "both": true}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check both at once",
+          "recap": "(2 + 3i)(2 − 3i) = 4 + 9 = 13, the last number of the equation.",
+          "pauseBefore": true,
+          "prompt": "If both are right, what do they multiply to?",
+          "choice": { "right": "13, the last number", "wrong": "−4, the middle number", "why": "Negative 4 has to do with adding: the two solutions add up to 4." },
+          "beats": [
+            {
+              "say": "The middle terms cancel, so we have 4 minus 9 i squared. That's 4 plus 9.",
+              "when": {
+                "write": [["(2 + 3i)", "The middle terms"], ["= 4 − 9i²", "4 minus 9"], ["= 4 + 9", "That's 4"]]
+              },
+              "write": { "math": "(2 + 3i)(2 − 3i) = 4 − 9i² = 4 + 9", "id": "mul" }
+            },
+            {
+              "say": "And 4 plus 9 is 13. Both solutions fit.",
+              "when": {
+                "write": [["4 + 9", "4 plus 9"], ["= 13", "is 13"]],
+                "mark": "fit"
+              },
+              "write": { "math": "4 + 9 = 13", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

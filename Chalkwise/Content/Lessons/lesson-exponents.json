@@ -1,0 +1,755 @@
+{
+  "id": "exponents",
+  "title": "Exponents and roots",
+  "summary": "What an exponent means when it is 0, negative or a fraction.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "What is 2⁻³?",
+      "verify": { "cases": [{}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "2 cubed is easy. It's 2 times 2 times 2, so 8.",
+              "when": {
+                "write": [["2³", "2 cubed"], ["= 2", "It's 2"], ["= 8", "so 8"]]
+              },
+              "write": { "math": "2³ = 2 · 2 · 2 = 8", "id": "e" }
+            },
+            {
+              "say": "But what is 2 to the power of negative 3? We can't multiply something negative 3 times. So let's look for a pattern.",
+              "when": {
+                "write": [["What", "what is"]]
+              },
+              "write": { "text": "What is 2⁻³?", "id": "p" },
+              "doodle": [{"note": "p", "text": "strange..."}, {"note": "p", "text": "a minus up there?"}, {"note": "p", "text": "what could it mean?"}]
+            }
+          ]
+        },
+        {
+          "title": "Find the pattern",
+          "recap": "8, 4, 2: each time the exponent goes down by 1, the result is cut in half.",
+          "pauseBefore": true,
+          "prompt": "Take 8, then 4, then 2. What happens each time the exponent goes down by 1?",
+          "choice": { "right": "It gets cut in half", "wrong": "It gets 2 smaller", "why": "From 8 to 4 it got 4 smaller, not 2. But half works every time." },
+          "beats": [
+            {
+              "say": "2 cubed is 8, 2 squared is 4, and 2 to the power of 1 is just 2. One less in the exponent, and the result is cut in half.",
+              "when": {
+                "write": [["2² = 4", "2 squared is 4"], ["2¹ = 2", "is just 2"]],
+                "draw": [[0, "2 cubed is 8"], [3, "2 squared"], [6, "2 to the power"]],
+                "draw2": [[0, "2 cubed is 8"], [2, "2 squared"], [4, "2 to the power"], [6, "cut in half"]]
+              },
+              "write": { "math": "2² = 4, 2¹ = 2", "id": "pat" },
+              "draw": {
+                "id": "bars",
+                "size": [640, 250],
+                "alt": "Bars for 8, 4 and 2. Each one is half as tall as the one before. Below them are the exponents 3, 2 and 1.",
+                "shapes": [
+                  { "rect": [30, 37, 62, 168], "color": "blue" },
+                  { "label": "8", "at": [61, 13], "size": 36, "color": "blue" },
+                  { "label": "2³", "at": [61, 232], "size": 36, "color": "muted" },
+                  { "rect": [114, 121, 62, 84], "color": "blue" },
+                  { "label": "4", "at": [145, 97], "size": 36, "color": "blue" },
+                  { "label": "2²", "at": [145, 232], "size": 36, "color": "muted" },
+                  { "rect": [198, 163, 62, 42], "color": "blue" },
+                  { "label": "2", "at": [229, 139], "size": 36, "color": "blue" },
+                  { "label": "2¹", "at": [229, 232], "size": 36, "color": "muted" }
+                ]
+              },
+              "draw2": {
+                "id": "table",
+                "size": [640, 240],
+                "alt": "A table. Under the exponents 3, 2 and 1 there are the results 8, 4 and 2, always half of the one before.",
+                "shapes": [
+                  { "label": "3", "at": [60, 40], "size": 40, "color": "muted" },
+                  { "label": "8", "at": [60, 150], "size": 44 },
+                  { "label": "2", "at": [147, 40], "size": 40, "color": "muted" },
+                  { "label": "4", "at": [147, 150], "size": 44 },
+                  { "label": "1", "at": [234, 40], "size": 40, "color": "muted" },
+                  { "label": "2", "at": [234, 150], "size": 44 },
+                  { "arrow": [72, 196, 103, 219, 137, 196], "color": "red" },
+                  { "arrow": [159, 196, 190, 219, 224, 196], "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Exponent 0",
+          "recap": "Half of 2 is 1, so 2⁰ = 1.",
+          "pauseBefore": true,
+          "prompt": "One more step down. What is 2⁰?",
+          "choice": { "right": "1", "wrong": "0", "why": "Half of 2 is 1. We're cutting in half, not counting down, so we don't land on 0." },
+          "beats": [
+            {
+              "say": "Half of 2 is 1. So 2 to the power of 0 is 1. And it's the same for every number except 0.",
+              "when": {
+                "write": [["2⁰", "2 to the power"], ["= 1", "is 1. And"]],
+                "draw": "Half of 2",
+                "draw2": "Half of 2",
+                "draw3": "is 1. And"
+              },
+              "write": { "math": "2⁰ = 1", "id": "zero" },
+              "draw": {
+                "into": "bars",
+                "alt": "The next bar is 1, for the exponent 0.",
+                "shapes": [
+                  { "rect": [282, 184, 62, 21], "color": "green" },
+                  { "label": "1", "at": [313, 160], "size": 36, "color": "green" },
+                  { "label": "2⁰", "at": [313, 232], "size": 36, "color": "muted" }
+                ]
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "Under the exponent 0 there is 1.",
+                "shapes": [
+                  { "arrow": [246, 196, 277, 219, 311, 196], "color": "red" },
+                  { "label": "0", "at": [321, 40], "size": 40, "color": "muted" },
+                  { "label": "1", "at": [321, 150], "size": 44, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "sheet",
+                "size": [640, 240],
+                "alt": "A square sheet of paper: 1 whole.",
+                "shapes": [{"rect": [60, 18, 205, 205], "color": "blue"}, {"label": "1 whole sheet", "at": [450, 60], "size": 38, "color": "blue"}]
+              },
+              "doodle": [{"note": "zero", "text": "not 0!"}, {"note": "zero", "text": "surprise!"}, {"note": "zero", "text": "always 1"}]
+            }
+          ]
+        },
+        {
+          "title": "Below zero",
+          "recap": "Half of 1 is 1/2, then 1/4, then 1/8. So 2⁻³ is one eighth.",
+          "pauseBefore": true,
+          "prompt": "And below 0? What is 2⁻¹?",
+          "choice": { "right": "{1}/{2}", "wrong": "−2", "why": "The minus is only in the exponent. Half of 1 is small, but it's still more than 0." },
+          "beats": [
+            {
+              "say": "We just keep going. Half of 1 is one half, and half of that is one quarter.",
+              "when": {
+                "write": [["2⁻¹ =", "Half of 1"], ["1/2", "is one half"], ["2⁻² =", "half of that"], ["1/4", "is one quarter"]],
+                "draw": [[0, "is one half"], [3, "is one quarter"]],
+                "draw2": [[0, "is one half"], [3, "is one quarter"]],
+                "draw3": [[0, "is one half"], [2, "is one quarter"]]
+              },
+              "write": { "math": "2⁻¹ = {1}/{2}, 2⁻² = {1}/{4}", "id": "neg" },
+              "draw": {
+                "into": "bars",
+                "alt": "Then come one half and one quarter.",
+                "shapes": [
+                  { "rect": [366, 194.5, 62, 10.5], "color": "green" },
+                  { "label": "{1}/{2}", "at": [397, 160.5], "size": 34, "color": "green" },
+                  { "label": "2⁻¹", "at": [397, 232], "size": 36, "color": "muted" },
+                  { "rect": [450, 199.8, 62, 5.2], "color": "green" },
+                  { "label": "{1}/{4}", "at": [481, 165.8], "size": 34, "color": "green" },
+                  { "label": "2⁻²", "at": [481, 232], "size": 36, "color": "muted" }
+                ]
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "Then come one half and one quarter.",
+                "shapes": [
+                  { "arrow": [333, 196, 364, 219, 398, 196], "color": "red" },
+                  { "label": "−1", "at": [408, 40], "size": 40, "color": "muted" },
+                  { "label": "{1}/{2}", "at": [408, 150], "size": 44, "color": "green" },
+                  { "arrow": [420, 196, 451, 219, 485, 196], "color": "red" },
+                  { "label": "−2", "at": [495, 40], "size": 40, "color": "muted" },
+                  { "label": "{1}/{4}", "at": [495, 150], "size": 44, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "sheet",
+                "alt": "The sheet is folded in half, and in half again: one half, then one quarter.",
+                "shapes": [
+                  { "line": [162.5, 18, 162.5, 223], "color": "red" },
+                  { "label": "{1}/{2}", "at": [111.2, 120.5], "size": 46 },
+                  { "line": [162.5, 120.5, 265, 120.5], "color": "red" },
+                  { "label": "{1}/{4}", "at": [213.8, 69.2], "size": 44 }
+                ]
+              }
+            },
+            {
+              "say": "Half once more, and we have it. 2 to the power of negative 3 is one eighth.",
+              "when": {
+                "write": [["2⁻³", "2 to the power"], ["=", "is one eighth"]],
+                "draw": [[0, "Half once more"]],
+                "draw2": [[0, "Half once more"]],
+                "draw3": [[0, "Half once more"], [1, "is one eighth"]]
+              },
+              "write": { "answer": "2⁻³ = {1}/{8}", "id": "ans" },
+              "draw": {
+                "into": "bars",
+                "alt": "The last bar is one eighth, for the exponent −3.",
+                "shapes": [
+                  { "rect": [534, 202.4, 62, 2.6], "color": "red" },
+                  { "label": "{1}/{8}", "at": [565, 168.4], "size": 34, "color": "red" },
+                  { "label": "2⁻³", "at": [565, 232], "size": 36, "color": "muted" }
+                ]
+              },
+              "draw2": {
+                "into": "table",
+                "alt": "Under the exponent −3 there is one eighth.",
+                "shapes": [
+                  { "arrow": [507, 196, 538, 219, 572, 196], "color": "red" },
+                  { "label": "−3", "at": [582, 40], "size": 40, "color": "muted" },
+                  { "label": "{1}/{8}", "at": [582, 150], "size": 44, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "sheet",
+                "alt": "Folded a third time: one eighth of the sheet.",
+                "shapes": [
+                  { "line": [213.8, 120.5, 213.8, 223], "color": "red" },
+                  { "rect": [213.8, 120.5, 51.2, 102.5], "color": "green", "hatch": true },
+                  { "label": "3 folds: {1}/{8} each", "at": [480, 170], "size": 38, "color": "green" },
+                  { "arrow": [332, 172, 273, 172], "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "The shortcut",
+          "recap": "A minus in the exponent means 1 over. 2⁻³ is 1 divided by 2³.",
+          "pauseBefore": true,
+          "prompt": "Is there a quicker way to get 2⁻³?",
+          "choice": { "right": "1 divided by 2³", "wrong": "2³ with a minus", "why": "That would be negative 8. But our pattern never goes below 0." },
+          "beats": [
+            {
+              "say": "2 cubed is 8, and 1 divided by 8 is one eighth. So the minus just means: 1 over.",
+              "when": {
+                "write": [["2⁻³", "2 cubed"], ["= 1 ÷ 2³", "1 divided by 8"], ["= 1/8", "is one eighth"]],
+                "mark": "So the minus"
+              },
+              "write": { "math": "2⁻³ = 1 ÷ 2³ = {1}/{8}", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rules for exponents",
+      "verify": { "cases": [{}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "Multiply: add the exponents. Divide: subtract them. A power of a power: multiply them. A minus means 1 over, a fraction means a root.",
+          "beats": [
+            {
+              "say": "The rule: when we multiply powers of the same number, we add the exponents. And when we divide, we subtract them.",
+              "when": {
+                "write": [["xᵐ · xⁿ", "when we multiply"], ["= xᵐ⁺ⁿ", "we add"], ["xᵐ ÷ xⁿ", "when we divide"], ["= xᵐ⁻ⁿ", "we subtract"]]
+              },
+              "write": { "rule": "xᵐ · xⁿ = xᵐ⁺ⁿ      xᵐ ÷ xⁿ = xᵐ⁻ⁿ", "id": "r" },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "only for the same number x"}, {"bang": "r"}]
+            },
+            {
+              "say": "Here's why. 5 squared is two fives, and 5 cubed is three fives. All together, that's five fives.",
+              "when": {
+                "write": [["5²", "5 squared"], ["· 5³", "5 cubed"], ["= 5⁵", "that's five"]],
+                "draw": [[0, "two fives"], [4, "5 cubed"], [5, "three fives"], [11, "that's five"]]
+              },
+              "write": { "math": "5² · 5³ = 5⁵", "id": "add" },
+              "draw": {
+                "id": "fives",
+                "size": [640, 185],
+                "alt": "Two fives times three fives: that is five fives, so 5 to the power of 5.",
+                "shapes": [
+                  { "rect": [95, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [120, 49], "size": 40, "color": "blue" },
+                  { "rect": [153, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [178, 49], "size": 40, "color": "blue" },
+                  { "label": "·", "at": [227, 50], "size": 56 },
+                  { "rect": [253, 20, 50, 56], "color": "red" },
+                  { "label": "5", "at": [278, 49], "size": 40, "color": "red" },
+                  { "rect": [311, 20, 50, 56], "color": "red" },
+                  { "label": "5", "at": [336, 49], "size": 40, "color": "red" },
+                  { "rect": [369, 20, 50, 56], "color": "red" },
+                  { "label": "5", "at": [394, 49], "size": 40, "color": "red" },
+                  { "poly": [95, 92, 95, 108, 419, 108, 419, 92] },
+                  { "label": "5 fives: 5⁵", "at": [257, 148], "size": 42, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "A power of a power is different. 5 squared, three times: that's 3 groups of 2 fives. So here we multiply the exponents.",
+              "when": {
+                "write": [["(5²)", "5 squared"], ["³", "three times"], ["= 5⁶", "we multiply"]],
+                "draw2": [[0, "that's 3 groups"], [14, "we multiply"]]
+              },
+              "write": { "math": "(5²)³ = 5⁶", "id": "mul" },
+              "draw2": {
+                "id": "groups",
+                "size": [640, 185],
+                "alt": "Three groups of two fives: that is 3 times 2, so 6 fives.",
+                "shapes": [
+                  { "rect": [95, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [120, 49], "size": 40, "color": "blue" },
+                  { "rect": [153, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [178, 49], "size": 40, "color": "blue" },
+                  { "label": "·", "at": [224, 50], "size": 56 },
+                  { "rect": [245, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [270, 49], "size": 40, "color": "blue" },
+                  { "rect": [303, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [328, 49], "size": 40, "color": "blue" },
+                  { "label": "·", "at": [374, 50], "size": 56 },
+                  { "rect": [395, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [420, 49], "size": 40, "color": "blue" },
+                  { "rect": [453, 20, 50, 56], "color": "blue" },
+                  { "label": "5", "at": [478, 49], "size": 40, "color": "blue" },
+                  { "poly": [95, 92, 95, 108, 503, 108, 503, 92] },
+                  { "label": "3 · 2 = 6 fives: 5⁶", "at": [299, 148], "size": 42, "color": "green" }
+                ]
+              },
+              "doodle": [{"note": "mul", "text": "2 · 3, not 2 + 3"}, {"note": "mul", "text": "careful here"}, {"note": "mul", "text": "times, this time"}]
+            },
+            {
+              "say": "A minus in the exponent means 1 over. And a fraction in the exponent means a root: one half is the square root, and one third is the cube root.",
+              "when": {
+                "write": [["x⁻ⁿ", "A minus"], ["= 1", "1 over"], ["x¹ᐟ²", "one half"], ["= √x", "square root"], ["x¹ᐟ³", "one third"], ["= ∛x", "cube root"]]
+              },
+              "write": { "text": "x⁻ⁿ = 1 ÷ xⁿ      x¹ᐟ² = √{x}      x¹ᐟ³ = ∛{x}", "id": "root" }
+            },
+            {
+              "say": "Even that fits. 9 to the power of one half, times itself, gives 9. And that's just what the root of 9 does.",
+              "when": {
+                "write": [["9¹ᐟ²", "9 to the power"], ["· 9¹ᐟ²", "times itself"], ["= 9¹", "gives 9"]],
+                "draw3": [[0, "gives 9"], [1, "the root of 9"]]
+              },
+              "write": { "math": "9¹ᐟ² · 9¹ᐟ² = 9¹ = 9", "id": "half" },
+              "draw3": {
+                "id": "nine",
+                "size": [640, 225],
+                "alt": "A square with the area 9. Its side is 9 to the power of one half, the root of 9, so 3.",
+                "shapes": [
+                  { "rect": [110, 15, 165, 165], "color": "blue" },
+                  { "label": "9", "at": [192.5, 97.5], "size": 56, "color": "blue" },
+                  { "label": "3", "at": [80, 97.5], "size": 42, "color": "green" },
+                  { "label": "3", "at": [192.5, 205], "size": 42, "color": "green" },
+                  { "label": "9¹ᐟ² = √9 = 3", "at": [450, 97.5], "size": 44, "color": "green" }
+                ]
+              },
+              "doodle": [{"smile": "half"}, {"wave": "half"}, {"star": "half"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simplify",
+      "kind": "challenge",
+      "title": "Simplify (2x³)² · x⁻⁴",
+      "verify": { "cases": [{"x": 2}, {"x": 3}, {"x": -1.5}], "reference": "4x²" },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "This looks wild. But there's a rule for each piece, so we go one at a time.",
+              "write": { "math": "(2x³)² · x⁻⁴", "id": "p" },
+              "doodle": [{"note": "p", "text": "looks wild"}, {"note": "p", "text": "one at a time"}, {"note": "p", "text": "brackets first"}]
+            }
+          ]
+        },
+        {
+          "title": "Square the brackets",
+          "recap": "The square belongs to everything in the brackets, so to the 2 as well: 2² = 4.",
+          "pauseBefore": true,
+          "prompt": "What does the square outside do to the 2?",
+          "choice": { "right": "It gets squared too: 4", "wrong": "It stays 2", "why": "The brackets hold the 2 and the x together. So the square belongs to both." },
+          "beats": [
+            {
+              "say": "The square belongs to everything in the brackets. So both parts get squared: the 2, and the x cubed.",
+              "when": {
+                "write": [["(2x³)²", "The square"], ["= 2²", "the 2,"], ["· (x³)²", "and the x"]],
+                "draw": [[0, "So both parts"]]
+              },
+              "write": { "math": "(2x³)² = 2² · (x³)²", "id": "a" },
+              "draw": {
+                "id": "two",
+                "size": [640, 215],
+                "alt": "The bracket twice: 2 times three x, and again 2 times three x.",
+                "shapes": [
+                  { "rect": [20, 14, 46, 52], "color": "blue" },
+                  { "label": "2", "at": [43, 40], "size": 38, "color": "blue" },
+                  { "rect": [78, 14, 46, 52], "color": "green" },
+                  { "label": "x", "at": [101, 40], "size": 36, "color": "green" },
+                  { "rect": [130, 14, 46, 52], "color": "green" },
+                  { "label": "x", "at": [153, 40], "size": 36, "color": "green" },
+                  { "rect": [182, 14, 46, 52], "color": "green" },
+                  { "label": "x", "at": [205, 40], "size": 36, "color": "green" },
+                  { "label": "·", "at": [262, 40], "size": 56 },
+                  { "rect": [290, 14, 46, 52], "color": "blue" },
+                  { "label": "2", "at": [313, 40], "size": 38, "color": "blue" },
+                  { "rect": [348, 14, 46, 52], "color": "green" },
+                  { "label": "x", "at": [371, 40], "size": 36, "color": "green" },
+                  { "rect": [400, 14, 46, 52], "color": "green" },
+                  { "label": "x", "at": [423, 40], "size": 36, "color": "green" },
+                  { "rect": [452, 14, 46, 52], "color": "green" },
+                  { "label": "x", "at": [475, 40], "size": 36, "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Power of a power",
+          "recap": "(x³)² means x³ · x³, so six x in all: x⁶.",
+          "pauseBefore": true,
+          "prompt": "And what is x³, squared?",
+          "choice": { "right": "x⁶", "wrong": "x⁵", "why": "If we square x cubed, we get x cubed times x cubed. That's three x and three more, so 6." },
+          "beats": [
+            {
+              "say": "2 squared is 4. And x cubed, squared: that's 2 groups of three x, so x to the power of 6.",
+              "when": {
+                "write": [["2²", "2 squared"], ["· (x³)²", "x cubed"], ["= 4", "2 groups"], ["x⁶", "so x to"]],
+                "draw": [[0, "2 groups"]],
+                "draw2": [[0, "2 squared"], [1, "so x to"]]
+              },
+              "write": { "math": "2² · (x³)² = 4x⁶", "id": "b" },
+              "draw": {
+                "into": "two",
+                "alt": "That is 4 times six x.",
+                "shapes": [
+                  { "label": "=", "at": [30, 135], "size": 46 },
+                  { "rect": [60, 108, 46, 52], "color": "blue" },
+                  { "label": "4", "at": [83, 134], "size": 38, "color": "blue" },
+                  { "rect": [118, 108, 46, 52], "color": "green" },
+                  { "label": "x", "at": [141, 134], "size": 36, "color": "green" },
+                  { "rect": [170, 108, 46, 52], "color": "green" },
+                  { "label": "x", "at": [193, 134], "size": 36, "color": "green" },
+                  { "rect": [222, 108, 46, 52], "color": "green" },
+                  { "label": "x", "at": [245, 134], "size": 36, "color": "green" },
+                  { "rect": [274, 108, 46, 52], "color": "green" },
+                  { "label": "x", "at": [297, 134], "size": 36, "color": "green" },
+                  { "rect": [326, 108, 46, 52], "color": "green" },
+                  { "label": "x", "at": [349, 134], "size": 36, "color": "green" },
+                  { "rect": [378, 108, 46, 52], "color": "green" },
+                  { "label": "x", "at": [401, 134], "size": 36, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "id": "cards",
+                "size": [640, 205],
+                "alt": "2 squared is 4, and x cubed squared is x to the power of 6.",
+                "shapes": [{"label": "2² = 4", "at": [150, 45], "size": 48, "color": "blue"}, {"label": "(x³)² = x⁶", "at": [460, 45], "size": 48, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Combine",
+          "recap": "Powers of x are multiplied, so the exponents are added: 6 + (−4) = 2.",
+          "pauseBefore": true,
+          "prompt": "Now 4x⁶ is multiplied by x⁻⁴. What happens to the exponents?",
+          "choice": {
+            "right": "6 + (−4) = 2",
+            "wrong": "6 · (−4) = −24",
+            "why": "We only multiply exponents in a power of a power. Here two powers are multiplied, and then we add."
+          },
+          "beats": [
+            {
+              "say": "Two powers of x, multiplied. So we add the exponents: 6 plus negative 4 is 2.",
+              "when": {
+                "write": [["4x⁶", "Two powers"], ["· x⁻⁴", "multiplied"], ["= 4x", "we add"], ["⁶⁻⁴", "6 plus"]],
+                "draw": [[0, "6 plus negative 4"]],
+                "draw2": [[0, "we add"], [1, "6 plus"]],
+                "draw3": [[0, "we add"], [19, "6 plus"], [24, "negative 4"]]
+              },
+              "write": { "math": "4x⁶ · x⁻⁴ = 4x⁶⁻⁴", "id": "c" },
+              "draw": {
+                "into": "two",
+                "alt": "x to the power of −4 cancels four of the six x.",
+                "shapes": [
+                  { "line": [116, 164, 166, 104], "color": "red" },
+                  { "line": [168, 164, 218, 104], "color": "red" },
+                  { "line": [220, 164, 270, 104], "color": "red" },
+                  { "line": [272, 164, 322, 104], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "cards",
+                "alt": "x to the power of 6 is divided by x to the power of 4: 6 minus 4 is 2.",
+                "shapes": [{"label": "x⁻⁴ means: divide by x⁴", "at": [320, 110], "size": 42, "color": "red"}, {"label": "6 − 4 = 2", "at": [320, 170], "size": 46}]
+              },
+              "draw3": {
+                "id": "nl",
+                "size": [640, 200],
+                "alt": "A number line for the exponent. It starts at 6 and goes back 4, to 2.",
+                "shapes": [
+                  { "arrow": [25, 120, 615, 120], "both": true },
+                  { "line": [50, 110, 50, 130] },
+                  { "line": [117.5, 110, 117.5, 130] },
+                  { "line": [185, 110, 185, 130] },
+                  { "line": [252.5, 110, 252.5, 130] },
+                  { "line": [320, 110, 320, 130] },
+                  { "line": [387.5, 110, 387.5, 130] },
+                  { "line": [455, 110, 455, 130] },
+                  { "line": [522.5, 110, 522.5, 130] },
+                  { "line": [590, 110, 590, 130] },
+                  { "label": "−1", "at": [50, 156], "size": 30 },
+                  { "label": "0", "at": [117.5, 156], "size": 30 },
+                  { "label": "1", "at": [185, 156], "size": 30 },
+                  { "label": "2", "at": [252.5, 156], "size": 30 },
+                  { "label": "3", "at": [320, 156], "size": 30 },
+                  { "label": "4", "at": [387.5, 156], "size": 30 },
+                  { "label": "5", "at": [455, 156], "size": 30 },
+                  { "label": "6", "at": [522.5, 156], "size": 30 },
+                  { "label": "7", "at": [590, 156], "size": 30 },
+                  { "circle": [522.5, 120, 13], "color": "blue" },
+                  { "circle": [522.5, 120, 9], "color": "blue" },
+                  { "circle": [522.5, 120, 5], "color": "blue" },
+                  { "circle": [522.5, 120, 2], "color": "blue" },
+                  { "label": "x⁶", "at": [522.5, 80], "size": 38, "color": "blue" },
+                  { "arrow": [510.5, 102, 387.5, 50, 257.5, 100], "color": "red" },
+                  { "label": "− 4", "at": [387.5, 26], "size": 38, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "What's left is 4 x squared.",
+              "when": {
+                "write": [["(2x³)²", "What's left"], ["= 4x²", "is 4"]],
+                "draw": "What's left",
+                "draw3": "is 4"
+              },
+              "write": { "answer": "(2x³)² · x⁻⁴ = 4x²", "id": "ans" },
+              "draw": {
+                "into": "two",
+                "alt": "Two x are left: 4x².",
+                "shapes": [{"label": "= 4x²", "at": [520, 134], "size": 50, "color": "green"}]
+              },
+              "draw3": {
+                "into": "nl",
+                "alt": "The exponent 2 is left.",
+                "shapes": [
+                  { "circle": [252.5, 120, 13], "color": "green" },
+                  { "circle": [252.5, 120, 9], "color": "green" },
+                  { "circle": [252.5, 120, 5], "color": "green" },
+                  { "circle": [252.5, 120, 2], "color": "green" },
+                  { "label": "x²", "at": [218.5, 80], "size": 38, "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "With x = 2 both sides give 16.",
+          "pauseBefore": true,
+          "prompt": "How could we check this?",
+          "choice": {
+            "right": "Put in a number for x",
+            "wrong": "Set it equal to 0",
+            "why": "There's no equation here. We only want to know if both ways of writing it always match."
+          },
+          "beats": [
+            {
+              "say": "Let's try 2 for x. x cubed is 8, times 2 is 16, squared is 256. Divided by 16, that's 16.",
+              "when": {
+                "write": [["(2 · 2³)²", "x cubed"], ["· 2⁻⁴", "squared is"], ["= 256", "is 256"], ["÷ 16", "Divided by"], ["= 16", "that's 16"]]
+              },
+              "write": { "math": "(2 · 2³)² · 2⁻⁴ = 256 ÷ 16 = 16", "id": "k1" }
+            },
+            {
+              "say": "And our result: 4 times 2 squared is 16 too. It fits.",
+              "when": {
+                "write": [["4 · 2²", "4 times"], ["= 16", "is 16"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "4 · 2² = 16", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fraction",
+      "kind": "challenge",
+      "title": "What is 27⁻²ᐟ³?",
+      "verify": { "cases": [{}], "reference": "{1}/{9}" },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "This exponent has three parts: a minus, a 2, and a 3. Each one tells us to do one thing.",
+              "when": {
+                "write": [["27", "This exponent"], ["⁻", "a minus"], ["²ᐟ", "a 2"], ["³", "a 3"]],
+                "draw": [[0, "This exponent"], [1, "three parts"]]
+              },
+              "write": { "math": "27⁻²ᐟ³", "id": "p" },
+              "draw": {
+                "id": "parts",
+                "size": [640, 250],
+                "alt": "27, and next to it a big exponent: minus 2 over 3.",
+                "shapes": [{"label": "27", "at": [85, 150], "size": 84}, {"label": "−{2}/{3}", "at": [200, 82], "size": 72, "color": "blue"}]
+              },
+              "doodle": [{"note": "p", "text": "three jobs"}, {"note": "p", "text": "minus, 2, 3"}, {"note": "p", "text": "take it apart"}]
+            }
+          ]
+        },
+        {
+          "title": "The minus",
+          "recap": "A minus in the exponent means 1 over.",
+          "pauseBefore": true,
+          "prompt": "What does the minus do?",
+          "choice": { "right": "1 over the rest", "wrong": "The result is negative", "why": "A minus in the exponent never makes the result negative. It means 1 over." },
+          "beats": [
+            {
+              "say": "The minus means 1 over. So we need 1 divided by 27 to the power of two thirds.",
+              "when": {
+                "write": [["27⁻²ᐟ³", "The minus"], ["= 1 ÷", "1 divided by"], ["27²ᐟ³", "27 to"]],
+                "draw": [[0, "The minus"], [1, "means 1 over"]]
+              },
+              "write": { "math": "27⁻²ᐟ³ = 1 ÷ 27²ᐟ³", "id": "m" },
+              "draw": {
+                "into": "parts",
+                "alt": "The minus means: 1 over.",
+                "shapes": [{"arrow": [178, 100, 170, 215, 285, 215], "color": "red"}, {"label": "minus: 1 over", "at": [440, 215], "size": 38, "color": "red"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The 3",
+          "recap": "The 3 below the line means the cube root. 3 · 3 · 3 = 27, so it is 3.",
+          "pauseBefore": true,
+          "prompt": "The 3 is below the line. What does it tell us?",
+          "choice": { "right": "Take the cube root", "wrong": "Divide by 3", "why": "27 divided by 3 is 9. But 9 times 9 times 9 is way more than 27." },
+          "beats": [
+            {
+              "say": "Below the line, it's the cube root. Which number, three times, makes 27? 3 times 3 times 3. So it's 3.",
+              "when": {
+                "write": [["27¹ᐟ³", "Below the line"], ["= ∛27", "the cube root"], ["= 3", "So it's 3"]],
+                "draw": [[0, "Below the line"], [1, "the cube root"]],
+                "draw2": [[0, "Which number"], [6, "makes 27"], [7, "So it's 3"]],
+                "draw3": [[0, "Which number"], [1, "3 times 3"]]
+              },
+              "write": { "math": "27¹ᐟ³ = ∛27 = 3", "id": "r" },
+              "draw": {
+                "into": "parts",
+                "alt": "The 3 below means: take the cube root.",
+                "shapes": [{"arrow": [250, 115, 345, 130], "color": "green"}, {"label": "3: cube root", "at": [465, 130], "size": 38, "color": "green"}]
+              },
+              "draw2": {
+                "id": "cube",
+                "size": [640, 235],
+                "alt": "A cube with the volume 27. Each side is 3 long.",
+                "shapes": [
+                  { "rect": [70, 58, 120, 120], "color": "blue" },
+                  { "line": [70, 58, 118, 16], "color": "blue" },
+                  { "line": [190, 58, 238, 16], "color": "blue" },
+                  { "line": [190, 178, 238, 136], "color": "blue" },
+                  { "line": [118, 16, 238, 16], "color": "blue" },
+                  { "line": [238, 16, 238, 136], "color": "blue" },
+                  { "label": "volume 27", "at": [420, 50], "size": 42, "color": "blue" },
+                  { "label": "3", "at": [44, 118], "size": 42, "color": "green" },
+                  { "label": "3", "at": [130, 208], "size": 42, "color": "green" },
+                  { "label": "3", "at": [240, 182], "size": 42, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "three",
+                "size": [640, 190],
+                "alt": "27 is 3 times 3 times 3.",
+                "shapes": [{"label": "27", "at": [80, 45], "size": 56}, {"label": "=  3  ·  3  ·  3", "at": [330, 45], "size": 56, "color": "blue"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The 2",
+          "recap": "The 2 on top is a normal exponent: 3² = 9.",
+          "pauseBefore": true,
+          "prompt": "And the 2 on top?",
+          "choice": { "right": "3² = 9", "wrong": "3 · 2 = 6", "why": "It's an exponent, so 3 gets multiplied by itself, not by 2." },
+          "beats": [
+            {
+              "say": "On top is a normal exponent, so we square the 3. That's 9.",
+              "when": {
+                "write": [["27²ᐟ³", "On top"], ["= 3²", "we square"], ["= 9", "That's 9"]],
+                "draw": [[0, "On top"], [1, "we square"]],
+                "draw2": [[0, "we square"], [1, "That's 9"]],
+                "draw3": [[0, "we square"], [1, "That's 9"]]
+              },
+              "write": { "math": "27²ᐟ³ = 3² = 9", "id": "s" },
+              "draw": {
+                "into": "parts",
+                "alt": "The 2 on top means: square it.",
+                "shapes": [{"arrow": [250, 52, 345, 42], "color": "blue"}, {"label": "2: square it", "at": [465, 42], "size": 38, "color": "blue"}]
+              },
+              "draw2": {
+                "into": "cube",
+                "alt": "One face of the cube has the area 3 squared, so 9.",
+                "shapes": [{"rect": [70, 58, 120, 120], "color": "red", "hatch": true}, {"label": "one face: 3² = 9", "at": [455, 120], "size": 42, "color": "red"}]
+              },
+              "draw3": {
+                "into": "three",
+                "alt": "Two of the three threes make 9.",
+                "shapes": [{"poly": [218, 80, 218, 96, 370, 96, 370, 80], "color": "red"}, {"label": "two of them: 3² = 9", "at": [330, 145], "size": 44, "color": "red"}]
+              },
+              "doodle": [{"note": "s", "text": "root first: small numbers"}, {"note": "s", "text": "square last"}, {"note": "s", "text": "almost done"}]
+            }
+          ]
+        },
+        {
+          "title": "Put it together",
+          "recap": "1 ÷ 9 = 1/9. Small, but not negative.",
+          "pauseBefore": true,
+          "prompt": "We have 9, and there's still the minus. What's the result?",
+          "choice": { "right": "{1}/{9}", "wrong": "−9", "why": "The minus means 1 over. It doesn't pull the number below 0." },
+          "beats": [
+            {
+              "say": "1 over 9. So 27 to the power of negative two thirds is one ninth.",
+              "when": {
+                "write": [["27⁻²ᐟ³", "So 27"], ["=", "is one ninth"]]
+              },
+              "write": { "answer": "27⁻²ᐟ³ = {1}/{9}", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "The exponents 2/3 and −2/3 add up to 0, and 27⁰ = 1. And 9 · 1/9 = 1 fits.",
+          "pauseBefore": true,
+          "prompt": "Multiply both versions, with plus and with minus. What has to come out?",
+          "choice": { "right": "1", "wrong": "0", "why": "The exponents add up to 0. But a number to the power of 0 is 1." },
+          "beats": [
+            {
+              "say": "The exponents add up to 0, and 27 to the power of 0 is 1.",
+              "when": {
+                "write": [["27²ᐟ³", "The exponents"], ["= 27⁰", "27 to the power"], ["= 1", "is 1"]]
+              },
+              "write": { "math": "27²ᐟ³ · 27⁻²ᐟ³ = 27⁰ = 1", "id": "k1" }
+            },
+            {
+              "say": "And 9 times one ninth is 1. It fits.",
+              "when": {
+                "write": [["9 ·", "9 times"], ["1/9", "one ninth"], ["= 1", "is 1"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "9 · {1}/{9} = 1", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

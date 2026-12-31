@@ -9,7 +9,7 @@ import Foundation
 /// A root is written `√{x + 1}` in the lessons. The browser version draws a bar over
 /// all of it. Here it becomes `√(x + 1)`, which means the same and needs no drawing.
 ///
-/// Everything else (Unicode like ², −, ·, y₂) is just written as-is.
+/// Everything else (Unicode like ², ⁻³, −, ·, y₂) is just written as-is.
 enum MathPiece: Hashable, Sendable {
     case text(String)
     case fraction(numerator: String, denominator: String)
@@ -49,7 +49,7 @@ enum MathMarkup {
         var chars = Array(source)
         var i = 0
         while i + 1 < chars.count {
-            if chars[i] == "√", let (inside, end) = group(in: chars, from: i + 1) {
+            if chars[i] == "√" || chars[i] == "∛", let (inside, end) = group(in: chars, from: i + 1) {
                 chars.replaceSubrange((i + 1)..<end, with: Array("(\(inside))"))
             }
             i += 1

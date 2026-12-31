@@ -25,14 +25,20 @@ const Sheet = (() => {
     bold: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584],
   };
   // Signs outside plain ASCII: [their number in the font, their width].
-  const EXTRA = {'×': [0xd7, 584], '·': [0xb7, 278], '²': [0xb2, 333], '÷': [0xf7, 584], '±': [0xb1, 584]};
+  const EXTRA = {'×': [0xd7, 584], '·': [0xb7, 278], '¹': [0xb9, 333], '²': [0xb2, 333], '³': [0xb3, 333], '÷': [0xf7, 584], '±': [0xb1, 584]};
   // Helvetica has no −, ≤, ≥ and √. The Symbol font does, but it looks different in every PDF reader. So these are drawn as
   // lines (in parts of the text size, y up), with the letter from Symbol invisibly on top: searching and reading aloud still work.
   const SYMBOL = {'−': [0x2d, 584], '≤': [0xa3, 584], '≥': [0xb3, 584], '√': [0xd6, 549]};
   const SIGNS = {'√': [[.03, .3, .12, .35, .25, -.02, .42, .74, .55, .74]], '−': [[.07, .345, .51, .345]], '≤': [[.51, .58, .08, .385, .51, .19], [.08, .05, .51, .05]], '≥': [[.07, .58, .5, .385, .07, .19], [.07, .05, .5, .05]]};
 
-  const known = ch => (ch >= ' ' && ch <= '~') || !!EXTRA[ch] || !!SYMBOL[ch];
-  const letter = (ch, bold) => (SYMBOL[ch] || EXTRA[ch] || [0, WIDTHS[bold ? 'bold' : 'plain'][ch.charCodeAt(0) - 32]])[1] || 0;
+  // Exponents and bases: a normal letter, printed smaller and higher or lower. {small letter: [normal letter, how far up]}
+  const TINY = 0.6, SHIFTED = {};
+  [...'⁰⁴⁵⁶⁷⁸⁹⁻⁺ᐟⁿᵐˣʸᵗ'].forEach((c, i) => SHIFTED[c] = ['0456789−+/nmxyt'[i], 0.3]);
+  [...'₀₁₂₃₄₅₆₇₈₉ₐ'].forEach((c, i) => SHIFTED[c] = ['0123456789a'[i], -0.14]);
+
+  const known = ch => (ch >= ' ' && ch <= '~') || !!EXTRA[ch] || !!SYMBOL[ch] || !!SHIFTED[ch];
+  const letter = (ch, bold) => SHIFTED[ch] ? letter(SHIFTED[ch][0], bold) * TINY : (SYMBOL[ch] || EXTRA[ch] || [0, WIDTHS[bold ? 'bold' : 'plain'][ch.charCodeAt(0) - 32]])[1] || 0;
+  const PIECES = new RegExp(`[−≤≥√${Object.keys(SHIFTED).join('')}]|[^−≤≥√${Object.keys(SHIFTED).join('')}]+`, 'g');
   const textWidth = (text, size, bold) => [...text].reduce((sum, ch) => sum + letter(ch, bold), 0) * size / 1000;
 
   // Breaks a text into lines. Never inside a formula: there the spaces around a sign don't count as places to break.
@@ -57,7 +63,7 @@ const Sheet = (() => {
     // The explanations below the board: in two columns, or right across if there's only one (the rule).
     const steps = segment.steps.map((s, i) => ({...s, n: i})).filter(s => s.recap), two = steps.length > 1;
     const colGap = 22, colW = two ? (box.w - colGap) / 2 : box.w, indent = 12;
-    const notes = steps.map(s => ({head: s.title, n: s.n, lines: wrap(s.recap, SMALL, colW - (s.n ? indent : 0))}));
+    const notes = steps.map(s => ({head: s.title, n: s.n, lines: wrap(s.recap.replace(/∛/g, '³√'), SMALL, colW - (s.n ? indent : 0))}));
     const height = list => list.reduce((sum, n) => sum + (n.lines.length + 1) * LINE + 4, 0);
     let split = notes.length;                         // how many go into the left column: as even as possible
     if (two) for (let i = 1, best = Infinity; i <= notes.length; i++) { const tall = Math.max(height(notes.slice(0, i)), height(notes.slice(i))); if (tall < best) { best = tall; split = i; } }
@@ -124,13 +130,14 @@ const Sheet = (() => {
     }
     for (const t of texts) {
       let x = t.x;
-      const y = PAPER.h - t.y;
       out.push(colour(t.color, 'rg'), colour(t.color, 'RG'), `${num(t.size * (t.bold ? .11 : .07))} w`);
-      for (const piece of t.text.match(/[−≤≥√]|[^−≤≥√]+/g) || []) {
+      // Pieces that are printed the same way: signs one by one, small letters one by one, and everything between them.
+      for (const part of t.text.match(PIECES) || []) {
+        const [piece, up] = SHIFTED[part] || [part, 0], size = up ? t.size * TINY : t.size, y = PAPER.h - t.y + up * t.size;
         const sign = SIGNS[piece], codes = [...piece].map(ch => String.fromCharCode((SYMBOL[ch] || EXTRA[ch] || [ch.charCodeAt(0)])[0])).join('');
-        for (const line of sign || []) out.push(line.map((v, i) => i % 2 ? num(y + v * t.size) + (i > 1 ? ' l' : ' m') : num(x + v * t.size)).join(' ') + ' S');
-        out.push(`BT ${sign ? 3 : 0} Tr /${sign ? 'S' : t.bold ? 'B' : 'F'} ${num(t.size)} Tf ${num(x)} ${num(y)} Td (${codes.replace(/[\\()]/g, '\\$&')}) Tj ET`);
-        x += textWidth(piece, t.size, t.bold);
+        for (const line of sign || []) out.push(line.map((v, i) => i % 2 ? num(y + v * size) + (i > 1 ? ' l' : ' m') : num(x + v * size)).join(' ') + ' S');
+        out.push(`BT ${sign ? 3 : 0} Tr /${sign ? 'S' : t.bold ? 'B' : 'F'} ${num(size)} Tf ${num(x)} ${num(y)} Td (${codes.replace(/[\\()]/g, '\\$&')}) Tj ET`);
+        x += textWidth(piece, size, t.bold);
       }
     }
     return out.join('\n');

@@ -169,13 +169,15 @@ var Ink = (() => {
     '÷': {a: 551, s: [[95, 526, 290, 516, 495, 521], [288, 345, 302, 351], [288, 685, 302, 691]]},
     '±': {a: 551, s: [[290, 270, 296, 620], [105, 446, 290, 438, 485, 442], [105, 745, 290, 738, 485, 742]]},
     '√': {a: 460, s: [[60, 560, 130, 520, 225, 800, 400, 190]]},   // only without anything below it. See rootPiece
+    '∛': {a: 460, s: [[60, 560, 130, 520, 225, 800, 400, 190]]},
     '·': {a: 190, s: [[86, 514, 102, 520]]},
     '≤': {a: 520, s: [[455, 285, 290, 385, 140, 465, 300, 540, 465, 610], [135, 735, 300, 728, 470, 731]]},
     '≥': {a: 520, s: [[140, 285, 300, 370, 465, 455, 310, 535, 140, 610], [135, 735, 300, 728, 470, 731]]},
   };
   // Characters written the same way as another one.
   const SAME_AS = {'’': "'", '‘': "'", '“': '"', '”': '"', '–': '−', '—': '−', '\u00a0': ' '};
-  const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹', LOWERED = '₀₁₂₃₄₅₆₇₈₉';
+  // Exponents and the base of a log are small copies of these: 2⁻³, xᵐ⁺ⁿ, 27²ᐟ³, log₂ 8.
+  const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᐟⁿᵐˣʸᵗ', RAISED_AS = '0123456789−+/nmxyt', LOWERED = '₀₁₂₃₄₅₆₇₈₉ₐ', LOWERED_AS = '0123456789a';
 
   /* ---------- Handwriting ----------
      Nobody writes a letter the same way twice. Common characters have other ways to
@@ -253,8 +255,8 @@ var Ink = (() => {
     ch = SAME_AS[ch] || ch;
     if (ch === ' ') return {a: SPACE, s: []};
     if (DRAWN[ch]) return DRAWN[ch];
-    if (RAISED.includes(ch)) return small(glyphFor(String(RAISED.indexOf(ch))), 0.55, -30);
-    if (LOWERED.includes(ch)) return small(glyphFor(String(LOWERED.indexOf(ch))), 0.55, 480);
+    if (RAISED.includes(ch)) return small(glyphFor(RAISED_AS[RAISED.indexOf(ch)]), 0.55, -30);
+    if (LOWERED.includes(ch)) return small(glyphFor(LOWERED_AS[LOWERED.indexOf(ch)]), 0.55, 480);
     return font.glyphs[ch] || null;
   }
 
@@ -286,8 +288,8 @@ var Ink = (() => {
     return {x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y};
   }
 
-  /* ---------- Markup: {top}/{bottom} is a stacked fraction, √{x + 1} or √49 a root ----------
-     Returns a list of characters, {top, bottom} pairs and {root}s. */
+  /* ---------- Markup: {top}/{bottom} is a stacked fraction, √{x + 1} or √49 a root, ∛27 a cube root ----------
+     Returns a list of characters, {top, bottom} pairs and {root, sign}s. */
   function parse(markup) {
     const out = [];
     // The text between the { at `from` and its matching }, and where it ends.
@@ -300,15 +302,15 @@ var Ink = (() => {
       return null;
     };
     for (let i = 0; i < markup.length;) {
-      const under = markup[i] === '√' && (group(i + 1) || (n => n && {inside: n, end: i + 1 + n.length})(/^\d*/.exec(markup.slice(i + 1))[0]));
-      if (under) { out.push({root: under.inside}); i = under.end; continue; }
+      const under = '√∛'.includes(markup[i]) && (group(i + 1) || (n => n && {inside: n, end: i + 1 + n.length})(/^\d*/.exec(markup.slice(i + 1))[0]));
+      if (under) { out.push({root: under.inside, sign: markup[i]}); i = under.end; continue; }
       const top = group(i), bottom = top && markup[top.end] === '/' && group(top.end + 1);
       if (bottom) { out.push({top: top.inside, bottom: bottom.inside}); i = bottom.end; }
       else out.push(markup[i++]);
     }
     return out;
   }
-  const plainText = markup => parse(String(markup)).map(p => p.root != null ? `√${plainText(p.root)}` : p.top == null ? p : `${plainText(p.top)}/${plainText(p.bottom)}`).join('');
+  const plainText = markup => parse(String(markup)).map(p => p.root != null ? p.sign + plainText(p.root) : p.top == null ? p : `${plainText(p.top)}/${plainText(p.bottom)}`).join('');
 
   /* ---------- Text ----------
      First every character or fraction becomes a "piece", drawn as if its
@@ -351,16 +353,19 @@ var Ink = (() => {
 
   // The hook of the root sign grows with what is under it, and its bar reaches across all of it.
   function rootPiece(part, size, style, seed) {
-    const u = size / 1000, hook = 330 * u;
+    const u = size / 1000, shift = part.sign === '∛' ? 110 * u : 0, hook = 330 * u + shift;   // shift: room for the small 3
     let inside = layoutText(part.root, {size, color: style.color, width: style.width, seed: seed + 'root'});
     const ink = bounds(inside.strokes) || inside, base = inside.lines[0]?.baseline || 0;
     inside = move(inside, hook + 70 * u - ink.x, -base);
     const top = Math.min(-690 * u, ink.y - base - 95 * u), low = Math.max(20 * u, ink.y + ink.h - base - 40 * u), end = hook + 70 * u + ink.w + 70 * u;
     const wobble = wobbler(seed + 'hook'), w = k => wobble() * k * u;
-    const sign = {pts: [20 * u, -270 * u + w(15), 85 * u, -320 * u + w(12), 165 * u + w(10), low, hook, top + w(8)], ...style};
+    const sign = {pts: [20 * u + shift, -270 * u + w(15), 85 * u + shift, -320 * u + w(12), 165 * u + shift + w(10), low, hook, top + w(8)], ...style};
     const bar = {pts: [hook, sign.pts[7], (hook + end) / 2, top + w(12), end, top + w(14)], ...style};
-    return {space: false, plain: '√' + inside.plain, advance: end + 60 * u, up: 70 * u - top, down: Math.max((BOTTOM - BASELINE) * u, low + 40 * u),
-      strokes: [{...sign, at: 0}, {...bar, at: 0}, ...inside.strokes.map(s => ({...s, at: 1 + s.at}))], boxes: [bounds([sign]), ...inside.boxes]};
+    // The small 3 of a cube root sits in the hook.
+    const three = part.sign === '∛' ? characterPiece('³', size * 0.9, style, seed + 'three') : null, at3 = three && bounds(three.strokes);
+    const index = three ? translate(three.strokes, 30 * u - at3.x, -400 * u - at3.y - at3.h) : [];
+    return {space: false, plain: part.sign + inside.plain, advance: end + 60 * u, up: 70 * u - top, down: Math.max((BOTTOM - BASELINE) * u, low + 40 * u),
+      strokes: [...index.map(s => ({...s, at: 0})), {...sign, at: 0}, {...bar, at: 0}, ...inside.strokes.map(s => ({...s, at: 1 + s.at}))], boxes: [bounds([...index, sign]), ...inside.boxes]};
   }
 
   function layoutText(markup, {size, maxWidth = Infinity, color = 'ink', width = penWidth(size), seed = markup, hang = 0}) {

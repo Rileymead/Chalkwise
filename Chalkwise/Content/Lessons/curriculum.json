@@ -27,11 +27,11 @@
         { "id": "quadratic-formula", "title": "The quadratic formula",
           "blurb": "Solve every quadratic, even without factoring.", "lesson": "quadratic-formula" },
         { "id": "complex-numbers", "title": "Complex numbers",
-          "blurb": "Work with the root of a negative number." },
+          "blurb": "Work with the root of a negative number.", "lesson": "complex-numbers" },
         { "id": "exponents", "title": "Exponents and roots",
-          "blurb": "What powers like 0, −1 and one half mean." },
+          "blurb": "What powers like 0, −1 and one half mean.", "lesson": "exponents" },
         { "id": "logarithms", "title": "Logarithms",
-          "blurb": "Find the exponent that you need." }
+          "blurb": "Find the exponent that you need.", "lesson": "logarithms" }
       ]
     },
     { "id": "geometry", "title": "Geometry", "tagline": "Shapes, angles and proofs", "concepts": [] },

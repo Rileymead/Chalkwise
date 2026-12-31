@@ -34,9 +34,17 @@ var Speech = (() => {
     return out;
   }
   /* ---------- Pronunciation: what the voice reads ---------- */
+  // The small characters of exponents and bases in normal size, with signs in words.
+  const SMALL = '⁰¹²³⁴⁵⁶⁷⁸⁹ⁿᵐˣʸᵗ₀₁₂₃₄₅₆₇₈₉', NORMAL = '0123456789nmxyt0123456789';
+  const small = text => [...text].map((c, i) => c === '⁻' ? (i ? ' minus ' : 'negative ') : c === '⁺' ? ' plus ' : c === 'ᐟ' ? ' over ' : NORMAL[SMALL.indexOf(c)]).join('');
   function spoken(text) {
     let s = parseMarkup(text).map(p => p.t != null ? p.t : `${p.n} over ${p.d}`).join('');
-    s = s.replace(/(\d)√/g, '$1 times √').replace(/√\{([^{}]*)\}/g, '√$1').replace(/√/g, 'the square root of ');
+    s = s.replace(/(\d)([√∛])/g, '$1 times $2').replace(/([√∛])\{([^{}]*)\}/g, '$1$2').replace(/√/g, 'the square root of ').replace(/∛/g, 'the cube root of ');
+    // log₂ 8 is "log base 2 of 8", and log 50 is "log of 50".
+    s = s.replace(/\blog([₀-₉]+)/g, (_, base) => 'log base ' + small(base)).replace(/\b(log|log base \d+)\(([^()]*)\)/g, '$1 of $2')
+      .replace(/\b(log base \d+|log)(?: (?=\d|[a-z]\b)|(?=\())/g, '$1 of ');
+    // 2⁻³ is "2 to the power of negative 3". Only ² and ³ have their own words, see below.
+    s = s.replace(/[⁰¹²³⁴-⁹⁻⁺ᐟⁿᵐˣʸᵗ]+/g, up => up === '²' || up === '³' ? up : ' to the power of ' + small(up));
     // f(3) is "f of 3". From the inside out, so f(g(2)) becomes "f of g of 2".
     for (let old = ''; old !== s;) s = (old = s).replace(/\b([fg])\(([^()]*)\)/g, '$1 of $2');
     for (const [a, b] of [[' ± ',' plus or minus '],['±','plus or minus '],['²',' squared'],['³',' cubed'],[' + ',' plus '],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' < ',' is less than '],[' > ',' is greater than '],[' ≤ ',' is less than or equal to '],[' ≥ ',' is greater than or equal to '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);

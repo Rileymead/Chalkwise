@@ -55,20 +55,19 @@ struct LessonDataTests {
         // Teardown: nothing to clean up
     }
 
-    @Test("Algebra 2 has its first lessons, and says which ones are coming")
-    func algebra2Started() throws {
+    @Test("Every Algebra 2 concept has a lesson")
+    func algebra2LessonsExist() throws {
         // Setup
         let library = try Fixtures.library()
         let course = try #require(library.curriculum.course(id: "algebra-2"))
 
         // Execute
         let built = course.concepts.filter(\.isAvailable)
-        let coming = course.concepts.filter { !$0.isAvailable }
 
         // Test
-        #expect(built.map(\.id) == ["functions", "quadratic-formula"])
+        #expect(built.map(\.id) == ["functions", "quadratic-formula", "complex-numbers", "exponents", "logarithms"])
         #expect(built.compactMap { library.lesson(for: $0) }.count == built.count)
-        #expect(coming.map(\.id) == ["complex-numbers", "exponents", "logarithms"])
+        #expect(built.count == course.concepts.count, "nothing in Algebra 2 is coming soon")
 
         // Teardown: nothing to clean up
     }
@@ -203,6 +202,25 @@ struct LessonDataTests {
 
         // Test
         #expect(spoken == "f of g of 2 equals f of 5")
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Exponents, logs and cube roots are spoken in words", arguments: [
+        ("log₂ 32 = 5", "log base 2 of 32 equals 5"), ("log₃(x − 6)", "log base 3 of x minus 6"),
+        ("{log 50}/{log 2}", "log of 50 over log of 2"), ("the log of 50", "the log of 50"),
+        ("2⁻³", "2 to the power of negative 3"), ("x² · x⁵", "x squared times x to the power of 5"),
+        ("∛27 = 3", "the cube root of 27 equals 3"), ("xᵐ⁺ⁿ", "x to the power of m plus n"),
+        ("27²ᐟ³", "27 to the power of 2 over 3"),
+    ])
+    func smallCharacterPronunciation(line: String, words: String) {
+        // Setup: arguments above
+
+        // Execute
+        let spoken = Pronunciation.spoken(line)
+
+        // Test
+        #expect(spoken == words)
 
         // Teardown: nothing to clean up
     }

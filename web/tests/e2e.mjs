@@ -15,7 +15,7 @@ const args = process.argv.slice(2), partAt = args.indexOf('--part');
 const [PART, PARTS] = partAt < 0 ? [1, 1] : args.splice(partAt, 2)[1].split('/').map(Number);
 const SHOTS = args[0], AT_ONCE = 2;   // pages open at the same time in this run
 if (SHOTS) mkdirSync(SHOTS, {recursive: true});
-const ALGEBRA = ['linear-equations', 'slope', 'factoring-quadratics', 'inequalities', 'systems'], ALGEBRA_2 = ['functions', 'quadratic-formula'];
+const ALGEBRA = ['linear-equations', 'slope', 'factoring-quadratics', 'inequalities', 'systems'], ALGEBRA_2 = ['functions', 'quadratic-formula', 'complex-numbers', 'exponents', 'logarithms'];
 const LESSONS = [...ALGEBRA, ...ALGEBRA_2];
 const WIDE = {width: 1440, height: 900}, TALL = {width: 1024, height: 1366};
 let failed = 0;
@@ -738,7 +738,7 @@ check('every Algebra topic can be opened, and none is coming soon', async () => 
   }
 });
 
-check('Algebra 2 opens from the start page, and says which topics are still coming', async () => {
+check('Algebra 2 opens from the start page, and none of its topics is coming soon', async () => {
   for (const viewport of [WIDE, {width: 390, height: 844}]) {
     // Setup
     const page = await open(browser, {viewport});
@@ -754,7 +754,7 @@ check('Algebra 2 opens from the start page, and says which topics are still comi
 
     // Test
     assert.deepEqual(topics, ALGEBRA_2);
-    assert.equal(coming, 3, 'complex numbers, exponents and logarithms');
+    assert.equal(coming, 0);
     assert.equal(back, 'Algebra 2');
     assert.deepEqual(page.errors, []);
 

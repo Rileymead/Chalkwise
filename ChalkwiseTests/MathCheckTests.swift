@@ -43,6 +43,14 @@ struct MathCheckTests {
         #expect(lines.count > 40, "expected to check every line; found only \(lines.count)")
 
         for (place, line, verify, answer) in lines {
+            let solutions = try (verify.solutions ?? []).map { ["x": try MathEvaluator.evaluateComplex($0)] }
+            for values in solutions {
+                // Execute
+                let correct = try MathEvaluator.holds(line, complex: values, tolerance: 1e-6)
+
+                // Test
+                #expect(correct, "\(place): '\(line)' is wrong for \(values)")
+            }
             for values in verify.cases {
                 // Execute
                 let correct: Bool
@@ -55,9 +63,10 @@ struct MathCheckTests {
                     correct = try MathEvaluator.holds(line, values, functions: functions, tolerance: 1e-6)
                 } else {
                     let reference = try #require(verify.reference, "\(place): '\(line)' needs a reference")
-                    let lhs = try MathEvaluator.evaluate(line, values)
-                    let rhs = try MathEvaluator.evaluate(reference, values)
-                    correct = abs(lhs - rhs) < 1e-9
+                    let numbers = values.mapValues { MathEvaluator.Complex($0) }
+                    let lhs = try MathEvaluator.evaluateComplex(line, numbers)
+                    let rhs = try MathEvaluator.evaluateComplex(reference, numbers)
+                    correct = (lhs - rhs).size < 1e-9
                 }
 
                 // Test
@@ -220,7 +229,79 @@ struct MathCheckTests {
         // Teardown: nothing to clean up
     }
 
+    @Test("The complex numbers lesson finds both solutions, and only those")
+    func complexAnswersAreExact() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let lesson = try #require(library.lessons["complex-numbers"])
+        let equations = lesson.segments.filter { $0.verify?.solutions != nil }
+
+        for segment in equations {
+            let problem = try #require(segment.beatMath.first)
+            let answer = try #require(segment.answer)
+            let solutions = try #require(segment.verify?.solutions).map { try MathEvaluator.evaluateComplex($0) }
+
+            // Execute
+            let fits = try solutions.map { try MathEvaluator.holds(problem, complex: ["x": $0]) }
+            let promised = try solutions.map { try MathEvaluator.holds(answer, complex: ["x": $0]) }
+            let others = try ["0", "3", "−3", "i", "2", "3 + 2i", "−2 + 3i"].map {
+                try MathEvaluator.holds(answer, complex: ["x": MathEvaluator.evaluateComplex($0)])
+            }
+
+            // Test
+            #expect(solutions.count == 2 && solutions[0] != solutions[1], "\(segment.id)")
+            #expect(fits == [true, true], "\(segment.id): \(problem)")
+            #expect(promised == [true, true], "\(segment.id): \(answer)")
+            #expect(!others.contains(true), "\(segment.id): \(answer)")
+        }
+        #expect(equations.count == 2)
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("The log equation has its answer as the only solution")
+    func logAnswerIsUnique() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let lesson = try #require(library.lessons["logarithms"])
+        let segment = try #require(lesson.segments.last)
+        let problem = try #require(segment.beatMath.first)
+
+        // Execute: a number that a log can't take doesn't count as a solution
+        let solutions = stride(from: -12.0, through: 40, by: 0.5).filter {
+            (try? MathEvaluator.holds(problem, ["x": $0])) == true
+        }
+
+        // Test
+        #expect(solutions == segment.verify?.cases.compactMap { $0["x"] })
+        #expect(try solutions.allSatisfy { try MathEvaluator.holds(#require(segment.answer), ["x": $0]) })
+
+        // Teardown: nothing to clean up
+    }
+
     // MARK: The checker checks itself
+
+    @Test("The checker reads powers, logs and complex numbers", arguments: [
+        ("2⁻³ = {1}/{8}", true), ("2⁻³ = −8", false), ("2⁰ = 1", true), ("2⁰ = 0", false),
+        ("27²ᐟ³ = (∛27)² = 9", true), ("27⁻²ᐟ³ = {1}/{9}", true), ("27²ᐟ³ = 18", false), ("5² · 5³ = 5⁵", true), ("5² · 5³ = 5⁶", false),
+        ("log₂ 32 = 5", true), ("log₂ 32 = 16", false), ("log 1000 = 3", true), ("log₂(4 · 8) = log₂ 4 + log₂ 8", true),
+        ("log 2⁵ = 5 · log 2", true), ("log₂ 50 = {log 50}/{log 2}", true), ("log₂ 50 = log 25", false),
+        ("i² = −1", true), ("i² = 1", false), ("√(−9) = 3i", true), ("√{−9} = −3", false),
+        ("(2 + 3i)(4 − i) = 11 + 10i", true), ("(2 + 3i)(4 − i) = 8 − 3i", false), ("−2² = −4", true),
+    ])
+    func evaluatorReadsRestOfAlgebra2(line: String, expected: Bool) throws {
+        // Setup: arguments above
+
+        // Execute
+        let holds = try MathEvaluator.holds(line)
+
+        // Test
+        #expect(holds == expected)
+        #expect(throws: MathEvaluator.Failure.self) { try MathEvaluator.holds("log₃(3 − 6) = 1") }
+        #expect(throws: MathEvaluator.Failure.self) { try MathEvaluator.holds("2i < 3") }
+
+        // Teardown: nothing to clean up
+    }
 
     @Test("The checker reads roots, ±, \"or\" and functions", arguments: [
         ("√49 = 7", 0.0, true), ("√8 = √{4 · 2} = 2√2", 0, true), ("√8 = 4", 0, false),

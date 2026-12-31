@@ -1,0 +1,813 @@
+{
+  "id": "logarithms",
+  "title": "Logarithms",
+  "summary": "A log finds the exponent that you need.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "What is log₂ 32?",
+      "verify": { "cases": [{"x": 5}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Log base 2 of 32. It looks strange, but it's only a question. And the answer is an exponent, so let's call it x.",
+              "when": {
+                "write": [["log₂ 32", "Log base 2"], ["= x", "let's call it x"]]
+              },
+              "write": { "math": "log₂ 32 = x", "id": "p" },
+              "doodle": [{"note": "p", "text": "just a question"}, {"note": "p", "text": "log?"}, {"note": "p", "text": "looks worse than it is"}]
+            }
+          ]
+        },
+        {
+          "title": "Read the question",
+          "recap": "log₂ 32 = x asks: 2 to what power is 32? So 2ˣ = 32.",
+          "pauseBefore": true,
+          "prompt": "What is log₂ 32 asking?",
+          "choice": {
+            "right": "2 to what power is 32?",
+            "wrong": "What is 32 divided by 2?",
+            "why": "A log doesn't divide. It wants to know how many times we multiply by 2."
+          },
+          "beats": [
+            {
+              "say": "The small 2 is the base. So the question is: 2 to what power gives 32?",
+              "when": {
+                "write": [["2", "2 to what"], ["ˣ", "what power"], ["= 32", "gives 32"]]
+              },
+              "write": { "math": "2ˣ = 32", "id": "u" }
+            }
+          ]
+        },
+        {
+          "title": "Count the twos",
+          "recap": "2, 4, 8, 16, 32: that takes five twos.",
+          "pauseBefore": true,
+          "prompt": "How many twos do we multiply to get 32?",
+          "choice": { "right": "5", "wrong": "16", "why": "16 times 2 is 32, that's true. But we want 2 times 2 times 2, and so on." },
+          "beats": [
+            {
+              "say": "Let's count: 2, 4, 8, 16, 32. That's 5 twos.",
+              "when": {
+                "write": [["2", "2, 4"], ["= 32", "32. That"]],
+                "draw": [[0, "count"], [2, "2, 4"], [5, "4, 8"], [8, "8, 16"], [11, "16, 32"], [14, "32. That"]],
+                "draw2": [[0, "count"], [2, "2, 4"], [4, "4, 8"], [6, "8, 16"], [8, "16, 32"], [10, "32. That"]],
+                "draw3": [[0, "count"], [1, "That's 5"]]
+              },
+              "write": { "math": "2 · 2 · 2 · 2 · 2 = 32", "id": "c" },
+              "draw": {
+                "id": "hops",
+                "size": [640, 190],
+                "alt": "From 1 we multiply by 2 again and again: 2, 4, 8, 16, 32. That takes 5 steps.",
+                "shapes": [
+                  { "line": [20, 125, 620, 125], "color": "muted" },
+                  { "label": "1", "at": [40, 155], "size": 38 },
+                  { "arrow": [46, 112, 95, 62, 144, 112], "color": "red" },
+                  { "label": "· 2", "at": [95, 32], "size": 34, "color": "red" },
+                  { "label": "2", "at": [150, 155], "size": 38 },
+                  { "arrow": [156, 112, 206, 62, 256, 112], "color": "red" },
+                  { "label": "· 2", "at": [206, 32], "size": 34, "color": "red" },
+                  { "label": "4", "at": [262, 155], "size": 38 },
+                  { "arrow": [268, 112, 320, 62, 372, 112], "color": "red" },
+                  { "label": "· 2", "at": [320, 32], "size": 34, "color": "red" },
+                  { "label": "8", "at": [378, 155], "size": 38 },
+                  { "arrow": [384, 112, 435, 62, 486, 112], "color": "red" },
+                  { "label": "· 2", "at": [435, 32], "size": 34, "color": "red" },
+                  { "label": "16", "at": [492, 155], "size": 38 },
+                  { "arrow": [498, 112, 546, 62, 594, 112], "color": "red" },
+                  { "label": "· 2", "at": [546, 32], "size": 34, "color": "red" },
+                  { "label": "32", "at": [600, 155], "size": 38, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "id": "towers",
+                "size": [640, 235],
+                "alt": "Bars for 1, 2, 4, 8, 16 and 32. Each one is twice as tall as the one before.",
+                "shapes": [
+                  { "rect": [40, 222.4, 62, 5.6], "color": "blue" },
+                  { "label": "1", "at": [71, 200.4], "size": 34, "color": "blue" },
+                  { "rect": [138, 216.8, 62, 11.2], "color": "blue" },
+                  { "label": "2", "at": [169, 194.8], "size": 34, "color": "blue" },
+                  { "rect": [236, 205.6, 62, 22.4], "color": "blue" },
+                  { "label": "4", "at": [267, 183.6], "size": 34, "color": "blue" },
+                  { "rect": [334, 183.2, 62, 44.8], "color": "blue" },
+                  { "label": "8", "at": [365, 161.2], "size": 34, "color": "blue" },
+                  { "rect": [432, 138.4, 62, 89.6], "color": "blue" },
+                  { "label": "16", "at": [463, 116.4], "size": 34, "color": "blue" },
+                  { "rect": [530, 48.8, 62, 179.2], "color": "green" },
+                  { "label": "32", "at": [561, 26.8], "size": 34, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "cup",
+                "size": [640, 215],
+                "alt": "A knockout cup with 32 teams. After each round half of them are left: 16, 8, 4, 2 and 1. That is 5 rounds.",
+                "shapes": [
+                  { "label": "a cup with 32 teams", "at": [320, 28], "size": 38, "color": "blue" },
+                  { "label": "32", "at": [50, 95], "size": 42 },
+                  { "arrow": [78, 95, 132, 95], "color": "red" },
+                  { "label": "16", "at": [158, 95], "size": 42 },
+                  { "arrow": [186, 95, 240, 95], "color": "red" },
+                  { "label": "8", "at": [266, 95], "size": 42 },
+                  { "arrow": [294, 95, 348, 95], "color": "red" },
+                  { "label": "4", "at": [374, 95], "size": 42 },
+                  { "arrow": [402, 95, 456, 95], "color": "red" },
+                  { "label": "2", "at": [482, 95], "size": 42 },
+                  { "arrow": [510, 95, 564, 95], "color": "red" },
+                  { "label": "1", "at": [590, 95], "size": 42, "color": "green" },
+                  { "poly": [50, 130, 50, 146, 590, 146, 590, 130] },
+                  { "label": "5 rounds", "at": [320, 182], "size": 40, "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The answer",
+          "recap": "x = 5, so log₂ 32 = 5.",
+          "pauseBefore": true,
+          "prompt": "So which of these numbers is the log?",
+          "choice": { "right": "The exponent, 5", "wrong": "The result, 32", "why": "32 was in the question. The log is the exponent that takes us there." },
+          "beats": [
+            {
+              "say": "So the exponent we were looking for is 5. Log base 2 of 32 is 5.",
+              "when": {
+                "write": [["log₂ 32", "Log base 2"], ["= 5", "of 32 is 5"]]
+              },
+              "write": { "answer": "log₂ 32 = 5", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "2⁵ = 32, so it fits.",
+          "pauseBefore": true,
+          "prompt": "How could we check the 5?",
+          "choice": { "right": "Work out 2⁵", "wrong": "Work out 5²", "why": "5 squared is 25. The base is 2, so 2 is the number that gets multiplied." },
+          "beats": [
+            {
+              "say": "2 to the power of 5 is 32. It fits.",
+              "when": {
+                "write": [["2⁵", "2 to the power"], ["= 32", "is 32"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "2⁵ = 32", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: a log is an exponent",
+      "verify": { "cases": [{}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "log₂ 8 = 3 means the same as 2³ = 8. Times inside a log becomes plus, and an exponent can step to the front. Only numbers above 0 go in.",
+          "beats": [
+            {
+              "say": "The rule: a log is an exponent. When log base 2 of 8 is 3, that says exactly the same as 2 to the power of 3 is 8.",
+              "when": {
+                "write": [["log₂ 8", "log base 2"], ["means", "exactly the same"], ["2³", "2 to the power"]],
+                "draw": [[0, "log base 2"], [1, "2 to the power"], [2, "to the power of 3 is 8"]]
+              },
+              "write": { "rule": "log₂ 8 = 3   means   2³ = 8", "id": "r" },
+              "draw": {
+                "id": "pair",
+                "size": [640, 230],
+                "alt": "log₂ 8 = 3 above 2³ = 8. Arrows show that the base stays the base, and the log becomes the exponent.",
+                "shapes": [
+                  { "label": "log₂ 8 = 3", "at": [215, 45], "size": 60 },
+                  { "label": "2³ = 8", "at": [215, 185], "size": 60 },
+                  { "arrow": [188, 72, 150, 155], "color": "blue" },
+                  { "label": "base stays base", "at": [500, 85], "size": 34, "color": "blue" },
+                  { "arrow": [318, 75, 290, 125, 190, 155], "color": "red" },
+                  { "label": "log = exponent", "at": [500, 150], "size": 34, "color": "red" }
+                ]
+              },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "read it both ways"}, {"bang": "r"}]
+            },
+            {
+              "say": "The small number is the base. If there isn't one, the base is 10. That's the log key on a calculator.",
+              "when": {
+                "write": [["log", "the base is 10"], ["= 3", "That's the log"]]
+              },
+              "write": { "math": "log 1000 = 3", "id": "ten" },
+              "doodle": [{"note": "ten", "text": "10 · 10 · 10"}, {"note": "ten", "text": "base 10"}, {"note": "ten", "text": "the calculator key"}]
+            },
+            {
+              "say": "Exponents are added when we multiply. So a log turns times into plus. And in the same way, it turns divided by into minus.",
+              "when": {
+                "write": [["log₂(4 · 8)", "when we multiply"], ["= log₂ 4", "a log turns"], ["+ log₂ 8", "into plus"]],
+                "draw3": [[0, "when we multiply"], [5, "a log turns"], [9, "into plus"]]
+              },
+              "write": { "math": "log₂(4 · 8) = log₂ 4 + log₂ 8", "id": "prod" },
+              "draw3": {
+                "id": "sum",
+                "size": [640, 200],
+                "alt": "4 times 8 is 32. Below, their logs: 2 plus 3 is 5.",
+                "shapes": [
+                  { "label": "4", "at": [200, 45], "size": 58 },
+                  { "label": "·", "at": [265, 45], "size": 58 },
+                  { "label": "8", "at": [330, 45], "size": 58 },
+                  { "label": "=", "at": [400, 45], "size": 58 },
+                  { "label": "32", "at": [480, 45], "size": 58 },
+                  { "arrow": [200, 82, 200, 130], "color": "red" },
+                  { "arrow": [330, 82, 330, 130], "color": "red" },
+                  { "arrow": [480, 82, 480, 130], "color": "red" },
+                  { "label": "log₂", "at": [100, 105], "size": 40, "color": "red" },
+                  { "label": "2", "at": [200, 165], "size": 58, "color": "green" },
+                  { "label": "+", "at": [265, 165], "size": 58, "color": "green" },
+                  { "label": "3", "at": [330, 165], "size": 58, "color": "green" },
+                  { "label": "=", "at": [400, 165], "size": 58, "color": "green" },
+                  { "label": "5", "at": [480, 165], "size": 58, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "An exponent inside a log can step out to the front, because it's the same as adding the log five times.",
+              "when": {
+                "write": [["log 2⁵", "An exponent"], ["= 5 ·", "step out"], ["log 2", "adding the log"]]
+              },
+              "write": { "math": "log 2⁵ = 5 · log 2", "id": "pow" }
+            },
+            {
+              "say": "There's one limit. Only numbers above 0 go into a log, because no power of 2 is 0 or negative.",
+              "when": {
+                "write": "Only numbers",
+                "draw2": [[0, "one limit"], [16, "numbers above 0"], [17, "0 or negative"]]
+              },
+              "write": { "note": "Only numbers above 0 go in", "id": "lim" },
+              "draw2": {
+                "id": "log",
+                "size": [643.2, 252.2],
+                "alt": "The graph of the log with base 2. It goes through 1 at height 0, 2 at height 1, 4 at height 2 and 8 at height 3. Left of 0 there is nothing.",
+                "shapes": [
+                  { "arrow": [20, 150.8, 603.2, 150.8], "color": "muted" },
+                  { "arrow": [84.8, 238.2, 84.8, 14], "color": "muted" },
+                  { "line": [138.8, 144.8, 138.8, 156.8], "color": "muted" },
+                  { "label": "1", "at": [138.8, 175.8], "size": 28, "color": "muted" },
+                  { "line": [192.8, 144.8, 192.8, 156.8], "color": "muted" },
+                  { "label": "2", "at": [192.8, 175.8], "size": 28, "color": "muted" },
+                  { "line": [300.8, 144.8, 300.8, 156.8], "color": "muted" },
+                  { "label": "4", "at": [300.8, 175.8], "size": 28, "color": "muted" },
+                  { "line": [516.8, 144.8, 516.8, 156.8], "color": "muted" },
+                  { "label": "8", "at": [516.8, 175.8], "size": 28, "color": "muted" },
+                  { "line": [78.8, 112.8, 90.8, 112.8], "color": "muted" },
+                  { "label": "1", "at": [57.8, 112.8], "size": 28, "color": "muted" },
+                  { "line": [78.8, 74.8, 90.8, 74.8], "color": "muted" },
+                  { "label": "2", "at": [57.8, 74.8], "size": 28, "color": "muted" },
+                  { "line": [78.8, 36.8, 90.8, 36.8], "color": "muted" },
+                  { "label": "3", "at": [57.8, 36.8], "size": 28, "color": "muted" },
+                  {
+                    "curve": [
+                      97.2,
+                      231.4,
+                      100.4,
+                      218.8,
+                      104.5,
+                      206.2,
+                      109.6,
+                      193.6,
+                      115.9,
+                      181.0,
+                      124.0,
+                      168.4,
+                      134.1,
+                      155.8,
+                      146.9,
+                      143.2,
+                      162.9,
+                      130.6,
+                      183.1,
+                      118.0,
+                      208.5,
+                      105.3,
+                      240.5,
+                      92.7,
+                      280.7,
+                      80.1,
+                      331.4,
+                      67.5,
+                      395.1,
+                      54.9,
+                      475.3,
+                      42.3,
+                      576.2,
+                      29.7
+                    ],
+                    "color": "blue"
+                  },
+                  { "label": "none", "at": [44.3, 196.4], "size": 32, "color": "red" }
+                ]
+              },
+              "doodle": [{"smile": "lim"}, {"wave": "lim"}, {"star": "lim"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bacteria",
+      "kind": "challenge",
+      "title": "A word problem: bacteria",
+      "verify": { "cases": [{"t": 5.643856189774724}] },
+      "steps": [
+        {
+          "title": "The story",
+          "beats": [
+            {
+              "say": "In a dish there are 100 bacteria, and every hour they double.",
+              "when": {
+                "write": [["100", "there are 100"], ["and they", "every hour"]],
+                "draw3": [[0, "In a dish"], [1, "100 bacteria"], [4, "every hour"]]
+              },
+              "write": { "text": "100 bacteria, and they double every hour", "id": "s1" },
+              "draw3": {
+                "id": "dish",
+                "size": [640, 215],
+                "alt": "A dish with a few dots, and an arrow to a dish with twice as many.",
+                "shapes": [
+                  { "circle": [120, 108, 88] },
+                  { "circle": [90, 80, 9], "color": "blue" },
+                  { "circle": [150, 90, 9], "color": "blue" },
+                  { "circle": [115, 145, 9], "color": "blue" },
+                  { "arrow": [230, 108, 400, 108], "color": "red" },
+                  { "label": "1 hour", "at": [315, 75], "size": 36, "color": "red" },
+                  { "circle": [510, 108, 88] },
+                  { "circle": [475, 65, 9], "color": "blue" },
+                  { "circle": [530, 60, 9], "color": "blue" },
+                  { "circle": [565, 105, 9], "color": "blue" },
+                  { "circle": [460, 120, 9], "color": "blue" },
+                  { "circle": [510, 110, 9], "color": "blue" },
+                  { "circle": [530, 160, 9], "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "When are there 5000 of them?",
+              "when": {
+                "write": [["When", "When"], ["5000", "5000 of"]]
+              },
+              "write": { "text": "When are there 5000?", "id": "s2" },
+              "doodle": [{"note": "s2", "text": "a guess first?"}, {"note": "s2", "text": "how long?"}, {"note": "s2", "text": "hours, days?"}]
+            }
+          ]
+        },
+        {
+          "title": "Write the equation",
+          "recap": "Doubling t times means times 2ᵗ, so 100 · 2ᵗ = 5000.",
+          "pauseBefore": true,
+          "prompt": "How many bacteria are there after t hours?",
+          "choice": { "right": "100 · 2ᵗ", "wrong": "100 · 2 · t", "why": "After 3 hours it's times 2, times 2, times 2. That's not 2 times 3. It's 2 with an exponent." },
+          "beats": [
+            {
+              "say": "After t hours, they have doubled t times. So we have 100 times 2 to the power of t, and that should be 5000.",
+              "when": {
+                "write": [["100 ·", "100 times"], ["2ᵗ", "2 to the power"], ["= 5000", "should be 5000"]],
+                "draw": [[0, "After t hours"], [14, "2 to the power"], [15, "should be 5000"]],
+                "draw2": [[0, "After t hours"], [14, "should be 5000"]]
+              },
+              "write": { "math": "100 · 2ᵗ = 5000", "id": "eq" },
+              "draw": {
+                "id": "grow",
+                "size": [640, 250],
+                "alt": "A curve that starts at 100 and gets steeper and steeper. After 6 hours it is above 6000. A dashed line marks 5000.",
+                "shapes": [
+                  { "arrow": [58, 221, 626, 221], "color": "muted" },
+                  { "arrow": [58, 221, 58, 14], "color": "muted" },
+                  { "line": [138, 215, 138, 227], "color": "muted" },
+                  { "label": "1", "at": [138, 245], "size": 28, "color": "muted" },
+                  { "line": [218, 215, 218, 227], "color": "muted" },
+                  { "label": "2", "at": [218, 245], "size": 28, "color": "muted" },
+                  { "line": [298, 215, 298, 227], "color": "muted" },
+                  { "label": "3", "at": [298, 245], "size": 28, "color": "muted" },
+                  { "line": [378, 215, 378, 227], "color": "muted" },
+                  { "label": "4", "at": [378, 245], "size": 28, "color": "muted" },
+                  { "line": [458, 215, 458, 227], "color": "muted" },
+                  { "label": "5", "at": [458, 245], "size": 28, "color": "muted" },
+                  { "line": [538, 215, 538, 227], "color": "muted" },
+                  { "label": "6", "at": [538, 245], "size": 28, "color": "muted" },
+                  {
+                    "curve": [
+                      58,
+                      218,
+                      92.6,
+                      217.0,
+                      127.1,
+                      215.5,
+                      161.7,
+                      213.6,
+                      196.3,
+                      211.1,
+                      230.9,
+                      207.6,
+                      265.4,
+                      202.9,
+                      300,
+                      196.6,
+                      334.6,
+                      188.1,
+                      369.1,
+                      176.5,
+                      403.7,
+                      161.0,
+                      438.3,
+                      140.1,
+                      472.9,
+                      111.8,
+                      507.4,
+                      73.7,
+                      542,
+                      22.2
+                    ],
+                    "color": "blue"
+                  },
+                  { "line": [58, 71, 570, 71], "color": "red", "dashed": true },
+                  { "label": "5000", "at": [118, 47], "size": 34, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "hours",
+                "size": [640, 190],
+                "alt": "A table. After 0, 1, 2 and up to 6 hours there are 100, 200, 400, 800, 1600, 3200 and 6400 bacteria.",
+                "shapes": [
+                  { "label": "0 h", "at": [45, 35], "size": 34, "color": "muted" },
+                  { "label": "100", "at": [45, 90], "size": 32, "color": "blue" },
+                  { "label": "1 h", "at": [133, 35], "size": 34, "color": "muted" },
+                  { "label": "200", "at": [133, 90], "size": 32, "color": "blue" },
+                  { "label": "2 h", "at": [221, 35], "size": 34, "color": "muted" },
+                  { "label": "400", "at": [221, 90], "size": 32, "color": "blue" },
+                  { "label": "3 h", "at": [309, 35], "size": 34, "color": "muted" },
+                  { "label": "800", "at": [309, 90], "size": 32, "color": "blue" },
+                  { "label": "4 h", "at": [397, 35], "size": 34, "color": "muted" },
+                  { "label": "1600", "at": [397, 90], "size": 32, "color": "blue" },
+                  { "label": "5 h", "at": [485, 35], "size": 34, "color": "muted" },
+                  { "label": "3200", "at": [485, 90], "size": 32, "color": "blue" },
+                  { "label": "6 h", "at": [573, 35], "size": 34, "color": "muted" },
+                  { "label": "6400", "at": [573, 90], "size": 32, "color": "blue" },
+                  { "arrow": [529, 165, 529, 112], "color": "red" },
+                  { "label": "5000 is in here", "at": [397, 158], "size": 34, "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Divide first",
+          "recap": "5000 ÷ 100 = 50, so 2ᵗ = 50.",
+          "pauseBefore": true,
+          "prompt": "What do we do first?",
+          "choice": {
+            "right": "Divide both sides by 100",
+            "wrong": "Multiply 100 by 2",
+            "why": "The exponent belongs to the 2 alone. So the 100 and the 2 can't be put together to 200."
+          },
+          "beats": [
+            {
+              "say": "We divide both sides by 100. So 2 to the power of t has to be 50.",
+              "when": {
+                "write": [["2ᵗ", "So 2 to"], ["= 50", "has to be 50"]]
+              },
+              "write": { "math": "2ᵗ = 50", "id": "d" }
+            }
+          ]
+        },
+        {
+          "title": "Use a log",
+          "recap": "2 to what power is 50? That is t = log₂ 50.",
+          "pauseBefore": true,
+          "prompt": "The t is stuck up in the exponent. How do we get it down?",
+          "choice": { "right": "Take log base 2 of 50", "wrong": "Divide 50 by 2", "why": "Dividing by 2 takes back just one doubling. The log counts all of them." },
+          "beats": [
+            {
+              "say": "2 to what power is 50? That's exactly what a log asks. So t is log base 2 of 50.",
+              "when": {
+                "write": [["t", "So t"], ["= log₂ 50", "is log base 2"]]
+              },
+              "write": { "math": "t = log₂ 50", "id": "l" },
+              "doodle": [{"note": "l", "text": "logs to the rescue"}, {"note": "l", "text": "t is out!"}, {"note": "l", "text": "now it stands alone"}]
+            }
+          ]
+        },
+        {
+          "title": "Use the calculator",
+          "recap": "Any base works: log₂ 50 = log 50 ÷ log 2, about 5.6.",
+          "pauseBefore": true,
+          "prompt": "Many calculators only have a normal log key. What do we type in?",
+          "choice": {
+            "right": "{log 50}/{log 2}",
+            "wrong": "log {50}/{2}",
+            "why": "That would be log 25, and that's only about 1.4. We divide the two logs, not the numbers inside."
+          },
+          "beats": [
+            {
+              "say": "Take the normal log of both, and divide: the log of 50 over the log of 2.",
+              "when": {
+                "write": [["t", "Take the normal"], ["log 50", "the log of 50"], ["/", "over"], ["log 2", "the log of 2"]]
+              },
+              "write": { "answer": "t = {log 50}/{log 2}", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "The calculator says about 5.6. So after a bit more than 5 and a half hours, there are 5000.",
+              "when": {
+                "write": [["About", "about 5.6"], ["hours", "hours"]],
+                "draw": "about 5.6",
+                "draw2": "about 5.6"
+              },
+              "write": { "note": "About 5.6 hours", "id": "num" },
+              "draw": {
+                "into": "grow",
+                "alt": "The curve reaches 5000 after about 5.6 hours.",
+                "shapes": [
+                  { "circle": [509.5, 71, 9], "color": "green" },
+                  { "circle": [509.5, 71, 5], "color": "green" },
+                  { "circle": [509.5, 71, 2], "color": "green" },
+                  { "line": [509.5, 81, 509.5, 221], "color": "green", "dashed": true },
+                  { "label": "5.6", "at": [475.5, 191], "size": 34, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "hours",
+                "alt": "It is about 5.6 hours.",
+                "shapes": [{"label": "5.6 h", "at": [585, 158], "size": 38, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "2⁵ = 32 and 2⁶ = 64. 50 is between them, so t is between 5 and 6.",
+          "pauseBefore": true,
+          "prompt": "Does 5.6 make sense? What are 2⁵ and 2⁶?",
+          "choice": { "right": "32 and 64, so yes", "wrong": "10 and 12, so no", "why": "That's 2 times 5 and 2 times 6. An exponent means multiplying 2 by itself." },
+          "beats": [
+            {
+              "say": "2 to the power of 5 is 32, and 2 to the power of 6 is 64. 50 is between them, so t is between 5 and 6. It fits.",
+              "when": {
+                "write": [["2⁵ = 32", "2 to the power"], ["2⁶ = 64", "2 to the power of 6"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "2⁵ = 32, 2⁶ = 64", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-logs",
+      "kind": "challenge",
+      "title": "Solve log₂ x + log₂(x − 6) = 4",
+      "verify": { "cases": [{"x": 8}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Two logs with the same base, and a plus between them. That's a hint.",
+              "when": {
+                "write": [["log₂ x", "Two logs"], ["+ log₂", "and a plus"], ["= 4", "That's a hint"]]
+              },
+              "write": { "math": "log₂ x + log₂(x − 6) = 4", "id": "p" },
+              "doodle": [{"note": "p", "text": "same base!"}, {"note": "p", "text": "plus: a hint"}, {"note": "p", "text": "two into one"}]
+            }
+          ]
+        },
+        {
+          "title": "Make one log",
+          "recap": "Plus between logs means times inside: log₂(x(x − 6)) = 4.",
+          "pauseBefore": true,
+          "prompt": "How do we turn the two logs into one?",
+          "choice": { "right": "Multiply x and x − 6", "wrong": "Add x and x − 6", "why": "Logs are exponents. Adding exponents belongs to multiplying the numbers." },
+          "beats": [
+            {
+              "say": "Plus between the logs means times inside. So it's one log, with x times x minus 6 in it.",
+              "when": {
+                "write": [["log₂(", "it's one log"], ["x(x − 6)", "with x times"], ["= 4", "in it"]],
+                "draw": [[0, "Plus between"], [2, "times inside"]]
+              },
+              "write": { "math": "log₂(x(x − 6)) = 4", "id": "one" },
+              "draw": {
+                "id": "rule",
+                "size": [640, 190],
+                "alt": "Plus outside the logs becomes times inside one log.",
+                "shapes": [
+                  { "label": "log₂ x  +  log₂(x − 6)", "at": [320, 40], "size": 46 },
+                  { "arrow": [320, 68, 320, 118], "color": "red" },
+                  { "label": "log₂(x · (x − 6))", "at": [320, 152], "size": 46, "color": "blue" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Undo the log",
+          "recap": "A log is an exponent: the inside equals 2⁴, so 16.",
+          "pauseBefore": true,
+          "prompt": "Now the log has to go. What do we write?",
+          "choice": { "right": "x(x − 6) = 2⁴", "wrong": "x(x − 6) = 4²", "why": "The base is 2, and the base stays the base. The 4 is the exponent." },
+          "beats": [
+            {
+              "say": "The log is 4, so 2 to the power of 4 is what's inside. And that's 16.",
+              "when": {
+                "write": [["x(x − 6)", "The log is 4"], ["= 2⁴", "2 to the power"], ["= 16", "that's 16"]]
+              },
+              "write": { "math": "x(x − 6) = 2⁴ = 16", "id": "u" }
+            }
+          ]
+        },
+        {
+          "title": "Solve the quadratic",
+          "recap": "x² − 6x − 16 = 0 factors into (x − 8)(x + 2) = 0.",
+          "pauseBefore": true,
+          "prompt": "This is a quadratic equation. What next?",
+          "choice": { "right": "Bring the 16 over", "wrong": "Set both factors to 16", "why": "That only works if one side is 0. So first we need a 0." },
+          "beats": [
+            {
+              "say": "Multiply out, and bring the 16 over, so one side is 0.",
+              "when": {
+                "write": [["x² − 6x", "Multiply out"], ["− 16", "bring the 16"], ["= 0", "is 0"]]
+              },
+              "write": { "math": "x² − 6x − 16 = 0", "id": "quad" }
+            },
+            {
+              "say": "Negative 8 times 2 is negative 16, and negative 8 plus 2 is negative 6. So these are the factors.",
+              "when": {
+                "write": [["(x − 8)", "Negative 8 times"], ["(x + 2)", "negative 8 plus 2"], ["= 0", "these are"]]
+              },
+              "write": { "math": "(x − 8)(x + 2) = 0", "id": "f" }
+            },
+            {
+              "say": "So x could be 8, or x could be negative 2.",
+              "when": {
+                "write": [["x = 8", "x could be 8"], ["or", "or x"]],
+                "draw2": [[0, "So x"], [29, "be 8"], [33, "negative 2"]]
+              },
+              "write": { "math": "x = 8 or x = −2", "id": "both" },
+              "draw2": {
+                "id": "nl",
+                "size": [640, 190],
+                "alt": "A number line with dots at 8 and at −2.",
+                "shapes": [
+                  { "arrow": [20, 115, 620, 115], "both": true },
+                  { "line": [45, 105, 45, 125] },
+                  { "line": [87.3, 105, 87.3, 125] },
+                  { "line": [129.6, 105, 129.6, 125] },
+                  { "line": [171.9, 105, 171.9, 125] },
+                  { "line": [214.2, 105, 214.2, 125] },
+                  { "line": [256.5, 105, 256.5, 125] },
+                  { "line": [298.8, 105, 298.8, 125] },
+                  { "line": [341.2, 105, 341.2, 125] },
+                  { "line": [383.5, 105, 383.5, 125] },
+                  { "line": [425.8, 105, 425.8, 125] },
+                  { "line": [468.1, 105, 468.1, 125] },
+                  { "line": [510.4, 105, 510.4, 125] },
+                  { "line": [552.7, 105, 552.7, 125] },
+                  { "line": [595, 105, 595, 125] },
+                  { "label": "−3", "at": [45, 151], "size": 30 },
+                  { "label": "−2", "at": [87.3, 151], "size": 30 },
+                  { "label": "−1", "at": [129.6, 151], "size": 30 },
+                  { "label": "0", "at": [171.9, 151], "size": 30 },
+                  { "label": "1", "at": [214.2, 151], "size": 30 },
+                  { "label": "2", "at": [256.5, 151], "size": 30 },
+                  { "label": "3", "at": [298.8, 151], "size": 30 },
+                  { "label": "4", "at": [341.2, 151], "size": 30 },
+                  { "label": "5", "at": [383.5, 151], "size": 30 },
+                  { "label": "6", "at": [425.8, 151], "size": 30 },
+                  { "label": "7", "at": [468.1, 151], "size": 30 },
+                  { "label": "8", "at": [510.4, 151], "size": 30 },
+                  { "label": "9", "at": [552.7, 151], "size": 30 },
+                  { "label": "10", "at": [595, 151], "size": 30 },
+                  { "circle": [510.4, 115, 13], "color": "blue" },
+                  { "circle": [510.4, 115, 9], "color": "blue" },
+                  { "circle": [510.4, 115, 5], "color": "blue" },
+                  { "circle": [510.4, 115, 2], "color": "blue" },
+                  { "circle": [87.3, 115, 13], "color": "blue" },
+                  { "circle": [87.3, 115, 9], "color": "blue" },
+                  { "circle": [87.3, 115, 5], "color": "blue" },
+                  { "circle": [87.3, 115, 2], "color": "blue" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Look out!",
+          "recap": "A log only takes numbers above 0. So −2 is out, and x = 8.",
+          "pauseBefore": true,
+          "prompt": "Do both of them really work?",
+          "choice": { "right": "No, −2 is not allowed", "wrong": "Yes, both work", "why": "Put negative 2 into the first log. A log can't take a negative number." },
+          "beats": [
+            {
+              "say": "Only numbers above 0 go into a log. So negative 2 is out, and x is 8.",
+              "when": {
+                "write": "and x is 8",
+                "mark": "is out",
+                "draw2": [[0, "Only numbers above"], [2, "is out"], [4, "and x is 8"]],
+                "draw3": [[0, "Only numbers above"], [6, "negative 2 is out"], [7, "and x is 8"]]
+              },
+              "write": { "answer": "x = 8", "id": "ans" },
+              "mark": { "strike": "both", "part": "x = −2" },
+              "draw2": {
+                "into": "nl",
+                "alt": "x has to be above 6, because x − 6 has to be above 0. So −2 is crossed out and 8 is left.",
+                "shapes": [
+                  { "arrow": [429.8, 60, 605, 60], "color": "green" },
+                  { "label": "allowed: x above 6", "at": [463.8, 28], "size": 32, "color": "green" },
+                  { "line": [67.3, 95, 107.3, 135], "color": "red" },
+                  { "line": [107.3, 95, 67.3, 135], "color": "red" },
+                  { "circle": [510.4, 115, 24], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "graph",
+                "size": [685.6, 256],
+                "alt": "The curve only exists to the right of 6. It reaches the height 4 at x = 8.",
+                "shapes": [
+                  { "arrow": [20, 155.6, 645.6, 155.6], "color": "muted" },
+                  { "arrow": [139.6, 242, 139.6, 14], "color": "muted" },
+                  { "line": [507.6, 149.6, 507.6, 161.6], "color": "muted" },
+                  { "label": "8", "at": [507.6, 180.6], "size": 28, "color": "muted" },
+                  { "line": [133.6, 59.6, 145.6, 59.6], "color": "muted" },
+                  { "label": "4", "at": [112.6, 59.6], "size": 28, "color": "muted" },
+                  {
+                    "curve": [
+                      416.8,
+                      221.1,
+                      417.3,
+                      208.3,
+                      418.0,
+                      195.4,
+                      419.1,
+                      182.5,
+                      420.6,
+                      169.5,
+                      422.9,
+                      156.4,
+                      426.1,
+                      143.3,
+                      430.9,
+                      129.9,
+                      437.7,
+                      116.3,
+                      447.5,
+                      102.4,
+                      461.8,
+                      88.1,
+                      482.4,
+                      73.1,
+                      512.3,
+                      57.4,
+                      555.5,
+                      40.9,
+                      618,
+                      23.2
+                    ],
+                    "color": "blue"
+                  },
+                  { "line": [139.6, 59.6, 497.6, 59.6], "color": "red", "dashed": true },
+                  { "circle": [507.6, 59.6, 9], "color": "green" },
+                  { "circle": [507.6, 59.6, 5], "color": "green" },
+                  { "circle": [507.6, 59.6, 2], "color": "green" },
+                  { "line": [507.6, 69.6, 507.6, 155.6], "color": "green", "dashed": true },
+                  { "label": "starts after 6", "at": [272.6, 203.6], "size": 32, "color": "blue" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "log₂ 8 + log₂ 2 = 3 + 1 = 4.",
+          "pauseBefore": true,
+          "prompt": "And how do we check the 8?",
+          "choice": { "right": "Put 8 in for x", "wrong": "Put 8 in for x − 6", "why": "x is 8, so x minus 6 is 2. Those are the two numbers in the logs." },
+          "beats": [
+            {
+              "say": "Log base 2 of 8 is 3. 8 minus 6 is 2, and log base 2 of 2 is 1. 3 plus 1 is 4, so it fits.",
+              "when": {
+                "write": [["log₂ 8", "Log base 2"], ["+ log₂ 2", "and log base"], ["= 3 + 1", "3 plus 1"], ["= 4", "is 4"]],
+                "mark": "so it fits"
+              },
+              "write": { "math": "log₂ 8 + log₂ 2 = 3 + 1 = 4", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

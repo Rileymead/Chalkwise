@@ -217,6 +217,40 @@ test('raised and lowered digits are small and in the right place', () => {
   // Teardown: nothing to clean up
 });
 
+test('every sign in an exponent is small and raised, and a log base is small and low', () => {
+  // Setup
+  const middle = b => b.y + b.h / 2;
+
+  // Execute
+  const wrong = [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᐟⁿᵐˣʸᵗ'].filter(sign => {
+    const [base, raised] = Ink.layoutText('8' + sign, {size: 60}).boxes;
+    return !(raised.h < base.h * 0.75 && middle(raised) < middle(base));
+  });
+  const [, , , low, , eight] = Ink.layoutText('log₂ 8', {size: 60}).boxes;
+
+  // Test
+  assert.deepEqual(wrong, []);
+  assert.ok(low.h < eight.h * 0.7 && middle(low) > middle(eight));
+
+  // Teardown: nothing to clean up
+});
+
+test('a cube root is a root sign with a small 3 that touches nothing', () => {
+  // Setup
+  const strokes = markup => { const l = Ink.layoutText(markup, {size: 60}); return {all: l.strokes.filter(s => s.at === 0), plain: l.plain}; };
+
+  // Execute
+  const square = strokes('√{27}'), cube = strokes('∛{27}');
+
+  // Test
+  assert.equal(cube.plain, '∛27');
+  assert.equal(cube.all.length, square.all.length + 1, 'one stroke more: the 3');
+  const boxes = cube.all.map(s => Ink.bounds([s])), three = boxes.reduce((a, b) => a.w * a.h < b.w * b.h && a.h > 5 ? a : b.h > 5 ? b : a);
+  assert.ok(three.h < 25 && three.x < Math.min(...boxes.filter(b => b !== three && b.w > 25).map(b => b.x)), 'small, and left of the bar');
+
+  // Teardown: nothing to clean up
+});
+
 test('every part a lesson marks is found in its target', () => {
   // Setup
   const cases = [];
@@ -347,13 +381,13 @@ test('ink.js also works as a plain browser script', () => {
   // Teardown: nothing to clean up
 });
 
-test('there are 28 segments to lay out', () => {
+test('there are 40 segments to lay out', () => {
   // Setup: the lessons are read at the top of the file
   // Execute
   const count = segments.length;
 
   // Test
-  assert.equal(count, 28);
+  assert.equal(count, 40);
 
   // Teardown: nothing to clean up
 });

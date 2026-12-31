@@ -7,10 +7,11 @@ major step to ask *"What do you think comes next?"*.
 Built for the 2027 Swift Student Challenge: SwiftUI, Apple frameworks only,
 fully offline, English.
 
-**Status:** prototype. Algebra is complete: linear equations, slope, factoring
-quadratics, inequalities and systems of equations. Each has a basic problem, the
-rule, and two harder problems. Algebra 2 has started: functions and the quadratic
-formula. Its other topics, and the other seven classes, show as "Coming soon".
+**Status:** prototype. Two classes are complete. Algebra: linear equations, slope,
+factoring quadratics, inequalities and systems of equations. Algebra 2: functions, the
+quadratic formula, complex numbers, exponents and roots, and logarithms. Each topic has
+a basic problem, the rule, and two harder problems. The other seven classes show as
+"Coming soon".
 
 ## Try it
 
@@ -99,7 +100,12 @@ Board items: `math`, `answer` (circled), `note` (margin note), `text`, `rule`
 (boxed) and `graph`. Write `{top}/{bottom}` for a stacked fraction, and `<`, `>`, `≤`, `≥`
 for inequalities. An answer with two parts is written `x = 2, y = 3`, and one with two
 solutions `x = 1 or x = 4`. A square root is `√49`, or `√{x + 1}` if more than a number is under it
-(also inside a fraction: `{−b ± √{b² − 4ac}}/{2a}`).
+(also inside a fraction: `{−b ± √{b² − 4ac}}/{2a}`). A cube root is `∛27` or `∛{x + 1}`.
+Exponents and log bases are small characters: `2⁻³`, `xᵐ⁺ⁿ`, `27²ᐟ³` (copy the raised slash
+`ᐟ` from here), `log₂ 8`. A log without a base has base 10. `i` is the imaginary unit.
+
+If the solutions are complex numbers, list them in `verify`: `"solutions": ["3i", "−3i"]`.
+The tests then put each one in for x.
 
 A lesson with functions says in `verify` what they do, so the tests can work out lines
 like `f(4) = 11`: `"verify": { "cases": [{ "x": 4 }], "functions": { "f": "2x + 3" } }`.

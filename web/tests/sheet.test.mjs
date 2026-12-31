@@ -52,6 +52,20 @@ test('two boards fit on every page, inside the margins and apart from each other
   // Teardown: nothing to clean up
 });
 
+test('exponents, log bases and cube roots are printed small, not as gaps', async () => {
+  // Setup
+  const normal = Sheet.textWidth('2', 10), signs = [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᐟⁿᵐˣʸᵗ₀₁₂₃₄₅₆₇₈₉ₐ∛'];
+  // Execute
+  const unknown = signs.filter(ch => ch !== '∛' && !Sheet.known(ch)), wide = [...'⁰⁴⁵⁶₂'].filter(ch => !(Sheet.textWidth(ch, 10) > 0 && Sheet.textWidth(ch, 10) < normal));
+  const lines = Sheet.pages(lessons.find(l => l.id === 'exponents'), [0, 1, 2, 3].map(index => ({index, look: 0, take: 0}))).flatMap(p => p.texts).map(t => t.text).join(' ');
+  // Test
+  assert.deepEqual(unknown, []);
+  assert.deepEqual(wide, []);
+  assert.match(lines, /2⁻³/);
+  assert.ok(!lines.includes('∛'));
+  // Teardown: nothing to clean up
+});
+
 test('the sheet has the math but not the doodles', () => {
   // Setup
   const lesson = lessons.find(l => l.id === 'linear-equations'), board = Ink.layoutSegment(lesson.segments[0], {w: 1780, h: 1000, portrait: false, look: 0, take: 0});
