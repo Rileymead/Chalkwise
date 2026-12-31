@@ -268,6 +268,8 @@ const {spoken} = Speech, DEFAULT_PROMPT = Speech.PROMPT;
 /* ---------- Narrators ---------- */
 // Everything the tutor says is recorded in two voices, one small file per line (see web/tools/make_voice.py).
 // RECORDED.lines["the exact words"] = {file, man: seconds, woman: seconds, pauses: {man: [...], woman: [...]}}
+// Online, all lines of one part come in one file (see web/build.py):
+// RECORDED.packs.man["slope-0"] = {url, at: {file: [first byte, end]}}
 const RECORDED = JSON.parse($('voices').textContent);
 // How long a line takes at normal speed. Muted lessons keep the same pace as the voice.
 const seconds = text => RECORDED.lines[text]?.[settings.voice] ?? Math.max(1.2, text.split(/\s+/).filter(Boolean).length / 2.6 + 0.4);
@@ -299,14 +301,23 @@ class RecordedNarrator {
     this.audio = new Audio(); this.audio.preservesPitch = true;   // faster, but not higher
     // The phone's own play button must not repeat an old line while there is nothing to say (muted, or waiting for an answer).
     this.audio.addEventListener('play', () => { if ((!this.cur || this.cur.backup) && !this.audio.src.startsWith('data:')) this.audio.pause(); });
-    this.cur = null; this.t = null; this.ready = {}; this.loading = {};   // ready: files fetched ahead, as blob: addresses
+    this.cur = null; this.t = null; this.ready = {}; this.loading = {};   // ready: lines fetched ahead, as blob: addresses
   }
   url(line) { return `audio/${settings.voice}/${line.file}.mp3`; }
   speak(text, speed, token) {
     this.stop();
     const line = RECORDED.lines[text];
     this.cur = {text, speed, token, line, f: 0, paused: false, backup: !line};
-    if (line) this.play(this.cur, this.ready[this.url(line)] || this.url(line)); else this.backup.speak(text, speed, token);
+    if (!line) return this.backup.speak(text, speed, token);
+    if (this.ready[this.url(line)] || !ONLINE) return this.play(this.cur, this.ready[this.url(line)] || this.url(line));
+    // Not here yet: wait for it. After 8 seconds the device's own voice says this line.
+    const cur = this.cur; let waited = 0;
+    this.load(this.url(line)).then(src => { if (this.cur === cur && !cur.backup && !cur.src) this.play(cur, src); });
+    this.t = setInterval(() => { if (!cur.paused && ++waited > 80) this.useBackup(cur); }, 100);
+  }
+  useBackup(cur) {
+    cur.backup = true; this.silence();
+    this.backup.speak(cur.text, cur.speed, cur.token); if (cur.paused) this.backup.pause();
   }
   // Plays the current line from where it is (cur.f).
   play(cur, src) {
@@ -315,8 +326,7 @@ class RecordedNarrator {
     const giveUp = () => {
       if (!mine()) return;
       if (src.startsWith('blob:')) return this.play(cur, this.url(cur.line));
-      cur.backup = true; this.silence();
-      this.backup.speak(cur.text, cur.speed, cur.token); if (cur.paused) this.backup.pause();
+      this.useBackup(cur);
     };
     a.onerror = giveUp;
     a.onended = () => { if (!mine()) return; this.silence(); this.cur = null; this.onEvent({type:'progress', token: cur.token, f: 1}); this.onEvent({type:'end', token: cur.token}); };
@@ -336,13 +346,30 @@ class RecordedNarrator {
       this.onEvent({type:'progress', token: cur.token, f: cur.f});
     }, 50);
   }
-  // Fetches a file and keeps it. Gives its blob: address, or the plain one if that fails (for example without a server).
-  // Fetched files start without a gap, and can start in the middle.
+  // Fetches a line and keeps it. Gives its blob: address, or the plain one if that fails.
+  // Fetched lines start without a gap, and can start in the middle.
   load(url) {
-    return this.loading[url] ||= !/^http/.test(location.protocol) ? Promise.resolve(url) : fetch(url)
+    if (this.ready[url] || !ONLINE) return Promise.resolve(this.ready[url] || url);
+    const [, who, file] = url.match(/(\w+)\/(\w+)\.mp3$/), packs = RECORDED.packs?.[who] || {};
+    const here = packs[`${player?.lesson.id}-${player?.seg}`], pack = here?.at[file] ? here : Object.values(packs).find(p => p.at[file]);
+    return this.loadPack(who, pack).then(() => this.ready[url]).catch(() => this.fetch(url).then(b => this.ready[url] ||= URL.createObjectURL(b))).catch(() => url);
+  }
+  // Fetches all lines of one part at once, and cuts the file into its lines.
+  loadPack(who, pack) {
+    if (!pack) return Promise.reject(new Error('no pack'));
+    return this.fetch(pack.url).then(b => { for (const [file, [from, to]] of Object.entries(pack.at)) this.ready[`audio/${who}/${file}.mp3`] ||= URL.createObjectURL(b.slice(from, to, 'audio/mpeg')); });
+  }
+  // One request per file, however often it is asked for. A failed one may be tried again.
+  fetch(url) {
+    return this.loading[url] ||= fetch(url)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then(b => this.ready[url] = URL.createObjectURL(new Blob([b], {type: 'audio/mpeg'})))
-      .catch(() => { delete this.loading[url]; return url; });
+      .then(b => new Blob([b], {type: 'audio/mpeg'}))
+      .catch(e => { delete this.loading[url]; throw e; });
+  }
+  // Gets a whole part ready before it starts.
+  preparePart(lessonId, seg) {
+    const pack = RECORDED.packs?.[settings.voice]?.[`${lessonId}-${seg}`];
+    if (ONLINE && pack) this.loadPack(settings.voice, pack).catch(() => {});
   }
   prepare(texts) { for (const text of texts) if (RECORDED.lines[text]) this.load(this.url(RECORDED.lines[text])); }
   // Another voice was chosen: once its file is here, it carries on from the same place in the sentence.
@@ -358,10 +385,11 @@ class RecordedNarrator {
     this.audio.src = SILENCE; this.audio.play().catch(() => {});
   }
   pause() { if (!this.cur) return; this.cur.paused = true; this.cur.backup ? this.backup.pause() : this.audio.pause(); }
-  resume() { const cur = this.cur; if (!cur) return; cur.paused = false; cur.backup ? this.backup.resume() : this.audio.play().catch(() => {}); }
+  resume() { const cur = this.cur; if (!cur) return; cur.paused = false; if (cur.backup) this.backup.resume(); else if (cur.src) this.audio.play().catch(() => {}); }
   silence() { clearInterval(this.t); this.t = null; this.audio.onerror = this.audio.onended = this.audio.onpause = this.audio.onplay = null; this.audio.pause(); }
   stop() { this.cur = null; this.silence(); this.backup.stop(); }
 }
+const ONLINE = /^http/.test(location.protocol);   // a file opened from disk can't fetch: it plays the single files
 const SILENCE = 'data:audio/wav;base64,' + btoa('RIFF\x64\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x40\x03\0\0' + '\x80'.repeat(832));
 
 // The device's own voice. Only a backup now: how it sounds depends on the device.
@@ -961,6 +989,7 @@ function startSegment(i) {
   if (player.phase === 'idle' && i === player.seg) return begin();   // the title is already there
   nextView(i);
   player.open(i);
+  voice.preparePart(player.lesson.id, i);
   voice.unlock();   // after open(), which silences the voice: otherwise the unlock itself is cancelled
   skipWhenBuilt = false;
   starting = true;
@@ -1068,6 +1097,7 @@ function renderCaption() {
     capL.innerHTML = `<div class="lab"><i></i>${esc(L.title)} · ${esc(segLabel(player.seg))}</div><div class="opts" style="margin-top:6px"><button class="pill main" id="go"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>Start the lesson</button></div>`;
   } else if (player.phase === 'end') {
     const others = L.segments.map((s, i) => ({s, i}));
+    voice.preparePart(L.id, (player.seg + 1) % L.segments.length);   // most likely the next one
     let opts, msg;
     if (sg.kind === 'basic') { opts = others.filter(o => o.s.kind === 'rule').map(o => [o.i, 'Show me the rule']); msg = "Nice work! Now let's name the rule behind it."; }
     else {

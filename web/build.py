@@ -7,10 +7,17 @@ same lessons. The template can also ask for web/ink.js (draws text as pen
 strokes), web/font.json (its alphabet), web/speech.js (how things are read out),
 web/timing.js (when the pen writes what), web/sheet.js (the notes to print) and
 web/voice.json (the recordings).
+
+An online page may only have a few hundred files, and there is one recording per
+spoken line. So this also joins the recordings of each part of a lesson into one
+file, web/packs/<voice>/<part>-<fingerprint>.mp3, and tells the page where each
+line starts and ends in it. Put index.html and packs/ online; audio/ can stay home.
+
 Run it after changing any of these:
 
     python3 web/build.py
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -26,13 +33,45 @@ for path in sorted(lessons_dir.glob("lesson-*.json")):
     lessons[lesson["id"]] = lesson
 
 web = root / "web"
+
+
+def pack(voices):
+    """Join the recordings of each part. Gives {voice: {part: {"url": ..., "at": {file: [start, end]}}}}."""
+    packs = {}
+    for who in voices["voices"]:
+        folder = web / "packs" / who
+        folder.mkdir(parents=True, exist_ok=True)
+        packs[who], wanted = {}, set()
+        for part, files in voices["parts"].items():
+            joined, at = b"", {}
+            for file in files:
+                sound = (web / "audio" / who / f"{file}.mp3").read_bytes()
+                at[file] = [len(joined), len(joined) + len(sound)]
+                joined += sound
+            # The fingerprint changes with the sound, so a browser never mixes an old file with a new page.
+            name = f"{part}-{hashlib.sha256(joined).hexdigest()[:8]}.mp3"
+            if not (folder / name).exists():
+                (folder / name).write_bytes(joined)
+            wanted.add(name)
+            packs[who][part] = {"url": f"packs/{who}/{name}", "at": at}
+        for old in folder.glob("*.mp3"):
+            if old.name not in wanted:
+                old.unlink()
+    return packs
+
+
+voices = {"voices": {}, "lines": {}, "parts": {}}
+if (web / "voice.json").exists():
+    voices = json.loads((web / "voice.json").read_text())
+recorded = {"lines": voices["lines"], "packs": pack(voices)}
+
 parts = {
     "__DATA__": json.dumps({"curriculum": curriculum, "lessons": lessons}, ensure_ascii=False),
     "__INK__": (web / "ink.js").read_text(),
     "__SHEET__": (web / "sheet.js").read_text(),
     "__SPEECH__": (web / "speech.js").read_text(),
     "__TIMING__": (web / "timing.js").read_text(),
-    "__VOICE__": (web / "voice.json").read_text() if (web / "voice.json").exists() else '{"lines": {}}',
+    "__VOICE__": json.dumps(recorded, ensure_ascii=False, separators=(",", ":")),
     "__FONT__": (web / "font.json").read_text(),
     # The font's licence asks for its notice to travel with every copy, so it goes inside the page.
     "__NOTICE__": (web / "FONT-LICENSE.txt").read_text().strip().replace("--", "- -"),

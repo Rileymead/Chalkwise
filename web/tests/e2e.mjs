@@ -151,7 +151,7 @@ check('the recorded voices play, and change speed and speaker in the middle of a
   assert.equal(fast.rate, 2);
   assert.ok(fast.at - from.at > 1.5, `twice as fast at once (${(fast.at - from.at).toFixed(2)} s in 1 s)`);
   assert.ok(woman.at / woman.of > fast.at / fast.of, 'the woman carries on where the man was');
-  assert.ok(asked.some(u => u.includes('/audio/woman/')) && asked.some(u => u.includes('/audio/man/')));
+  assert.ok(asked.some(u => u.includes('/packs/woman/')) && asked.some(u => u.includes('/packs/man/')));
   assert.ok(stopped.paused && still.at === stopped.at, 'pause stops the voice');
   assert.ok(end.heard >= 12, `every line was played (${end.heard})`);
   assert.equal(seen.hidden + seen.partial, 0);
@@ -201,10 +201,62 @@ check('a phone call or unplugged headphones pause the lesson', async () => {
   await page.context().close(); server.close();
 });
 
+check('on a slow connection the lesson waits for its voice, and asks for one file per part', async () => {
+  // Setup
+  const {server, base} = await serve(), page = await open(browser, {base, muted: false, speed: 1}), asked = [];
+  page.on('request', r => { if (/\.mp3/.test(r.url())) asked.push(new URL(r.url()).pathname); });
+  await page.route('**/packs/**', async route => { await new Promise(done => setTimeout(done, 3500)); await route.continue(); });
+  await page.evaluate(() => { window.device = 0; const say = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { if (u.text) window.device++; say(u); }; });
+  await listen(page);
+
+  // Execute
+  await page.evaluate(() => { location.hash = 'functions'; });
+  await page.waitForSelector('#go');
+  await page.click('#go');
+  await page.waitForTimeout(2000);
+  const early = await page.evaluate(() => window.heard.length);
+  await page.waitForFunction(() => window.heard.length > 0, null, {timeout: 6000});
+  await page.waitForTimeout(1000);
+  const talking = await sound(page), device = await page.evaluate(() => window.device);
+
+  // Test
+  assert.equal(early, 0, 'nothing is said before the voice is here');
+  assert.ok(talking.at > 0.4 && !talking.paused, `then the recording plays (${JSON.stringify(talking)})`);
+  assert.equal(device, 0, 'the device voice did not take over');
+  assert.equal(asked.length, 1, `one file for the whole part (${asked.join()})`);
+  assert.match(asked[0], /^\/packs\/man\/functions-0-/);
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close(); server.close();
+});
+
+check('without the joined files the single recordings still play', async () => {
+  // Setup
+  const {server, base} = await serve(), page = await open(browser, {base, muted: false, speed: 1}), asked = [];
+  page.on('request', r => asked.push(r.url()));
+  await page.route('**/packs/**', route => route.abort());
+  await listen(page);
+
+  // Execute
+  await page.evaluate(() => { location.hash = 'slope'; });
+  await page.waitForSelector('#go');
+  await page.click('#go');
+  await page.waitForTimeout(2500);
+  const talking = await sound(page);
+
+  // Test
+  assert.ok(talking.at > 0.4 && !talking.paused, `the man talks (${JSON.stringify(talking)})`);
+  assert.ok(asked.some(u => u.includes('/audio/man/')), 'from his single files');
+
+  // Teardown
+  await page.context().close(); server.close();
+});
+
 check('without the recordings the lesson still plays', async () => {
   // Setup
   const {server, base} = await serve(), page = await open(browser, {base, muted: false, hash: 'slope'});
-  await page.route('**/audio/**', route => route.abort());
+  await page.route(/\/(audio|packs)\//, route => route.abort());
 
   // Execute
   await playToEnd(page);

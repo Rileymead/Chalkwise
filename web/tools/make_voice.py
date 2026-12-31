@@ -13,7 +13,8 @@ Run, from anywhere:
     python web/tools/make_voice.py /path/to/model-folder --force   # record everything again
 
 Writes web/audio/man/<key>.mp3, web/audio/woman/<key>.mp3 and web/voice.json
-(the length of every recording, and where the voice pauses in it).
+(the length of every recording, where the voice pauses in it, and which
+recordings each part of a lesson needs). Run web/build.py afterwards.
 The key comes from the exact text of the line, so a changed line gets a new file.
 If you change a voice, a speed, say_as() or the sound settings, use --force:
 files that already exist are otherwise left as they are.
@@ -39,13 +40,18 @@ LEAD, TAIL = 0.05, 0.20  # seconds of silence before and after the speech
 
 
 def lesson_lines():
-    """Ask web/speech.js for the lines, so the page and the recorder always agree."""
+    """Ask web/speech.js for the lines, so the page and the recorder always agree.
+
+    Gives every line once, and the lines of each part: {"slope-0": [...], "slope-1": [...]}.
+    """
     script = """
         const fs = require('fs'), path = require('path');
         const Speech = require(process.argv[1]), dir = process.argv[2];
         const names = fs.readdirSync(dir).filter(f => /^lesson-.*\\.json$/.test(f)).sort();
         const lessons = names.map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
-        console.log(JSON.stringify(Speech.lines(lessons)));
+        const parts = {};
+        for (const l of lessons) l.segments.forEach((s, i) => parts[l.id + '-' + i] = Speech.lines([{segments: [s]}]));
+        console.log(JSON.stringify([Speech.lines(lessons), parts]));
     """
     out = subprocess.check_output(["node", "-e", script, str(WEB / "speech.js"), str(LESSONS)])
     return json.loads(out)
@@ -240,7 +246,7 @@ def main():
         if not (args.models / name).is_file():
             parser.error(f"{name} is not in {args.models} (see the top of this file)")
 
-    lines = lesson_lines()
+    lines, parts = lesson_lines()
     for line in lines:
         say_as(line)  # stop before recording anything if a line has symbols in it
 
@@ -268,7 +274,9 @@ def main():
         info["pauses"] = {v: pauses(line, mp3_path(v, line)) for v in VOICES}
         entries.append(f"    {json.dumps(line, ensure_ascii=False)}: {json.dumps(info)}")
     names = json.dumps({v: name for v, (name, _) in VOICES.items()})
-    text = f'{{\n  "voices": {names},\n  "lines": {{\n' + ",\n".join(entries) + "\n  }\n}\n"
+    needs = [f"    {json.dumps(part)}: {json.dumps([key_for(line) for line in said])}" for part, said in parts.items()]
+    text = (f'{{\n  "voices": {names},\n  "lines": {{\n' + ",\n".join(entries)
+            + '\n  },\n  "parts": {\n' + ",\n".join(needs) + "\n  }\n}\n")
     (WEB / "voice.json").write_text(text, encoding="utf-8")
     print("wrote", WEB / "voice.json")
 

@@ -34,6 +34,9 @@ Chrome. After changing a lesson, rebuild it with `python3 web/build.py`.
   in `web/audio/`, one file per line. After changing a `say` or `prompt`, run
   `web/tools/make_voice.py` (its first lines say how): it records only what is new. A line
   without a recording is read by the device's own voice.
+- **Putting it online.** `web/build.py` also joins the recordings into one file per problem and
+  voice, in `web/packs/` (not in git), because an online page may only have 512 files. Upload
+  `index.html` and `packs/`. The page fetches a problem's file and cuts out each line.
 - **Pen and voice.** Each thing is written when the tutor says it. The lesson files say which
   words belong to which writing (see *Timing* below), and `voice.json` knows where each
   recording pauses. `web/timing.js` turns that into a schedule for the one pen. If a sentence

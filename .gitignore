@@ -11,3 +11,6 @@ build/
 # Swift Package Manager (if used for local tooling)
 .build/
 .swiftpm/
+
+# Built by web/build.py from web/audio
+web/packs/

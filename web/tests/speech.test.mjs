@@ -2,7 +2,7 @@
 // Every test has four parts (SETT): Setup, Execute, Test, Teardown.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync, readdirSync, statSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import Speech from '../speech.js';
 
 const at = path => new URL(path, import.meta.url);
@@ -58,6 +58,41 @@ test('every line is recorded by the man and the woman', () => {
     }
   }
   assert.equal(Object.keys(voices.lines).length, lines.length, 'no recordings are left over');
+
+  // Teardown: nothing to clean up
+});
+
+test('the joined files hold exactly the recordings of each part', () => {
+  // Setup
+  const page = readFileSync(at('../index.html'), 'utf8');
+  const {lines, packs} = JSON.parse(page.match(/id="voices">(.*?)<\/script>/s)[1]);
+
+  for (const who of ['man', 'woman']) for (const lesson of lessons) lesson.segments.forEach((segment, i) => {
+    // Execute
+    const pack = packs[who][`${lesson.id}-${i}`], needed = Speech.lines([{segments: [segment]}]);
+    assert.ok(existsSync(at('../' + pack.url)), 'not built yet, run python3 web/build.py');
+    const joined = readFileSync(at('../' + pack.url));
+
+    // Test
+    for (const line of needed) {
+      const {file} = lines[line], [from, to] = pack.at[file];
+      assert.ok(joined.subarray(from, to).equals(readFileSync(at(`../audio/${who}/${file}.mp3`))), `${who}: "${line}"`);
+    }
+  });
+
+  // Teardown: nothing to clean up
+});
+
+test('the online page stays far below 512 files, the most it may have', () => {
+  // Setup
+  const folders = ['man', 'woman'].map(who => at(`../packs/${who}/`));
+
+  // Execute
+  const files = 1 + folders.reduce((n, folder) => n + readdirSync(folder).length, 0);
+
+  // Test
+  assert.equal(files, 1 + 2 * lessons.reduce((n, l) => n + l.segments.length, 0), 'the page, and one file per part and voice');
+  assert.ok(files < 450, `${files} files: time to join more of them (see pack() in web/build.py)`);
 
   // Teardown: nothing to clean up
 });
