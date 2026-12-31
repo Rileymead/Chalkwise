@@ -258,7 +258,7 @@ check('the theme button, replay and step dots work in the middle of a sketch', a
 });
 
 // The bar below the board and the board itself stay where they are, however long the sentence is.
-for (const [width, height] of [[1440, 780], [1366, 650], [1024, 768], [390, 844], [390, 700], [844, 390]]) check(`the controls stay still while the tutor talks (${width}x${height})`, async () => {
+for (const [width, height] of [[1440, 780], [1366, 650], [1024, 768], [390, 844], [390, 700], [844, 390], [750, 323]]) check(`the controls stay still while the tutor talks (${width}x${height})`, async () => {
   // Setup: this part has the longest sentences
   const page = await open(browser, {viewport: {width, height}, hash: 'linear-equations'});
   await page.click('#tabs [data-seg="1"]');
@@ -355,6 +355,33 @@ check('on an upright phone the tip is above the board, and the buttons are off t
     order.slice(1).forEach((id, i) => assert.ok(at[id].top >= at[order[i]].bottom, `${id} is below ${order[i]} (${width}x${height})`));
     assert.ok(at.surface.top - at.turn.bottom < 20, 'the tip is right above the board');
     assert.ok(height - at.capR.bottom >= lifted, `room below the buttons: ${Math.round(height - at.capR.bottom)} px (${width}x${height})`);
+
+    // Teardown
+    await page.context().close();
+  }
+});
+
+check('a phone on its side has a big board, with everything else beside it', async () => {
+  for (const [width, height] of [[750, 323], [667, 310], [844, 390]]) {
+    // Setup
+    const page = await open(browser, {viewport: {width, height}, hash: 'inequalities'});
+    const at = selector => page.$$eval(selector, all => all.map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => ({left: r.left, right: r.right, top: r.top, bottom: r.bottom})));
+
+    // Execute: the start of the first part, and the end of the rule, which has the most buttons
+    const [board] = await at('#surface'), bar = await at('#back, #theme, #tabs, #go, #capR > *');
+    await page.click('#tabs [data-seg="1"]');
+    await page.waitForTimeout(2600);
+    await playToEnd(page);
+    const [room] = await at('#capL'), buttons = await at('.opts button'), [tabs] = await at('#tabs'), [tab] = await at('#tabs .cur');
+
+    // Test
+    const where = `(${width}x${height})`;
+    assert.ok(board.right - board.left > width * 0.66, `the board is wide ${where}`);
+    for (const b of [...bar, ...buttons]) assert.ok(b.left > board.right && b.right <= width && b.top >= 0 && b.bottom <= height, `everything is beside the board ${where}`);
+    assert.equal(buttons.length, 3, 'two harder problems and replay');
+    for (const b of buttons) assert.ok(b.top >= room.top && b.bottom <= room.bottom + 0.5, `no button is cut off: ${b.bottom} of ${room.bottom} ${where}`);
+    assert.ok(tab.left >= tabs.left - 1 && tab.right <= tabs.right + 1, `the current tab is in view ${where}`);
+    assert.deepEqual(page.errors, []);
 
     // Teardown
     await page.context().close();

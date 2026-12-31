@@ -156,6 +156,17 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 @media(max-height:500px){.top{min-height:40px;padding-top:2px}.back,.tabs button{min-height:34px;padding-top:2px;padding-bottom:2px}#stage{padding:2px 8px}
   .cap{flex-wrap:nowrap;padding:0 0 4px;gap:10px;min-height:0}#pp{min-width:40px;padding:0}#ppT{display:none}.capR{width:auto;flex:none}.capL{flex:1 1 auto}.msg,.lab{display:none}.sub{font-size:14px;margin:0}
   .pill{min-height:36px;padding:0 12px;font-size:14px}.ib{width:38px;height:38px}.who button{height:34px;padding:0 8px;font-size:14px}#speed{width:96px;height:36px}.dots button{width:26px;height:26px}.dots{display:none}}
+/* A phone on its side: the board takes the full height, and everything else moves into a column on its right. */
+@media(max-height:500px) and (min-width:560px){
+  #app{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(170px,25vw,220px);column-gap:4px;padding-right:12px}
+  #stage{grid-area:1/1/3/2;padding:4px 0 4px 8px}
+  .top{grid-area:1/2;flex-wrap:wrap;gap:2px;padding:6px 0 0;min-height:0}.tabs{order:1;flex:1 0 100%;gap:0}.tabs:empty,.back:not([hidden])~.mark{display:none}.mark{margin:0}#theme{margin-left:auto}
+  .tabs button{padding:2px 10px;font-size:14px}
+  .cap{grid-area:2/2;flex-flow:column;align-items:stretch;width:auto;margin:0;padding:8px 0 6px;gap:6px}
+  .capL{flex:1 1 0;min-height:0;overflow:hidden}.capR{width:auto;flex:none;gap:6px 0;justify-content:space-between}
+  .opts{gap:4px}.opts .pill{min-height:32px;padding:0 10px;font-size:13px}.wide{display:none}
+  .who,.speed{flex:1 0 100%}.who button{flex:1}#speed{flex:1;width:0;height:32px}}
+@media(max-height:318px) and (min-width:560px){.cap{padding:4px 0}.capR{gap:4px 0}.who button{height:32px}#speed{height:28px}}
 @media(prefers-contrast:more){#strokes g.dim{opacity:1}}
 @media(prefers-reduced-motion:reduce){#pen,#pen svg,#pen.rest svg,#strokes g{transition:none}.sticky{animation:none}.pick,.pick path,.show{transition:none!important}}
 </style>
@@ -2057,10 +2068,16 @@ function fitBoard(keepShape = false) {
 // Keeps the bar below the board still. It gets room for the longest sentence of the lesson, before the
 // lesson starts. Otherwise a long sentence would make the bar taller, the board smaller and the bar
 // narrower, so the sentence would break differently, and everything would start jumping.
+const beside = matchMedia('(max-height:500px) and (min-width:560px)');   // a phone on its side: the bar is a column next to the board
 function holdCaption() {
   const root = document.documentElement.style, box = $('capL'), short = innerHeight <= 500;
   for (const name of ['--subH', '--capH']) root.removeProperty(name);
   if (!L) return;
+  if (beside.matches) {   // the subtitle gets the room that is left in the column, in whole lines
+    const line = 14 * 1.45;
+    root.setProperty('--subH', Math.max(2, Math.floor(box.clientHeight / line)) * line + 'px');
+    return void fitBoard(true);
+  }
   const lines = L.segments.flatMap(g => g.steps.flatMap(st => [st.prompt || DEFAULT_PROMPT, st.choice?.why || '', ...st.beats.map(b => b.say)]));
   const probe = document.createElement('div');
   probe.className = 'sub'; probe.style.cssText = 'position:absolute;visibility:hidden;max-height:none';
@@ -2488,8 +2505,14 @@ function saidSoFar() {
 }
 
 // Everything around the board: tabs, caption, subtitles and buttons.
+let tabInView = '';
 function renderControls() {
   setHTML($('tabs'), L.segments.map((sg, i) => `<button role="tab" aria-selected="${i === player.seg}" class="${i === player.seg ? 'cur' : ''}" data-seg="${i}">${player.done.has(i) ? '<span class="ck">✓</span> ' : ''}${segLabel(i)}</button>`).join(''));
+  if (tabInView !== L.id + player.seg + player.done.size) {   // on a phone not all tabs fit: show the current one
+    tabInView = L.id + player.seg + player.done.size;
+    const tabs = $('tabs'), tab = tabs.querySelector('.cur');
+    tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
+  }
   const now = [L.id, player.seg, player.phase, player.step, starting].join();
   if (now !== captionFor) { captionFor = now; renderCaption(); }
   // subtitle karaoke + controls
@@ -2524,7 +2547,7 @@ function renderCaption() {
       opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Try ' + segLabel(o.i)]);
       msg = sg.kind === 'rule' ? "That's the core idea. Want to try a harder one?" : opts.length ? 'Great job on a harder one!' : "You've done every problem in this lesson. Well done!";
     }
-    capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(240, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? ' with a new sketch' : ''}</button><button class="pill" id="toConcepts">Back to concepts</button></div>`;
+    capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(240, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? '<span class="wide">&nbsp;with a new sketch</span>' : ''}</button><button class="pill wide" id="toConcepts">Back to concepts</button></div>`;
   } else {
     capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div class="sub" id="sub"></div>`;
   }
