@@ -663,11 +663,11 @@
           "choice": { "right": "16 − 52", "wrong": "16 + 52", "why": "c is positive here, so there's no second minus sign. We take 52 away." },
           "beats": [
             {
-              "say": "Negative 4 squared is 16. 4 times 1 times 13 is 52. And 16 minus 52 is negative 36.",
+              "say": "Negative 4 squared is 16. a is 1, so we take away 4 times 13, and that's 52. And 16 minus 52 is negative 36.",
               "when": {
-                "write": [["(−4)²", "Negative 4 squared"], ["− 4 · 1", "4 times 1"], ["= 16", "And 16"], ["− 52", "minus 52"], ["= −36", "is negative 36"]]
+                "write": [["(−4)²", "Negative 4 squared"], ["− 4 · 13", "4 times 13"], ["= 16", "And 16"], ["− 52", "minus 52"], ["= −36", "is negative 36"]]
               },
-              "write": { "math": "(−4)² − 4 · 1 · 13 = 16 − 52 = −36", "id": "d" },
+              "write": { "math": "(−4)² − 4 · 13 = 16 − 52 = −36", "id": "d" },
               "doodle": [{"note": "d", "text": "below 0!"}, {"note": "d", "text": "uh-oh..."}, {"note": "d", "text": "no real solution"}]
             }
           ]
