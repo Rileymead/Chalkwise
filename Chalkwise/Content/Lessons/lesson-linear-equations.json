@@ -111,6 +111,7 @@
         },
         {
           "title": "Undo the + 3",
+          "recap": "The + 3 was added last, so we undo it first. Subtract 3 from both sides to keep the balance.",
           "pauseBefore": true,
           "choice": {
             "right": "Subtract 3 from both sides",
@@ -227,6 +228,7 @@
         },
         {
           "title": "Undo the × 2",
+          "recap": "Dividing by 2 is the opposite of multiplying by 2, so only x is left.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide both sides by 2",
@@ -309,6 +311,7 @@
         },
         {
           "title": "Check the answer",
+          "recap": "Put 4 back in for x. Both sides are 11, so x = 4 is right.",
           "pauseBefore": true,
           "prompt": "How could we check that 4 is right?",
           "choice": {
@@ -352,6 +355,7 @@
       "steps": [
         {
           "title": "Why it works",
+          "recap": "Two equal amounts stay equal if you do the same to both. Undo the last thing first, the way you take off your shoes before your socks.",
           "beats": [
             {
               "say": "Here's the idea behind what we just did.",
@@ -602,6 +606,7 @@
         },
         {
           "title": "Move the x terms",
+          "recap": "Subtract 2x, the smaller x term, from both sides. Then x is on one side only.",
           "pauseBefore": true,
           "choice": {
             "right": "Subtract 2x from both sides",
@@ -677,6 +682,7 @@
         },
         {
           "title": "Undo the − 7",
+          "recap": "The opposite of subtracting 7 is adding 7, on both sides.",
           "pauseBefore": true,
           "choice": {
             "right": "Add 7 to both sides",
@@ -714,6 +720,7 @@
         },
         {
           "title": "Undo the × 3",
+          "recap": "x is multiplied by 3, so divide both sides by 3.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide both sides by 3",
@@ -763,6 +770,7 @@
         },
         {
           "title": "Check the answer",
+          "recap": "Put 5 in on both sides. Both come out to 18, so x = 5 is right.",
           "pauseBefore": true,
           "prompt": "How could we check that 5 is right?",
           "choice": {
@@ -875,6 +883,7 @@
         },
         {
           "title": "Distribute",
+          "recap": "The 3 multiplies everything inside the parentheses: the x and the 4.",
           "pauseBefore": true,
           "choice": {
             "right": "Multiply the 3 by x and by 4",
@@ -969,6 +978,7 @@
         },
         {
           "title": "Gather the x terms",
+          "recap": "Subtract x from both sides. Then x is on one side only.",
           "pauseBefore": true,
           "choice": {
             "right": "Subtract x from both sides",
@@ -994,6 +1004,7 @@
         },
         {
           "title": "Undo the − 12",
+          "recap": "The opposite of subtracting 12 is adding 12, on both sides.",
           "pauseBefore": true,
           "choice": {
             "right": "Add 12 to both sides",
@@ -1024,6 +1035,7 @@
         },
         {
           "title": "Undo the × 2",
+          "recap": "x is multiplied by 2, so divide both sides by 2.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide both sides by 2",
@@ -1053,6 +1065,7 @@
         },
         {
           "title": "Check the answer",
+          "recap": "Put 9 in on both sides. Both come out to 15, so x = 9 is right.",
           "pauseBefore": true,
           "prompt": "How could we check that 9 is right?",
           "choice": {

@@ -105,6 +105,7 @@
         },
         {
           "title": "Make one equation",
+          "recap": "y is the same as x + 1, so write that in its place. Now there is only one unknown.",
           "pauseBefore": true,
           "choice": {
             "right": "Put x + 1 in place of y",
@@ -147,6 +148,7 @@
         },
         {
           "title": "Solve for x",
+          "recap": "Undo the + 1, then the × 2, like in any equation.",
           "pauseBefore": true,
           "choice": {
             "right": "Subtract 1 from both sides",
@@ -190,6 +192,7 @@
         },
         {
           "title": "Find y",
+          "recap": "The answer is a pair. Put x = 2 into the first equation to get y.",
           "pauseBefore": true,
           "prompt": "We know that x is 2. Are we done?",
           "choice": {
@@ -217,6 +220,7 @@
         },
         {
           "title": "Check both",
+          "recap": "The second equation is the real test, because we used the first one to find y.",
           "pauseBefore": true,
           "prompt": "Which equation makes the better test?",
           "choice": {
@@ -280,6 +284,7 @@
       "steps": [
         {
           "title": "Why it works",
+          "recap": "With one letter gone, it's an equation we already know how to solve. Adding two equations is fair, because the two sides of each one are equal.",
           "beats": [
             {
               "say": "The rule: get rid of one letter. Then you have one equation with one unknown, and you know how to solve that.",
@@ -542,6 +547,7 @@
         },
         {
           "title": "Cancel the y",
+          "recap": "+ 2y and − 2y cancel when we add the equations, so only x is left.",
           "pauseBefore": true,
           "choice": {
             "right": "Add the two equations",
@@ -619,6 +625,7 @@
         },
         {
           "title": "Solve for x",
+          "recap": "8x means 8 times x, so divide both sides by 8.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide both sides by 8",
@@ -649,6 +656,7 @@
         },
         {
           "title": "Find y",
+          "recap": "Put x = 2 into the first equation, and solve it for y.",
           "pauseBefore": true,
           "choice": { "right": "Put 2 in for x", "wrong": "Put 2 in for y", "why": "2 is the value of x. y is the one we're still looking for." },
           "beats": [
@@ -678,6 +686,7 @@
         },
         {
           "title": "Check the answer",
+          "recap": "Put both numbers into the second equation. It comes out to 12, so the pair is right.",
           "pauseBefore": true,
           "prompt": "How could we check the pair?",
           "choice": {
@@ -779,6 +788,7 @@
         },
         {
           "title": "Write the equations",
+          "recap": "One equation counts the tickets, the other one counts the money.",
           "pauseBefore": true,
           "prompt": "Which equation says that there are 10 tickets?",
           "choice": {
@@ -828,6 +838,7 @@
         },
         {
           "title": "Match the y terms",
+          "recap": "Multiply the first equation by 5, so that both have 5y. Then subtract, and y cancels.",
           "pauseBefore": true,
           "choice": {
             "right": "Multiply the first one by 5",
@@ -889,6 +900,7 @@
         },
         {
           "title": "Solve it",
+          "recap": "Divide both sides by 3: 6 adults. The other 10 − 6 = 4 are children.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide both sides by 3",
@@ -958,6 +970,7 @@
         },
         {
           "title": "Check the money",
+          "recap": "6 adults pay $48 and 4 children pay $20. Together that's $68, so it's right.",
           "pauseBefore": true,
           "prompt": "How could we check the money?",
           "choice": {

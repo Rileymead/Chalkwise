@@ -136,6 +136,18 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
 #speed::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--btn);border:0}
 .msg{margin:0 0 8px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
+.pill i{font-style:normal}
+.pill svg.line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the window for the notes sheet */
+#sheet{width:min(440px,100vw - 20px);max-height:calc(100dvh - 16px);padding:16px 18px;border:0;border-radius:16px;background:var(--wall);color:var(--text);box-shadow:0 0 0 1px var(--chipEdge),0 24px 60px #0007;overflow:auto}
+#sheet::backdrop{background:#0006}
+#sheet h2{margin:0 0 2px;font-size:19px} #sheet p{margin:0;font-weight:700;font-size:14px}
+#sheet .list{margin:10px 0;display:grid;gap:6px}
+#sheet .list label{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;border-radius:12px;background:var(--chip);box-shadow:0 0 0 1px var(--chipEdge);cursor:pointer;font-weight:700;line-height:1.25}
+#sheet .list small{display:block;font-size:12.5px;color:var(--muted)}
+#sheet input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--green)}
+#sheet .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+#sheet .row .pill{min-height:44px;font-size:15px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .turn{display:none;text-align:center;font-weight:700;color:var(--muted);font-size:min(13px,3.6vw);padding:0 12px}
 @media(max-width:700px){.cap{gap:8px;min-height:0}.capR{width:100%;justify-content:space-between}.dots{gap:4px;margin:0}.dots button{width:28px;height:28px}#pp{min-width:44px;padding:0}#ppT{display:none}}
@@ -160,8 +172,10 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
   .dots,.who,.speed{flex:1 0 100%}.dots:empty{display:none}.who button{flex:1}#speed{flex:1;width:0;height:32px}}
 @media(max-height:500px) and (min-aspect-ratio:5/4){#pp{min-width:40px}}
 /* the lowest screens: the buttons at the end of a part take the place of the speed */
-@media(max-height:330px) and (orientation:landscape){.cap{padding:4px 0}.capR{gap:4px 0}.who button{height:32px}#speed{height:28px}.cap:has(#toConcepts) .speed{display:none}}
+@media(max-height:345px) and (orientation:landscape){.cap{padding:4px 0}.capR{gap:4px 0}.who button{height:32px}#speed{height:28px}.cap:has(#toConcepts) .speed{display:none}}
+@media(max-height:500px) and (orientation:landscape){#notes i{display:none}}
 @media(max-height:300px) and (max-width:600px) and (orientation:landscape){.cap:has(#toConcepts) .who{display:none}}
+@media(max-height:480px) and (orientation:landscape){#sheet{width:min(620px,100vw - 20px);padding:12px 16px}#sheet .list{grid-template-columns:1fr 1fr;margin:8px 0}}
 @media(prefers-contrast:more){#strokes g.dim{opacity:1}}
 @media(prefers-reduced-motion:reduce){#pen,#pen svg,#pen.rest svg,#strokes g{transition:none}.sticky{animation:none}.pick,.pick path,.show{transition:none!important}}
 </style>
@@ -204,11 +218,19 @@ body.dark .sticky{border:3px dashed var(--noteInk);box-shadow:none}
     </div>
   </div>
 </main>
+<dialog id="sheet" aria-labelledby="sheetT">
+  <h2 id="sheetT">Notes sheet</h2>
+  <p>Pick the boards to print. Two fit on a page.</p>
+  <div class="list" id="sheetList"></div>
+  <p id="sheetMsg" aria-live="polite"></p>
+  <div class="row"><button class="pill main" id="sheetSave">Save PDF</button><button class="pill" id="sheetClose">Close</button></div>
+</dialog>
 
 <script type="application/json" id="data">__DATA__</script>
 <script type="application/json" id="font">__FONT__</script>
 <script type="application/json" id="voices">__VOICE__</script>
 <script>__INK__</script>
+<script>__SHEET__</script>
 <script>__SPEECH__</script>
 <script>__TIMING__</script>
 <script>
@@ -1052,7 +1074,7 @@ function renderCaption() {
       opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Try ' + segLabel(o.i)]);
       msg = sg.kind === 'rule' ? "That's the core idea. Want to try a harder one?" : opts.length ? 'Great job on a harder one!' : "You've done every problem in this lesson. Well done!";
     }
-    capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(160, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? '<span class="wide">with a new sketch</span>' : ''}</button><button class="pill wide" id="toConcepts">Back to concepts</button></div>`;
+    capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(160, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? '<span class="wide">with a new sketch</span>' : ''}</button>${canSave ? `<button class="pill" id="notes" aria-label="Print notes">${PRINTER}<span>Print<i> notes</i></span></button>` : ''}<button class="pill wide" id="toConcepts">Back to concepts</button></div>`;
   } else {
     capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div class="sub" id="sub"></div>`;
   }
@@ -1079,6 +1101,62 @@ function openLesson(lesson) {
   holdCaption(); fitBoard();
   eraseThen(showSegment);
 }
+
+/* ---------- The notes sheet ----------
+   At the end of a part, "Print notes" makes a PDF of the boards (see sheet.js). An artifact can't open the print window
+   itself, so it saves the file, and that can be printed. The PDF is made as soon as the boards are picked:
+   then it's ready at the tap, and most browsers save it without another question. */
+const PRINTER = '<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/></svg>';
+let canSave = null, sheetPDF = null;   // canSave: a function that saves a file, or null where that's impossible
+{
+  const link = ({filename, data}) => {   // opened as a normal web page
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], {type: 'application/pdf'}));
+    a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+  const use = window.claude?.use;
+  if (!use) canSave = link;
+  else use('downloads').then(d => { if (d) { canSave = file => d.save(file); captionFor = ''; schedule(); } }, () => {});
+}
+const deflate = 'CompressionStream' in window ? async bytes => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()) : null;
+
+function openSheet() {
+  $('sheetList').innerHTML = L.segments.map((s, i) => `<label><input type="checkbox" value="${i}" ${player.done.has(i) ? 'checked' : ''}><span><small>${esc(segLabel(i))}${player.done.has(i) ? ' · finished' : ''}</small>${esc(s.title)}</span></label>`).join('');
+  makeSheet();
+  $('sheet').showModal();
+}
+function makeSheet() {
+  const lesson = L, picks = [...$('sheetList').querySelectorAll('input:checked')].map(b => {
+    const index = +b.value, n = Math.max(0, (plays[playKey(index)] || 0) - 1);   // the drawings of the last time it was played
+    return {index, look: n % Ink.looks(lesson.segments[index]), take: n % TAKES};
+  });
+  const pages = Math.ceil(picks.length / Sheet.PER_PAGE), mine = sheetPDF = {data: null};
+  $('sheetSave').disabled = true;
+  $('sheetMsg').textContent = picks.length ? `${pages} page${pages > 1 ? 's' : ''}, on a white background` : 'Pick at least one board.';
+  if (!picks.length) return;
+  setTimeout(async () => {   // the window shows first
+    if (mine !== sheetPDF) return;
+    try { mine.data = await Sheet.pdf(Sheet.pages(lesson, picks, {topic: courseOf(lesson.id)?.title}), {title: lesson.title + ' notes', deflate}); }
+    catch (e) { console.error(e); if (mine === sheetPDF) $('sheetMsg').textContent = "That didn't work. Please try again."; return; }
+    if (mine === sheetPDF) $('sheetSave').disabled = false;
+  }, 30);
+}
+async function saveSheet() {
+  const mine = sheetPDF, say = text => { if (mine === sheetPDF) $('sheetMsg').textContent = text; };
+  if (!mine?.data) return;
+  $('sheetSave').disabled = true;
+  try {
+    await canSave({filename: `Chalkwise notes - ${L.title}.pdf`, data: mine.data.slice()});
+    say('Done. Open the PDF to print it.');
+  } catch (e) {
+    say(e?.code === 'declined' ? 'Not saved.' : e?.code === 'rate_limited' ? 'Please wait a moment, then try again.'
+      : "This app can't save files. Open Chalkwise in a browser to save the PDF.");
+  }
+  if (mine === sheetPDF) $('sheetSave').disabled = false;
+}
+$('sheetList').onchange = makeSheet;
+$('sheetSave').onclick = saveSheet;
+$('sheetClose').onclick = () => $('sheet').close();
+$('sheet').onclick = e => { if (e.target === $('sheet')) { const b = $('sheet').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('sheet').close(); } };   // a tap beside the window
 
 /* ---------- Controls ---------- */
 const syncButtons = () => {
@@ -1116,8 +1194,9 @@ $('who').onclick = e => {
 };
 document.addEventListener('click', e => {
   if (!player) return;
-  const t = e.target.closest('[data-seg],[data-step],[data-pick],#go,#think,#show,#toConcepts');
+  const t = e.target.closest('[data-seg],[data-step],[data-pick],#go,#think,#show,#toConcepts,#notes');
   if (t?.id === 'go') return begin();
+  if (t?.id === 'notes') return openSheet();
   if (t?.id === 'think' || t?.id === 'show') return player.cont();
   if (t?.dataset.pick) return player.pick(t.dataset.pick);
   if (t?.id === 'toConcepts') return void (location.hash = courseOf(L.id)?.id || '');
@@ -1126,6 +1205,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#surface') && player.phase === 'wait' && !player.quiz) player.cont();
 });
 addEventListener('keydown', e => {
+  if ($('sheet').open) return;
   if ((e.target.id === 'speed' && /^(Arrow|Home|End|Page)/.test(e.key)) || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 't' || e.key === 'T') return toggleTheme();
   if (!player) return;

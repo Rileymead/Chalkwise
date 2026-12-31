@@ -5,7 +5,8 @@ It reads the same lesson files the iOS app uses (Chalkwise/Content/Lessons)
 and embeds them in web/template.html, so both versions always teach the
 same lessons. The template can also ask for web/ink.js (draws text as pen
 strokes), web/font.json (its alphabet), web/speech.js (how things are read out),
-web/timing.js (when the pen writes what) and web/voice.json (the recordings).
+web/timing.js (when the pen writes what), web/sheet.js (the notes to print) and
+web/voice.json (the recordings).
 Run it after changing any of these:
 
     python3 web/build.py
@@ -28,6 +29,7 @@ web = root / "web"
 parts = {
     "__DATA__": json.dumps({"curriculum": curriculum, "lessons": lessons}, ensure_ascii=False),
     "__INK__": (web / "ink.js").read_text(),
+    "__SHEET__": (web / "sheet.js").read_text(),
     "__SPEECH__": (web / "speech.js").read_text(),
     "__TIMING__": (web / "timing.js").read_text(),
     "__VOICE__": (web / "voice.json").read_text() if (web / "voice.json").exists() else '{"lines": {}}',

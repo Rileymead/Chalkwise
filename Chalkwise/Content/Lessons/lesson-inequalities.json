@@ -94,6 +94,7 @@
         },
         {
           "title": "Undo the + 1",
+          "recap": "Just like in an equation, subtract 1 from both sides. The sign stays the way it is.",
           "pauseBefore": true,
           "choice": {
             "right": "Subtract 1 from both sides",
@@ -131,6 +132,7 @@
         },
         {
           "title": "Undo the × 2",
+          "recap": "Divide both sides by 2. 2 is positive, so the sign doesn't flip.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide both sides by 2",
@@ -168,6 +170,7 @@
         },
         {
           "title": "Draw the answer",
+          "recap": "3 itself doesn't work, so the circle is open. Shade everything to the left.",
           "pauseBefore": true,
           "prompt": "How could we show this on a number line?",
           "choice": {
@@ -239,6 +242,7 @@
         },
         {
           "title": "Check the answer",
+          "recap": "Try a number from the answer, like 2. It gives 5, and 5 < 7 is true.",
           "pauseBefore": true,
           "prompt": "How could we check our answer?",
           "choice": {
@@ -293,6 +297,7 @@
       "steps": [
         {
           "title": "Why it works",
+          "recap": "Multiplying or dividing by a negative number switches the order of the two sides, so the sign has to flip. Adding and subtracting never flip it.",
           "beats": [
             {
               "say": "Here's the rule: solve an inequality just like an equation, with one difference. If you multiply or divide by a negative number, flip the inequality sign.",
@@ -575,6 +580,7 @@
         },
         {
           "title": "Move the 5",
+          "recap": "Subtract 5 from both sides. The minus belongs to the 3x, so it stays.",
           "pauseBefore": true,
           "choice": {
             "right": "Subtract 5 from both sides",
@@ -601,6 +607,7 @@
         },
         {
           "title": "Divide by −3",
+          "recap": "We divide by a negative number, so the sign flips from ≤ to ≥.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide by −3, flip the sign",
@@ -659,6 +666,7 @@
         },
         {
           "title": "Draw the answer",
+          "recap": "≥ includes −2 itself, so fill in the circle. Shade everything to the right.",
           "pauseBefore": true,
           "prompt": "Is negative 2 itself part of the answer?",
           "choice": {
@@ -737,6 +745,7 @@
         },
         {
           "title": "Check the flip",
+          "recap": "Try 0, which is in the answer. It gives 5, and 5 ≤ 11 is true, so the flip was right.",
           "pauseBefore": true,
           "prompt": "How could we check that we flipped the right way?",
           "choice": {
@@ -874,6 +883,7 @@
         },
         {
           "title": "Undo the + 3",
+          "recap": "There are three parts, so subtract 3 from all three.",
           "pauseBefore": true,
           "choice": {
             "right": "Subtract 3 from all three parts",
@@ -925,6 +935,7 @@
         },
         {
           "title": "Undo the × 2",
+          "recap": "Divide all three parts by 2. 2 is positive, so nothing flips.",
           "pauseBefore": true,
           "choice": {
             "right": "Divide all three parts by 2",
@@ -990,6 +1001,7 @@
         },
         {
           "title": "Draw the answer",
+          "recap": "≤ includes −2, so its circle is filled. < leaves out 3, so its circle is open.",
           "pauseBefore": true,
           "prompt": "What does that look like on a number line?",
           "choice": {
@@ -1030,6 +1042,7 @@
         },
         {
           "title": "Check the answer",
+          "recap": "Try a number in between, like 0. It gives 3, and both signs are true.",
           "pauseBefore": true,
           "prompt": "How could we check it?",
           "choice": {

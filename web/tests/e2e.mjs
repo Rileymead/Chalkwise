@@ -500,6 +500,58 @@ check('every control fits, on every size of screen', async () => {
   }
 });
 
+check('the notes sheet saves the boards you pick as a PDF', async () => {
+  for (const artifact of [false, true]) {
+    // Setup: finish the rule. In an artifact the page saves through window.claude, elsewhere as a normal download
+    const page = await (await browser.newContext({viewport: {width: 750, height: 323}, acceptDownloads: true})).newPage(), errors = [], files = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.exposeFunction('keep', (name, start, size) => { files.push({name, start, size}); if (files.length === 2) throw new Error('no'); });
+    await page.addInitScript(fakeClock);
+    await page.addInitScript(artifact => {
+      localStorage.setItem('chalkwise.muted', 'true');
+      if (artifact) window.claude = {use: async name => name === 'downloads' ? {save: async ({filename, data}) => { try { await keep(filename, String.fromCharCode(...data.slice(0, 5)), data.length); } catch { throw {code: 'declined'}; } return {status: 'saved'}; }} : null};
+    }, artifact);
+    await page.goto('file://' + new URL('../index.html', import.meta.url).pathname + '#linear-equations');
+    await page.evaluate(() => { for (let i = 0; i < 60; i++) advance(16); document.querySelector('#tabs [data-seg="1"]').click(); });
+    await playStuttering(page);
+    const tick = async () => { for (let i = 0; i < 6; i++) { await page.evaluate(() => advance(50)); await page.waitForTimeout(50); } };
+    const save = async () => {
+      if (artifact) { await page.click('#sheetSave'); return tick(); }
+      const [file] = await Promise.all([page.waitForEvent('download'), page.click('#sheetSave')]), data = readFileSync(await file.path());
+      files.push({name: file.suggestedFilename(), start: data.toString('latin1', 0, 5), size: data.length});
+    };
+
+    // Execute
+    await page.click('#notes'); await tick();
+    const picked = await page.$$eval('#sheetList input', all => all.map(b => b.checked));
+    await save();
+    const said = await page.textContent('#sheetMsg');
+    await page.check('#sheetList input >> nth=0'); await page.check('#sheetList input >> nth=2'); await tick();
+    const pages = await page.textContent('#sheetMsg');
+    await save();
+    const second = await page.textContent('#sheetMsg');
+    for (const i of [0, 1, 2]) await page.uncheck(`#sheetList input >> nth=${i}`);
+    await tick();
+    const none = await page.isDisabled('#sheetSave');
+    await page.keyboard.press('t');
+    await page.keyboard.press('Escape');
+    const open = await page.evaluate(() => document.querySelector('#sheet').open), dark = await page.evaluate(() => document.body.classList.contains('dark'));
+
+    // Test
+    assert.deepEqual(picked, [false, true, false, false], 'the finished part is picked');
+    assert.deepEqual(files.map(f => [f.name, f.start]), Array(2).fill(['Chalkwise notes - Linear equations.pdf', '%PDF-']));
+    assert.ok(files[1].size > files[0].size * 2, 'three boards are more than one');
+    assert.match(said, /^Done/); assert.match(pages, /^2 pages/);
+    if (artifact) assert.equal(second, 'Not saved.', 'saying no is fine');
+    assert.ok(none, 'nothing picked: nothing to save');
+    assert.deepEqual([open, dark], [false, false], 'Escape closes it, and shortcuts for the board are off');
+    assert.deepEqual(errors, []);
+
+    // Teardown
+    await page.context().close();
+  }
+});
+
 check('a question survives switching to the chalkboard and turning the phone', async () => {
   // Setup: wait for the first question with its two choices
   const page = await open(browser, {viewport: {width: 750, height: 323}, hash: 'inequalities'});
@@ -546,7 +598,7 @@ check('a phone on its side has a big board, with everything else beside it', asy
     const where = `(${width}x${height})`;
     assert.ok(board.right - board.left > width * 0.66, `the board is wide ${where}`);
     for (const b of [...bar, ...buttons]) assert.ok(b.left > board.right && b.right <= width && b.top >= 0 && b.bottom <= height, `everything is beside the board ${where}`);
-    assert.equal(buttons.length, 3, 'two harder problems and replay');
+    assert.equal(buttons.length, 4, 'two harder problems, replay and print');
     for (const b of buttons) assert.ok(b.top >= room.top && b.bottom <= room.bottom + 0.5, `no button is cut off: ${b.bottom} of ${room.bottom} ${where}`);
     assert.ok(tab.left >= tabs.left - 1 && tab.right <= tabs.right + 1, `the current tab is in view ${where}`);
     assert.deepEqual(page.errors, []);
