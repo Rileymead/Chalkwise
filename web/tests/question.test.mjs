@@ -15,7 +15,7 @@ Ink.setFont(readJSON('../font.json'));
 const segments = lessons.flatMap(l => l.segments.map(segment => ({name: `${l.id}/${segment.id}`, segment})));
 const questions = segments.flatMap(({name, segment}) => segment.steps.flatMap((step, s) => step.pauseBefore ? [{name: `${name} step ${s}`, segment, s, step, choice: step.choice}] : []));
 // scale: how many screen pixels a board unit is
-const BOARDS = [{w: 1780, h: 1000, portrait: false, scale: 0.6}, {w: 1780, h: 1000, portrait: false, scale: 0.24}, {w: 1000, h: 1500, portrait: true, scale: 0.33}];
+const BOARDS = [{w: 1780, h: 1000, portrait: false, scale: 0.6}, {w: 1780, h: 1000, portrait: false, scale: 0.24}, {w: 1780, h: 1000, portrait: false, scale: 0.2}, {w: 1000, h: 1500, portrait: true, scale: 0.33}, {w: 1000, h: 1500, portrait: true, scale: 0.28}];
 const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 // The value of something like "(x − 4)(x + 3)" or "{2 − 5}/{4 − (−2)}" for a given x.
 const value = (text, x) => Function('x', 'return ' + text.replace(/\{([^}]*)\}\/\{([^}]*)\}/g, '(($1)/($2))').replace(/−/g, '-').replace(/x²/g, '(x*x)').replace(/(\d)([x(])/g, '$1*$2').replace(/\)\(/g, ')*(').replace(/·/g, '*'))(x);

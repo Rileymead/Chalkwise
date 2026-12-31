@@ -212,7 +212,7 @@ check('the board works without web fonts or any other network', async () => {
   await page.evaluate(() => { location.hash = 'slope'; });
   await page.waitForTimeout(1500);
   await playToEnd(page);
-  await page.waitForTimeout(700);
+  await penDone(page);
   const lesson = await board(page);
 
   // Test
@@ -258,7 +258,7 @@ check('the theme button, replay and step dots work in the middle of a sketch', a
 });
 
 // The bar below the board and the board itself stay where they are, however long the sentence is.
-for (const [width, height] of [[1440, 780], [1366, 650], [1024, 768], [390, 844], [844, 390]]) check(`the controls stay still while the tutor talks (${width}x${height})`, async () => {
+for (const [width, height] of [[1440, 780], [1366, 650], [1024, 768], [390, 844], [390, 700], [844, 390]]) check(`the controls stay still while the tutor talks (${width}x${height})`, async () => {
   // Setup: this part has the longest sentences
   const page = await open(browser, {viewport: {width, height}, hash: 'linear-equations'});
   await page.click('#tabs [data-seg="1"]');
@@ -340,6 +340,25 @@ check('earlier steps are dimmed while a new one is written, and a wipe leaves a 
 
   // Teardown
   await page.context().close();
+});
+
+check('on an upright phone the tip is above the board, and the buttons are off the bottom edge', async () => {
+  for (const [width, height, lifted] of [[390, 844, 24], [390, 700, 50], [375, 620, 24]]) {
+    // Setup
+    const page = await open(browser, {viewport: {width, height}, hash: 'systems'});
+
+    // Execute
+    const at = await page.evaluate(() => Object.fromEntries(['tabs', 'turn', 'surface', 'capL', 'capR'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [id, {top: r.top, bottom: r.bottom}]; })));
+
+    // Test
+    const order = ['tabs', 'turn', 'surface', 'capL', 'capR'];
+    order.slice(1).forEach((id, i) => assert.ok(at[id].top >= at[order[i]].bottom, `${id} is below ${order[i]} (${width}x${height})`));
+    assert.ok(at.surface.top - at.turn.bottom < 20, 'the tip is right above the board');
+    assert.ok(height - at.capR.bottom >= lifted, `room below the buttons: ${Math.round(height - at.capR.bottom)} px (${width}x${height})`);
+
+    // Teardown
+    await page.context().close();
+  }
 });
 
 check('lines stay thick enough on a phone', async () => {

@@ -1023,7 +1023,7 @@ var Ink = (() => {
       wide = Math.min(size * 10, (W - 60 - 26) / 2 - 56);
       const texts = order.map(k => layoutText(choice[k], {size, maxWidth: wide})), g = 26;
       const w = Math.max(300, ...texts.map(t => t.w)) + 56, h = Math.max(...texts.map(t => t.h)) + 48;
-      const small = Math.max(24, 12 / scale), last = small * 1.7 + 14;
+      const small = Math.min(51, Math.max(24, 12 / scale)), last = small * 1.7 + 14;   // 51: the link still fits below the question, next to a column of choices
       make = spots => spots.map(([x, y], i) => ({key: order[i], x, y, w, h}));
       const add = (ask, spots, y) => sizes.push({ask, w: Math.max(ask.w, ...spots.map(q => q[0] + w)), h: Math.max(y + last, ...spots.map(q => q[1] + h)), spots, link: {x: 2, y: y + 12, w: small * 10.5, h: small * 1.7, size: small}});
       for (const ask of asks) add(ask, [[0, ask.h + g], [w + g, ask.h + g]], ask.h + g + h);       // side by side below the question
@@ -1037,7 +1037,9 @@ var Ink = (() => {
     cover([{...layout.title, step: -1}], () => 1);
     cover(layout.items, t => t.step === step - 1 ? 25 : 2);
     cover(layout.sketches, () => 0.6); cover(layout.marks, () => 0.3); cover(layout.doodles, () => 0.15); cover(layout.badges, () => 0.3);
-    const next = layout.items.find(i => i.step === step)?.box || {x: 130, y: H - 260};
+    const next = {...(layout.items.find(i => i.step === step)?.box || {x: 130, y: H - 260})};
+    const lift = scale < 0.4 ? 60 : 0;   // on a phone the notes sit a bit higher, and away from the bottom edge, if there's room
+    next.y -= lift;
     let best = null;
     sizes.filter((s, i) => (s.w <= W - 40 && s.h <= H - 20) || i === 0).forEach((s, rank) => {
       const right = Math.max(20, W - s.w - 24), low = Math.max(10, H - s.h - 12);
@@ -1050,7 +1052,7 @@ var Ink = (() => {
           for (const p of parts) area += Math.max(0, Math.min(x + p.x + p.w + 6, b.x + b.w) - Math.max(x + p.x - 6, b.x)) * Math.max(0, Math.min(y + p.y + p.h + 6, b.y + b.h) - Math.max(y + p.y - 6, b.y));
           hidden += b.worth * Math.min(1, area / Math.max(1, b.w * b.h));
         }
-        const cost = hidden * 2000 + Math.hypot(x - next.x, y - next.y) + rank * 40;
+        const cost = hidden * 2000 + Math.hypot(x - next.x, y - next.y) + 2 * Math.max(0, y + s.h + lift - H) + rank * 40;
         if (!best || cost < best.cost) best = {...s, x, y, hidden, cost};
       }
     });
