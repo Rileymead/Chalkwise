@@ -36,7 +36,7 @@ function distanceToStroke([x, y], {pts}) {
 
 test('every character shown on the board can be drawn', () => {
   // Setup
-  const texts = ['The rule', 'What do you think comes next?', 'coming soon', '0123456789−→×÷·²³₁₂<>≤≥'];
+  const texts = ['The rule', 'What do you think comes next?', 'coming soon', '0123456789−→×÷·²³₁₂<>≤≥±√'];
   for (const {segment} of segments) {
     texts.push(segment.title);
     for (const step of segment.steps) {
@@ -53,6 +53,26 @@ test('every character shown on the board can be drawn', () => {
   // Test
   assert.ok(texts.length > 100, 'the lessons were really read');
   assert.deepEqual(missing, []);
+
+  // Teardown: nothing to clean up
+});
+
+test('a root sign reaches over everything that is under it', () => {
+  for (const [markup, plain, under] of [['√{b² − 4ac}', '√b² − 4ac', 'b² − 4ac'], ['2√49 + 1', '2√49 + 1', '49'], ['{6 ± √{36 − 28}}/{2}', '6 ± √36 − 28/2', '36 − 28']]) {
+    // Setup
+    const layout = Ink.layoutText(markup, {size: 60}), [inside] = Ink.partBoxes(layout, under), at = plain.indexOf('√');
+
+    // Execute
+    const [hook, bar] = layout.strokes.filter(s => s.at === at).map(s => Ink.bounds([s]));
+
+    // Test
+    assert.equal(layout.plain, plain);
+    assert.equal(layout.boxes.length, plain.length);
+    assert.ok(hook.x + hook.w <= inside.x + 1, 'the hook is left of it');
+    assert.ok(bar.y + bar.h < inside.y, 'the bar is above it');
+    assert.ok(bar.x <= inside.x && bar.x + bar.w >= inside.x + inside.w, 'the bar is as wide as what is under it');
+    assert.ok(bar.x + bar.w < inside.x + inside.w + 12, 'and not much wider');
+  }
 
   // Teardown: nothing to clean up
 });
@@ -327,13 +347,13 @@ test('ink.js also works as a plain browser script', () => {
   // Teardown: nothing to clean up
 });
 
-test('there are 20 segments to lay out', () => {
+test('there are 28 segments to lay out', () => {
   // Setup: the lessons are read at the top of the file
   // Execute
   const count = segments.length;
 
   // Test
-  assert.equal(count, 20);
+  assert.equal(count, 28);
 
   // Teardown: nothing to clean up
 });

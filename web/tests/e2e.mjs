@@ -15,7 +15,8 @@ const args = process.argv.slice(2), partAt = args.indexOf('--part');
 const [PART, PARTS] = partAt < 0 ? [1, 1] : args.splice(partAt, 2)[1].split('/').map(Number);
 const SHOTS = args[0], AT_ONCE = 2;   // pages open at the same time in this run
 if (SHOTS) mkdirSync(SHOTS, {recursive: true});
-const LESSONS = ['linear-equations', 'slope', 'factoring-quadratics', 'inequalities', 'systems'];
+const ALGEBRA = ['linear-equations', 'slope', 'factoring-quadratics', 'inequalities', 'systems'], ALGEBRA_2 = ['functions', 'quadratic-formula'];
+const LESSONS = [...ALGEBRA, ...ALGEBRA_2];
 const WIDE = {width: 1440, height: 900}, TALL = {width: 1024, height: 1366};
 let failed = 0;
 
@@ -675,9 +676,34 @@ check('every Algebra topic can be opened, and none is coming soon', async () => 
     const tabs = await page.$$eval('#tabs [data-seg]', all => all.length);
 
     // Test
-    assert.deepEqual(list.map(t => t.href), LESSONS);
+    assert.deepEqual(list.map(t => t.href), ALGEBRA);
     assert.ok(list.every(t => !/coming soon/.test(t.label)));
     assert.equal(tabs, 4, 'problem, rule and two harder ones');
+    assert.deepEqual(page.errors, []);
+
+    // Teardown
+    await page.context().close();
+  }
+});
+
+check('Algebra 2 opens from the start page, and says which topics are still coming', async () => {
+  for (const viewport of [WIDE, {width: 390, height: 844}]) {
+    // Setup
+    const page = await open(browser, {viewport});
+
+    // Execute
+    await page.click('#surface a[href="#algebra-2"]');
+    await page.waitForSelector('#surface a[href="#functions"]');
+    const topics = await page.$$eval('#surface a[href^="#"]', all => all.map(a => a.getAttribute('href').slice(1)));
+    const coming = await page.evaluate(() => (document.querySelector('#surface').innerHTML.match(/, coming soon/g) || []).length);
+    await page.click('#surface a[href="#quadratic-formula"]');
+    await page.waitForSelector('#go');
+    const back = await page.textContent('#backT');
+
+    // Test
+    assert.deepEqual(topics, ALGEBRA_2);
+    assert.equal(coming, 3, 'complex numbers, exponents and logarithms');
+    assert.equal(back, 'Algebra 2');
     assert.deepEqual(page.errors, []);
 
     // Teardown

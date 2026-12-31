@@ -28,7 +28,7 @@
  *       hang      indent for the 2nd line onwards, in board units. Default 0.
  *     Result:
  *       plain     the text without markup. A fraction {top}/{bottom} becomes
- *                 "top/bottom": "−{2}/{3}x" gives "−2/3x".
+ *                 "top/bottom": "−{2}/{3}x" gives "−2/3x". A root √{x + 1} becomes "√x + 1".
  *       boxes     boxes[i] is the box around the ink of plain[i]. The "/" of a
  *                 fraction is its bar. A space gets a box as wide as the gap.
  *       lines     [{y, h, baseline, axis}] one per line. axis is the height of
@@ -167,6 +167,8 @@ var Ink = (() => {
     '→': {a: 760, s: [[70, 526, 350, 516, 660, 520], [510, 395, 665, 520, 520, 650]]},
     '×': {a: 500, s: [[115, 385, 385, 655], [385, 385, 115, 655]]},
     '÷': {a: 551, s: [[95, 526, 290, 516, 495, 521], [288, 345, 302, 351], [288, 685, 302, 691]]},
+    '±': {a: 551, s: [[290, 270, 296, 620], [105, 446, 290, 438, 485, 442], [105, 745, 290, 738, 485, 742]]},
+    '√': {a: 460, s: [[60, 560, 130, 520, 225, 800, 400, 190]]},   // only without anything below it. See rootPiece
     '·': {a: 190, s: [[86, 514, 102, 520]]},
     '≤': {a: 520, s: [[455, 285, 290, 385, 140, 465, 300, 540, 465, 610], [135, 735, 300, 728, 470, 731]]},
     '≥': {a: 520, s: [[140, 285, 300, 370, 465, 455, 310, 535, 140, 610], [135, 735, 300, 728, 470, 731]]},
@@ -284,8 +286,8 @@ var Ink = (() => {
     return {x, y, w: Math.max(...boxes.map(b => b.x + b.w)) - x, h: Math.max(...boxes.map(b => b.y + b.h)) - y};
   }
 
-  /* ---------- Markup: {top}/{bottom} is a stacked fraction ----------
-     Returns a list of characters and {top, bottom} pairs. */
+  /* ---------- Markup: {top}/{bottom} is a stacked fraction, √{x + 1} or √49 a root ----------
+     Returns a list of characters, {top, bottom} pairs and {root}s. */
   function parse(markup) {
     const out = [];
     // The text between the { at `from` and its matching }, and where it ends.
@@ -298,13 +300,15 @@ var Ink = (() => {
       return null;
     };
     for (let i = 0; i < markup.length;) {
+      const under = markup[i] === '√' && (group(i + 1) || (n => n && {inside: n, end: i + 1 + n.length})(/^\d*/.exec(markup.slice(i + 1))[0]));
+      if (under) { out.push({root: under.inside}); i = under.end; continue; }
       const top = group(i), bottom = top && markup[top.end] === '/' && group(top.end + 1);
       if (bottom) { out.push({top: top.inside, bottom: bottom.inside}); i = bottom.end; }
       else out.push(markup[i++]);
     }
     return out;
   }
-  const plainText = markup => parse(String(markup)).map(p => p.top == null ? p : `${plainText(p.top)}/${plainText(p.bottom)}`).join('');
+  const plainText = markup => parse(String(markup)).map(p => p.root != null ? `√${plainText(p.root)}` : p.top == null ? p : `${plainText(p.top)}/${plainText(p.bottom)}`).join('');
 
   /* ---------- Text ----------
      First every character or fraction becomes a "piece", drawn as if its
@@ -345,9 +349,23 @@ var Ink = (() => {
       strokes: [...top.strokes, {...bar, at: top.plain.length}, ...bottom.strokes.map(s => ({...s, at: top.plain.length + 1 + s.at}))], boxes: [...top.boxes, bounds([bar]), ...bottom.boxes]};
   }
 
+  // The hook of the root sign grows with what is under it, and its bar reaches across all of it.
+  function rootPiece(part, size, style, seed) {
+    const u = size / 1000, hook = 330 * u;
+    let inside = layoutText(part.root, {size, color: style.color, width: style.width, seed: seed + 'root'});
+    const ink = bounds(inside.strokes) || inside, base = inside.lines[0]?.baseline || 0;
+    inside = move(inside, hook + 70 * u - ink.x, -base);
+    const top = Math.min(-690 * u, ink.y - base - 95 * u), low = Math.max(20 * u, ink.y + ink.h - base - 40 * u), end = hook + 70 * u + ink.w + 70 * u;
+    const wobble = wobbler(seed + 'hook'), w = k => wobble() * k * u;
+    const sign = {pts: [20 * u, -270 * u + w(15), 85 * u, -320 * u + w(12), 165 * u + w(10), low, hook, top + w(8)], ...style};
+    const bar = {pts: [hook, sign.pts[7], (hook + end) / 2, top + w(12), end, top + w(14)], ...style};
+    return {space: false, plain: '√' + inside.plain, advance: end + 60 * u, up: 70 * u - top, down: Math.max((BOTTOM - BASELINE) * u, low + 40 * u),
+      strokes: [{...sign, at: 0}, {...bar, at: 0}, ...inside.strokes.map(s => ({...s, at: 1 + s.at}))], boxes: [bounds([sign]), ...inside.boxes]};
+  }
+
   function layoutText(markup, {size, maxWidth = Infinity, color = 'ink', width = penWidth(size), seed = markup, hang = 0}) {
     const u = size / 1000, style = {color, width}, slack = 60 * u;   // slack: ink may lean out past its advance
-    const pieces = parse(String(markup)).map((p, i) => p.top == null ? characterPiece(p, size, style, seed + ':' + i) : fractionPiece(p, size, style, seed + ':' + i));
+    const pieces = parse(String(markup)).map((p, i) => (p.root != null ? rootPiece : p.top == null ? characterPiece : fractionPiece)(p, size, style, seed + ':' + i));
 
     let chars = 0;
     for (const p of pieces) { p.at = chars; chars += p.plain.length; }

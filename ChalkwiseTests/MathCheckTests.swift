@@ -46,12 +46,13 @@ struct MathCheckTests {
             for values in verify.cases {
                 // Execute
                 let correct: Bool
+                let functions = verify.functions ?? [:]
                 if line.contains(where: MathEvaluator.inequalitySigns.contains) {
                     let expected = try !line.contains(where: \.isLetter)
                         || MathEvaluator.holds(#require(answer, "\(place) has no answer"), values)
                     correct = try MathEvaluator.holds(line, values) == expected
                 } else if line.contains("=") {
-                    correct = try MathEvaluator.holds(line, values, tolerance: 1e-6)
+                    correct = try MathEvaluator.holds(line, values, functions: functions, tolerance: 1e-6)
                 } else {
                     let reference = try #require(verify.reference, "\(place): '\(line)' needs a reference")
                     let lhs = try MathEvaluator.evaluate(line, values)
@@ -193,7 +194,55 @@ struct MathCheckTests {
         // Teardown: nothing to clean up
     }
 
+    @Test("The quadratic formula lesson finds both solutions, and only those")
+    func quadraticAnswersAreExact() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let lesson = try #require(library.lessons["quadratic-formula"])
+
+        for segment in lesson.segments where segment.kind != .rule {
+            let problem = try #require(segment.beatMath.first)
+            let answer = try #require(segment.answer)
+            let solutions = try #require(segment.verify).cases.compactMap { $0["x"] }
+
+            // Execute: a quadratic has at most two solutions, so two that fit are all of them
+            let fits = try solutions.map { try MathEvaluator.holds(problem, ["x": $0]) }
+            let promised = try solutions.map { try MathEvaluator.holds(answer, ["x": $0]) }
+            let others = try [-7.5, -3, 0, 0.5, 2, 3, 9].map { try MathEvaluator.holds(answer, ["x": $0]) }
+
+            // Test
+            #expect(Set(solutions).count == 2, "\(segment.id)")
+            #expect(fits == [true, true], "\(segment.id): \(problem)")
+            #expect(promised == [true, true], "\(segment.id): \(answer)")
+            #expect(!others.contains(true), "\(segment.id): \(answer)")
+        }
+
+        // Teardown: nothing to clean up
+    }
+
     // MARK: The checker checks itself
+
+    @Test("The checker reads roots, ±, \"or\" and functions", arguments: [
+        ("√49 = 7", 0.0, true), ("√8 = √{4 · 2} = 2√2", 0, true), ("√8 = 4", 0, false),
+        ("x = {−3 ± √49}/{4}", 1, true), ("x = {−3 ± √49}/{4}", -2.5, true), ("x = {−3 ± √49}/{4}", 2, false),
+        ("x + 3 = ±2", -5, true), ("x + 3 = ±2", 0, false),
+        ("x = 1 or x = −{5}/{2}", 1, true), ("x = 1 or x = −{5}/{2}", 3, false),
+        ("f(4) = 2(4) + 3 = 11", 0, true), ("f(4) = 12", 0, false),
+        ("f(g(2)) = f(5) = 13", 0, true), ("g(f(2)) = 13", 0, false), ("f(x) = 2x + 3", 6, true),
+    ])
+    func evaluatorReadsAlgebra2(line: String, x: Double, expected: Bool) throws {
+        // Setup
+        let functions = ["f": "2x + 3", "g": "x² + 1"]
+
+        // Execute
+        let holds = try MathEvaluator.holds(line, ["x": x], functions: functions)
+
+        // Test
+        #expect(holds == expected)
+        #expect(throws: MathEvaluator.Failure.self) { try MathEvaluator.evaluate("√(1 − 5)") }
+
+        // Teardown: nothing to clean up
+    }
 
     @Test("The checker reads inequalities and pairs of answers", arguments: [
         ("x < 3", 3.0, false), ("x ≤ 3", 3, true), ("x > 3", 4, true), ("x ≥ 3", 2, false),

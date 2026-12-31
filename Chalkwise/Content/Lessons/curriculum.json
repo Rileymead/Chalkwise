@@ -17,7 +17,23 @@
           "blurb": "Two equations, two unknowns.", "lesson": "systems" }
       ]
     },
-    { "id": "algebra-2", "title": "Algebra 2", "tagline": "Functions, logs and more", "concepts": [] },
+    {
+      "id": "algebra-2",
+      "title": "Algebra 2",
+      "tagline": "Functions, logs and more",
+      "concepts": [
+        { "id": "functions", "title": "Functions",
+          "blurb": "A rule: one number in, one number out.", "lesson": "functions" },
+        { "id": "quadratic-formula", "title": "The quadratic formula",
+          "blurb": "Solve every quadratic, even without factoring.", "lesson": "quadratic-formula" },
+        { "id": "complex-numbers", "title": "Complex numbers",
+          "blurb": "Work with the root of a negative number." },
+        { "id": "exponents", "title": "Exponents and roots",
+          "blurb": "What powers like 0, −1 and one half mean." },
+        { "id": "logarithms", "title": "Logarithms",
+          "blurb": "Find the exponent that you need." }
+      ]
+    },
     { "id": "geometry", "title": "Geometry", "tagline": "Shapes, angles and proofs", "concepts": [] },
     { "id": "precalculus", "title": "Precalculus", "tagline": "Trig and functions", "concepts": [] },
     { "id": "calculus-1", "title": "Calculus 1", "tagline": "Limits and derivatives", "concepts": [] },

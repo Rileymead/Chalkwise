@@ -1,0 +1,1034 @@
+{
+  "id": "quadratic-formula",
+  "title": "The quadratic formula",
+  "summary": "One formula that solves every quadratic equation, even when factoring fails.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Solve x² + 6x + 5 = 0",
+      "verify": { "cases": [{"x": -1}, {"x": -5}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "This one could be factored. But most quadratics can't, so here's a way that always works: we make a perfect square.",
+              "when": {},
+              "write": { "math": "x² + 6x + 5 = 0", "id": "p" },
+              "doodle": [{"note": "p", "text": "no factoring today"}, {"note": "p", "text": "works every time"}, {"note": "p", "text": "a square, really!"}]
+            },
+            {
+              "say": "Think of x² as a square with side x. And 6x is two strips, each one 3 wide and x long.",
+              "when": {
+                "write": [["6x", "And 6x"], ["= 3x + 3x", "two strips"]],
+                "draw": [[0, "a square"], [1, "with side x"], [3, "two strips"], [7, "3 wide"]],
+                "draw2": [[0, "a square"], [2, "with side x"], [3, "two strips"], [6, "3 wide"]],
+                "draw3": [[0, "x² as a square"], [3, "with side x"], [8, "two strips"]]
+              },
+              "write": { "math": "6x = 3x + 3x", "id": "split" },
+              "draw": {
+                "id": "sq",
+                "size": [640, 235],
+                "alt": "A square with side x. On its right side and below it there is a strip that is 3 wide.",
+                "shapes": [
+                  { "rect": [150, 15, 130, 130], "color": "blue" },
+                  { "label": "x²", "at": [215, 80], "size": 48, "color": "blue" },
+                  { "label": "x", "at": [122, 80], "size": 36 },
+                  { "rect": [280, 15, 54, 130], "color": "green" },
+                  { "label": "3x", "at": [307, 80], "size": 32, "color": "green" },
+                  { "rect": [150, 145, 130, 54], "color": "green" },
+                  { "label": "3x", "at": [215, 172], "size": 32, "color": "green" },
+                  { "label": "3", "at": [122, 172], "size": 34 }
+                ]
+              },
+              "draw2": {
+                "id": "pz",
+                "size": [640, 200],
+                "alt": "Three puzzle pieces next to each other: a square x², and two strips, each 3 wide and x long.",
+                "shapes": [
+                  { "rect": [45, 15, 130, 130], "color": "blue" },
+                  { "label": "x²", "at": [110, 80], "size": 48, "color": "blue" },
+                  { "label": "x", "at": [20, 80], "size": 36 },
+                  { "label": "+", "at": [212, 80], "size": 40 },
+                  { "rect": [250, 15, 54, 130], "color": "green" },
+                  { "label": "3x", "at": [277, 80], "size": 32, "color": "green" },
+                  { "label": "3", "at": [277, 172], "size": 34 },
+                  { "label": "+", "at": [342, 80], "size": 40 },
+                  { "rect": [380, 15, 54, 130], "color": "green" },
+                  { "label": "3x", "at": [407, 80], "size": 32, "color": "green" },
+                  { "label": "3", "at": [407, 172], "size": 34 }
+                ]
+              },
+              "draw3": {
+                "id": "area",
+                "size": [640, 245],
+                "alt": "A multiplication box: x and 3 along the top, x and 3 down the side. Inside: x², 3x and 3x, and one empty field.",
+                "shapes": [
+                  { "rect": [150, 50, 220, 185] },
+                  { "line": [290, 50, 290, 235] },
+                  { "line": [150, 165, 370, 165] },
+                  { "label": "x", "at": [220, 25], "size": 38 },
+                  { "label": "3", "at": [330, 25], "size": 38 },
+                  { "label": "x", "at": [120, 107], "size": 38 },
+                  { "label": "3", "at": [120, 200], "size": 38 },
+                  { "label": "x²", "at": [220, 107], "size": 44, "color": "blue" },
+                  { "label": "3x", "at": [330, 107], "size": 36, "color": "green" },
+                  { "label": "3x", "at": [220, 200], "size": 36, "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Make room",
+          "recap": "The 5 moves to the other side, so only x terms are left.",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 5 from both sides",
+            "wrong": "Divide both sides by 6",
+            "why": "Then x² and 5 would turn into fractions, and we'd be no closer. We just want the 5 out of the way."
+          },
+          "beats": [
+            {
+              "say": "First we take the 5 away from both sides. Now only the x terms are on the left.",
+              "when": {
+                "write": [["x²", "take the 5 away"], ["= −5", "both sides"]]
+              },
+              "write": { "math": "x² + 6x = −5" }
+            }
+          ]
+        },
+        {
+          "title": "Fill the corner",
+          "recap": "The corner is 3 · 3 = 9. Add it on both sides, and the left is (x + 3)².",
+          "pauseBefore": true,
+          "prompt": "One corner is missing: 3 by 3. What do we add?",
+          "choice": {
+            "right": "9, on both sides",
+            "wrong": "9, only on the left",
+            "why": "If only one side changes, the two sides aren't equal anymore. What we do on the left, we do on the right too."
+          },
+          "beats": [
+            {
+              "say": "The missing corner is 3 times 3, so 9. We add 9 on both sides.",
+              "when": {
+                "write": [["x² + 6x", "We add 9"], ["= −5", "both sides"]],
+                "draw": [[0, "The missing corner"], [1, "so 9"]],
+                "draw2": [[0, "The missing corner"], [2, "so 9"]],
+                "draw3": "so 9"
+              },
+              "write": { "math": "x² + 6x + 9 = −5 + 9", "id": "nine" },
+              "draw": {
+                "into": "sq",
+                "alt": "The missing corner is a small square: 3 times 3 is 9.",
+                "shapes": [{"rect": [280, 145, 54, 54], "color": "red", "dashed": true}, {"label": "9", "at": [307, 172], "size": 36, "color": "red"}]
+              },
+              "draw2": {
+                "into": "pz",
+                "alt": "The missing fourth piece: a small square, 3 by 3, so 9.",
+                "shapes": [
+                  { "label": "+", "at": [472, 80], "size": 40 },
+                  { "rect": [510, 53, 54, 54], "color": "red", "dashed": true },
+                  { "label": "9", "at": [537, 80], "size": 36, "color": "red" },
+                  { "label": "3", "at": [537, 131], "size": 34 }
+                ]
+              },
+              "draw3": {
+                "into": "area",
+                "alt": "In the empty field: 3 times 3 is 9.",
+                "shapes": [{"label": "9", "at": [330, 200], "size": 44, "color": "red"}]
+              },
+              "doodle": [{"note": "nine", "text": "both sides!"}, {"note": "nine", "text": "half of 6, squared"}, {"note": "nine", "text": "the corner"}]
+            },
+            {
+              "say": "Now the big square is complete, and its side is x + 3. On the right, negative 5 plus 9 is 4.",
+              "when": {
+                "write": [["(x + 3)²", "its side"], ["= 4", "is 4"]],
+                "draw": [[0, "its side"], [1, "is 4"]],
+                "draw3": [[0, "its side"], [1, "is 4"]]
+              },
+              "write": { "math": "(x + 3)² = 4", "id": "sq" },
+              "draw": {
+                "into": "sq",
+                "alt": "The whole square has the side x + 3 and the area 4.",
+                "shapes": [{"label": "side x + 3", "at": [455, 80], "size": 38}, {"label": "area 4", "at": [455, 135], "size": 38, "color": "green"}]
+              },
+              "draw3": {
+                "into": "area",
+                "alt": "The whole box is (x + 3)², and that is 4.",
+                "shapes": [{"label": "(x + 3)²", "at": [500, 115], "size": 42}, {"label": "= 4", "at": [500, 170], "size": 42, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Undo the square",
+          "recap": "2² and (−2)² are both 4. So there are two possibilities: ±2.",
+          "pauseBefore": true,
+          "prompt": "Something squared is 4. What can it be?",
+          "choice": { "right": "2 or −2", "wrong": "Only 2", "why": "Negative 2 times negative 2 is 4 as well. If we forget about it, we lose a solution." },
+          "beats": [
+            {
+              "say": "2 times 2 is 4, but so is negative 2 times negative 2. We write both with one sign: plus or minus 2.",
+              "when": {
+                "write": [["x + 3", "We write both"], ["±2", "plus or minus 2."]]
+              },
+              "write": { "math": "x + 3 = ±2", "id": "pm" },
+              "doodle": [{"note": "pm", "text": "don't lose one"}, {"note": "pm", "text": "two for one"}, {"note": "pm", "text": "plus or minus!"}]
+            }
+          ]
+        },
+        {
+          "title": "Solve for x",
+          "recap": "x = −3 ± 2 means −3 + 2 = −1, or −3 − 2 = −5.",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 3 from both sides",
+            "wrong": "Add 3 to both sides",
+            "why": "That would give x + 6 on the left. To undo plus 3, we need the opposite."
+          },
+          "beats": [
+            {
+              "say": "Subtract 3 from both sides. So we start at negative 3, and go 2 up or 2 down.",
+              "when": {
+                "write": [["x", "Subtract 3"], ["−3", "negative 3"], ["± 2", "go 2 up"]],
+                "draw2": [[0, "Subtract 3"], [19, "negative 3"], [23, "go 2 up"], [25, "2 down"]]
+              },
+              "write": { "math": "x = −3 ± 2" },
+              "draw2": {
+                "id": "nl",
+                "size": [640, 225],
+                "alt": "A number line. From −3, one arrow goes 2 to the right and one goes 2 to the left.",
+                "shapes": [
+                  { "arrow": [25, 95, 615, 95], "both": true },
+                  { "line": [50, 85, 50, 105] },
+                  { "line": [117.5, 85, 117.5, 105] },
+                  { "line": [185, 85, 185, 105] },
+                  { "line": [252.5, 85, 252.5, 105] },
+                  { "line": [320, 85, 320, 105] },
+                  { "line": [387.5, 85, 387.5, 105] },
+                  { "line": [455, 85, 455, 105] },
+                  { "line": [522.5, 85, 522.5, 105] },
+                  { "line": [590, 85, 590, 105] },
+                  { "label": "−7", "at": [50, 131], "size": 30 },
+                  { "label": "−6", "at": [117.5, 131], "size": 30 },
+                  { "label": "−5", "at": [185, 131], "size": 30 },
+                  { "label": "−4", "at": [252.5, 131], "size": 30 },
+                  { "label": "−3", "at": [320, 131], "size": 30 },
+                  { "label": "−2", "at": [387.5, 131], "size": 30 },
+                  { "label": "−1", "at": [455, 131], "size": 30 },
+                  { "label": "0", "at": [522.5, 131], "size": 30 },
+                  { "label": "1", "at": [590, 131], "size": 30 },
+                  { "circle": [320, 95, 13], "color": "blue" },
+                  { "circle": [320, 95, 9], "color": "blue" },
+                  { "circle": [320, 95, 5], "color": "blue" },
+                  { "circle": [320, 95, 2], "color": "blue" },
+                  { "arrow": [328, 75, 387.5, 48, 451, 76], "color": "red" },
+                  { "label": "+ 2", "at": [387.5, 22], "size": 32, "color": "red" },
+                  { "arrow": [312, 75, 252.5, 48, 189, 76], "color": "red" },
+                  { "label": "− 2", "at": [252.5, 22], "size": 32, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "Negative 3 plus 2 is negative 1, and negative 3 minus 2 is negative 5. Two solutions.",
+              "when": {
+                "write": [["x = −1", "is negative 1"], ["or", "is negative 5"]],
+                "draw2": [[0, "is negative 1"], [4, "is negative 5"], [8, "Two solutions"]],
+                "draw3": [[0, "Negative 3 plus"], [4, "plus 2"], [5, "is negative 1"], [9, "is negative 5"]]
+              },
+              "write": { "answer": "x = −1 or x = −5", "id": "ans" },
+              "draw2": {
+                "into": "nl",
+                "alt": "The arrows end at −1 and −5.",
+                "shapes": [
+                  { "circle": [455, 95, 13], "color": "green" },
+                  { "circle": [455, 95, 9], "color": "green" },
+                  { "circle": [455, 95, 5], "color": "green" },
+                  { "circle": [455, 95, 2], "color": "green" },
+                  { "circle": [185, 95, 13], "color": "green" },
+                  { "circle": [185, 95, 9], "color": "green" },
+                  { "circle": [185, 95, 5], "color": "green" },
+                  { "circle": [185, 95, 2], "color": "green" },
+                  { "label": "two solutions", "at": [320, 190], "size": 36, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "par",
+                "size": [512.4, 214],
+                "alt": "The graph of x² + 6x + 5 is a U shape. It crosses the x axis at −5 and at −1.",
+                "shapes": [
+                  { "arrow": [20, 122.5, 472.4, 122.5], "color": "muted" },
+                  { "arrow": [402.8, 200, 402.8, 14], "color": "muted" },
+                  { "line": [228.8, 116.5, 228.8, 128.5], "color": "muted" },
+                  { "label": "−3", "at": [228.8, 147.5], "size": 28, "color": "muted" },
+                  {
+                    "curve": [
+                      40.3,
+                      20.8,
+                      67.2,
+                      64.2,
+                      94.2,
+                      101.0,
+                      121.1,
+                      131.0,
+                      148.0,
+                      154.4,
+                      174.9,
+                      171.1,
+                      201.9,
+                      181.2,
+                      228.8,
+                      184.5,
+                      255.7,
+                      181.2,
+                      282.7,
+                      171.1,
+                      309.6,
+                      154.4,
+                      336.5,
+                      131.0,
+                      363.4,
+                      101.0,
+                      390.4,
+                      64.2,
+                      417.3,
+                      20.8
+                    ],
+                    "color": "blue"
+                  },
+                  { "circle": [344.8, 122.5, 9], "color": "green" },
+                  { "circle": [344.8, 122.5, 5], "color": "green" },
+                  { "circle": [344.8, 122.5, 2], "color": "green" },
+                  { "label": "−1", "at": [378.8, 149.5], "size": 34, "color": "green" },
+                  { "circle": [112.8, 122.5, 9], "color": "green" },
+                  { "circle": [112.8, 122.5, 5], "color": "green" },
+                  { "circle": [112.8, 122.5, 2], "color": "green" },
+                  { "label": "−5", "at": [70.8, 149.5], "size": 34, "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "(−1)² + 6(−1) + 5 = 0. And −5 works too: 25 − 30 + 5 = 0.",
+          "pauseBefore": true,
+          "prompt": "How could we check the −1?",
+          "choice": {
+            "right": "Put −1 in for x",
+            "wrong": "Put 1 in for x",
+            "why": "With 1 we'd get 1 plus 6 plus 5, and that's 12, not 0. The minus sign is part of the solution."
+          },
+          "beats": [
+            {
+              "say": "Negative 1 squared is 1. Then minus 6, plus 5, and that's 0. And negative 5 works too: 25 minus 30 plus 5 is also 0.",
+              "when": {
+                "write": [["(−1)²", "Negative 1 squared"], ["+ 6", "minus 6"], ["+ 5", "plus 5"], ["= 0", "that's 0"]],
+                "mark": "works too"
+              },
+              "write": { "math": "(−1)² + 6(−1) + 5 = 0", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: the quadratic formula",
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "For ax² + bx + c = 0, the formula gives x. The part under the root, b² − 4ac, tells if there are two solutions, one or none.",
+          "beats": [
+            {
+              "say": "The rule: take those same steps, but with the letters a, b and c in place of the numbers. Out comes the quadratic formula, and it works for every equation like this.",
+              "when": {
+                "write": [["ax²", "with the letters"], ["x = ", "Out comes"]]
+              },
+              "write": { "rule": "ax² + bx + c = 0      x = {−b ± √{b² − 4ac}}/{2a}", "id": "r" },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "worth knowing by heart"}, {"bang": "r"}]
+            },
+            {
+              "say": "First make sure that one side is 0. Then read off the three numbers, and take their signs along.",
+              "when": {
+                "write": [["One", "First make sure"], ["Then", "Then read off"]],
+                "draw3": [[0, "one side is 0"], [1, "read off"], [5, "take their signs"]]
+              },
+              "write": { "note": "One side must be 0. Then read off a, b, c with their signs", "id": "zero" },
+              "draw3": {
+                "id": "abc",
+                "size": [640, 240],
+                "alt": "In 3x² − 2x + 7 = 0, a is 3, b is −2 and c is 7.",
+                "shapes": [
+                  { "label": "3x² − 2x + 7 = 0", "at": [320, 45], "size": 54 },
+                  { "arrow": [160, 85, 130, 145], "color": "blue" },
+                  { "label": "a = 3", "at": [120, 180], "size": 38, "color": "blue" },
+                  { "arrow": [400, 85, 470, 145], "color": "green" },
+                  { "label": "c = 7", "at": [500, 180], "size": 38, "color": "green" },
+                  { "arrow": [280, 85, 300, 145], "color": "red" },
+                  { "label": "b = −2", "at": [310, 180], "size": 38, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "zero", "text": "watch the signs"}, {"note": "zero", "text": "= 0 first"}, {"note": "zero", "text": "signs come along"}]
+            },
+            {
+              "say": "Here's what it says. Minus b over 2a is the middle. The part with the root is how far we go from there, once to the right and once to the left.",
+              "when": {
+                "write": [["−", "Minus b"], ["the root", "The part with"]],
+                "draw2": [[0, "what it says"], [1, "is the middle"], [5, "to the right"], [7, "to the left"]]
+              },
+              "write": { "note": "−{b}/{2a} is the middle, the root says how far", "id": "mid" },
+              "draw2": {
+                "id": "nl",
+                "size": [640, 230],
+                "alt": "A number line with the middle, and the same distance to the left and to the right.",
+                "shapes": [
+                  { "arrow": [25, 130, 615, 130], "both": true },
+                  { "circle": [320, 130, 12], "color": "blue" },
+                  { "circle": [320, 130, 8], "color": "blue" },
+                  { "circle": [320, 130, 4], "color": "blue" },
+                  { "label": "middle", "at": [320, 185], "size": 34, "color": "blue" },
+                  { "arrow": [332, 112, 425, 62, 515, 110], "color": "red" },
+                  { "label": "+ root part", "at": [430, 32], "size": 30, "color": "red" },
+                  { "arrow": [308, 112, 215, 62, 125, 110], "color": "red" },
+                  { "label": "− root part", "at": [210, 32], "size": 30, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "And look under the root. If that number is above 0, there are two solutions. If it's exactly 0, there's one. If it's below 0, there's no real solution, because no real number squared is negative.",
+              "when": {
+                "write": [["b²", "under the root"], ["above", "above 0"], ["0: 1", "exactly 0"], ["below", "below 0"]],
+                "draw": [[0, "above 0"], [8, "exactly 0"], [14, "below 0"]],
+                "draw2": [[0, "two solutions"]]
+              },
+              "write": { "text": "b² − 4ac above 0: 2 solutions      0: 1 solution      below 0: none", "id": "disc" },
+              "draw": {
+                "id": "cups",
+                "size": [640, 265],
+                "alt": "Three U-shaped curves. The first crosses the x axis twice, the second touches it once, the third stays above it.",
+                "shapes": [
+                  { "line": [10, 130, 200, 130], "color": "muted" },
+                  { "curve": [43, 20, 55.4, 74.0, 70.9, 124.6, 87.6, 158.2, 105, 170, 122.4, 158.2, 139.1, 124.6, 154.6, 74.0, 167, 20], "color": "blue" },
+                  { "circle": [73.0, 130, 8], "color": "green" },
+                  { "circle": [73.0, 130, 4], "color": "green" },
+                  { "circle": [137.0, 130, 8], "color": "green" },
+                  { "circle": [137.0, 130, 4], "color": "green" },
+                  { "label": "above 0", "at": [105, 205], "size": 30 },
+                  { "label": "2 solutions", "at": [105, 243], "size": 30, "color": "green" },
+                  { "line": [225, 130, 415, 130], "color": "muted" },
+                  { "curve": [258, 20, 270.4, 59.6, 285.9, 96.7, 302.6, 121.4, 320, 130, 337.4, 121.4, 354.1, 96.7, 369.6, 59.6, 382, 20], "color": "blue" },
+                  { "circle": [320, 130, 8], "color": "green" },
+                  { "circle": [320, 130, 4], "color": "green" },
+                  { "label": "exactly 0", "at": [320, 205], "size": 30 },
+                  { "label": "1 solution", "at": [320, 243], "size": 30, "color": "green" },
+                  { "line": [440, 130, 630, 130], "color": "muted" },
+                  { "curve": [473, 20, 485.4, 47.0, 500.9, 72.3, 517.6, 89.1, 535, 95, 552.4, 89.1, 569.1, 72.3, 584.6, 47.0, 597, 20], "color": "blue" },
+                  { "label": "below 0", "at": [535, 205], "size": 30 },
+                  { "label": "none", "at": [535, 243], "size": 30, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "nl",
+                "alt": "Two solutions: one on each side of the middle.",
+                "shapes": [
+                  { "circle": [520, 130, 12], "color": "green" },
+                  { "circle": [520, 130, 8], "color": "green" },
+                  { "circle": [520, 130, 4], "color": "green" },
+                  { "circle": [120, 130, 12], "color": "green" },
+                  { "circle": [120, 130, 8], "color": "green" },
+                  { "circle": [120, 130, 4], "color": "green" },
+                  { "label": "x", "at": [520, 185], "size": 40, "color": "green" },
+                  { "label": "x", "at": [120, 185], "size": 40, "color": "green" }
+                ]
+              },
+              "doodle": [{"smile": "disc"}, {"wave": "disc"}, {"star": "disc"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formula",
+      "kind": "challenge",
+      "title": "Solve 2x² + 3x − 5 = 0",
+      "verify": { "cases": [{"x": 1, "a": 2, "b": 3, "c": -5}, {"x": -2.5, "a": 2, "b": 3, "c": -5}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Now with the formula. One side is already 0, so we can read off the numbers.",
+              "when": {},
+              "write": { "math": "2x² + 3x − 5 = 0", "id": "p" },
+              "doodle": [{"note": "p", "text": "= 0, good!"}, {"note": "p", "text": "a, b, c?"}, {"note": "p", "text": "formula time"}]
+            },
+            {
+              "say": "In front of x² is a 2, so a is 2. In front of x is a 3, so b is 3.",
+              "when": {
+                "write": [["a = 2", "so a is 2"], ["b = 3", "so b is 3"]],
+                "draw": [[0, "so a is 2"], [2, "so b is 3"]]
+              },
+              "write": { "math": "a = 2, b = 3", "id": "ab" },
+              "draw": {
+                "id": "cards",
+                "size": [640, 235],
+                "alt": "Two cards: a = 2 and b = 3.",
+                "shapes": [
+                  { "rect": [20, 20, 130, 80], "color": "blue" },
+                  { "label": "a = 2", "at": [85, 60], "size": 40, "color": "blue" },
+                  { "rect": [180, 20, 130, 80], "color": "blue" },
+                  { "label": "b = 3", "at": [245, 60], "size": 40, "color": "blue" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Read off c",
+          "recap": "The minus sign belongs to the number, so c = −5.",
+          "pauseBefore": true,
+          "prompt": "And what is c?",
+          "choice": { "right": "c = −5", "wrong": "c = 5", "why": "The minus sign belongs to the number. Without it, we'd be solving a different equation." },
+          "beats": [
+            {
+              "say": "The minus sign comes along, so c is negative 5.",
+              "when": {
+                "write": "so c is",
+                "mark": "The minus sign",
+                "draw": "so c is"
+              },
+              "write": { "math": "c = −5", "id": "c" },
+              "mark": { "circle": "p", "part": "− 5" },
+              "draw": {
+                "into": "cards",
+                "alt": "A third card: c = −5.",
+                "shapes": [{"rect": [340, 20, 130, 80], "color": "red"}, {"label": "c = −5", "at": [405, 60], "size": 40, "color": "red"}]
+              },
+              "doodle": [{"note": "c", "text": "sign included"}, {"note": "c", "text": "minus five!"}, {"note": "c", "text": "keep the minus"}]
+            },
+            {
+              "say": "Let's start under the root. 3 squared is 9, and 4 times 2 times negative 5 is negative 40.",
+              "when": {
+                "write": [["b²", "under the root"], ["= 9", "is 9"], ["− (−40)", "is negative 40"]],
+                "draw": [[0, "under the root"], [1, "is negative 40"]],
+                "draw3": "is 9"
+              },
+              "write": { "math": "b² − 4ac = 9 − (−40)", "id": "d" },
+              "draw": {
+                "into": "cards",
+                "alt": "Under the cards: 4ac is 4 times 2 times −5, so −40.",
+                "shapes": [{"label": "4ac = 4 · 2 · (−5)", "at": [190, 145], "size": 36}, {"label": "= −40", "at": [420, 145], "size": 36, "color": "red"}]
+              },
+              "draw3": {
+                "id": "bars",
+                "size": [640, 185],
+                "alt": "A bar for 9.",
+                "shapes": [{"rect": [15, 20, 110, 56], "color": "blue"}, {"label": "9", "at": [70, 48], "size": 38, "color": "blue"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Under the root",
+          "recap": "9 − (−40) = 9 + 40 = 49. That is above 0, so there will be two solutions.",
+          "pauseBefore": true,
+          "prompt": "What's 9 minus −40?",
+          "choice": { "right": "49", "wrong": "−31", "why": "Taking away a negative number is the same as adding. So from 9 we go up, not down." },
+          "beats": [
+            {
+              "say": "Taking away negative 40 is the same as adding 40. So we get 49. That's above 0, so there will be two solutions.",
+              "when": {
+                "write": [["b²", "Taking away"], ["+ 40", "adding 40"], ["= 49", "we get 49"]],
+                "draw": "we get 49",
+                "draw3": [[0, "adding 40"], [2, "we get 49"]]
+              },
+              "write": { "math": "b² − 4ac = 9 + 40 = 49", "id": "d2" },
+              "draw": {
+                "into": "cards",
+                "alt": "So b² − 4ac is 49, which is 7 times 7.",
+                "shapes": [{"label": "9 + 40 = 49 = 7 · 7", "at": [220, 200], "size": 38, "color": "green"}]
+              },
+              "draw3": {
+                "into": "bars",
+                "alt": "A bar for 40 is added: 49 in all.",
+                "shapes": [
+                  { "rect": [125, 20, 490, 56], "color": "red" },
+                  { "label": "+ 40", "at": [370, 48], "size": 38, "color": "red" },
+                  { "poly": [15, 90, 15, 110, 615, 110, 615, 90] },
+                  { "label": "49 = 7 · 7", "at": [315, 148], "size": 40, "color": "green" }
+                ]
+              },
+              "doodle": [{"note": "d2", "text": "7 · 7, nice!"}, {"note": "d2", "text": "above 0: two"}, {"note": "d2", "text": "a perfect square"}]
+            }
+          ]
+        },
+        {
+          "title": "Fill in the formula",
+          "recap": "On top −b ± √49, below 2a = 4. And √49 = 7.",
+          "pauseBefore": true,
+          "prompt": "What goes below the line?",
+          "choice": { "right": "2a, so 4", "wrong": "Just a, so 2", "why": "The formula divides by 2a, so by 2 times a. And a is already 2." },
+          "beats": [
+            {
+              "say": "On top we write negative 3, plus or minus the root of 49. Below goes 2 times 2, so 4.",
+              "when": {
+                "write": [["x = −3", "On top"], ["± √49", "plus or minus"], ["/", "Below"]]
+              },
+              "write": { "math": "x = {−3 ± √49}/{4}", "id": "x1" }
+            },
+            {
+              "say": "The root of 49 is 7.",
+              "when": {
+                "write": "is 7"
+              },
+              "write": { "math": "x = {−3 ± 7}/{4}", "id": "x2" }
+            }
+          ]
+        },
+        {
+          "title": "Two solutions",
+          "recap": "With plus we get 4 ÷ 4 = 1. With minus we get −10 ÷ 4 = −5/2.",
+          "pauseBefore": true,
+          "prompt": "What does the ± tell us to do?",
+          "choice": { "right": "Work it out twice", "wrong": "Pick plus or minus", "why": "Both of them solve the equation. If we pick only one, we lose the other." },
+          "beats": [
+            {
+              "say": "Once with plus: negative 3 plus 7 is 4, and 4 divided by 4 is 1.",
+              "when": {
+                "write": [["−3 + 7", "negative 3 plus 7"], ["/", "divided by 4"], ["= 1", "is 1"]],
+                "draw2": [[0, "Once with plus"], [13, "is 1"]]
+              },
+              "write": { "math": "{−3 + 7}/{4} = 1", "id": "one" },
+              "draw2": {
+                "id": "nl",
+                "size": [640, 235],
+                "alt": "A number line with a dot at 1.",
+                "shapes": [
+                  { "arrow": [35, 95, 605, 95], "both": true },
+                  { "line": [60, 85, 60, 105] },
+                  { "line": [164, 85, 164, 105] },
+                  { "line": [268, 85, 268, 105] },
+                  { "line": [372, 85, 372, 105] },
+                  { "line": [476, 85, 476, 105] },
+                  { "line": [580, 85, 580, 105] },
+                  { "label": "−3", "at": [60, 131], "size": 30 },
+                  { "label": "−2", "at": [164, 131], "size": 30 },
+                  { "label": "−1", "at": [268, 131], "size": 30 },
+                  { "label": "0", "at": [372, 131], "size": 30 },
+                  { "label": "1", "at": [476, 131], "size": 30 },
+                  { "label": "2", "at": [580, 131], "size": 30 },
+                  { "circle": [476, 95, 13], "color": "green" },
+                  { "circle": [476, 95, 9], "color": "green" },
+                  { "circle": [476, 95, 5], "color": "green" },
+                  { "circle": [476, 95, 2], "color": "green" },
+                  { "label": "1", "at": [476, 52], "size": 40, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "And once with minus: negative 3 minus 7 is negative 10. Divided by 4, that's negative 5 over 2.",
+              "when": {
+                "write": [["−3 − 7", "negative 3 minus 7"], ["/", "Divided by 4"], ["= −5", "negative 5 over 2"]],
+                "draw2": "negative 5 over 2"
+              },
+              "write": { "math": "{−3 − 7}/{4} = −{5}/{2}", "id": "two" },
+              "draw2": {
+                "into": "nl",
+                "alt": "A second dot halfway between −3 and −2.",
+                "shapes": [
+                  { "circle": [112, 95, 13], "color": "green" },
+                  { "circle": [112, 95, 9], "color": "green" },
+                  { "circle": [112, 95, 5], "color": "green" },
+                  { "circle": [112, 95, 2], "color": "green" },
+                  { "label": "−{5}/{2}", "at": [112, 42], "size": 44, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "So x is 1, or x is negative 5 over 2. On a graph, that's where the curve crosses the x axis.",
+              "when": {
+                "write": [["x", "So x is 1"], ["or", "or x is"]],
+                "draw2": [[0, "So x is 1"], [2, "that's where"]],
+                "draw3": [[0, "On a graph"], [2, "the curve crosses"]]
+              },
+              "write": { "answer": "x = 1 or x = −{5}/{2}", "id": "ans" },
+              "draw2": {
+                "into": "nl",
+                "alt": "The middle is −3 over 4. Both solutions are 7 over 4 away from it.",
+                "shapes": [
+                  { "line": [294, 78, 294, 112], "color": "blue" },
+                  { "label": "−{3}/{4}", "at": [294, 42], "size": 40, "color": "blue" },
+                  { "poly": [112, 158, 112, 172, 476, 172, 476, 158], "color": "blue" },
+                  { "label": "the same distance from the middle", "at": [320, 205], "size": 32, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "id": "par",
+                "size": [496.4, 210],
+                "alt": "A U-shaped curve that crosses the x axis at −5 over 2 and at 1.",
+                "shapes": [
+                  { "arrow": [20, 98.5, 466.4, 98.5], "color": "muted" },
+                  { "arrow": [286.4, 196, 286.4, 14], "color": "muted" },
+                  {
+                    "curve": [
+                      63.2,
+                      34.5,
+                      87.6,
+                      73.0,
+                      112.1,
+                      105.5,
+                      136.5,
+                      132.0,
+                      160.9,
+                      152.5,
+                      185.3,
+                      167.0,
+                      209.8,
+                      175.6,
+                      234.2,
+                      178.1,
+                      258.6,
+                      174.7,
+                      283.1,
+                      165.3,
+                      307.5,
+                      149.8,
+                      331.9,
+                      128.5,
+                      356.3,
+                      101.1,
+                      380.8,
+                      67.7,
+                      405.2,
+                      28.4
+                    ],
+                    "color": "blue"
+                  },
+                  { "circle": [358.4, 98.5, 9], "color": "green" },
+                  { "circle": [358.4, 98.5, 5], "color": "green" },
+                  { "circle": [358.4, 98.5, 2], "color": "green" },
+                  { "label": "1", "at": [386.4, 124.5], "size": 36, "color": "green" },
+                  { "circle": [106.4, 98.5, 9], "color": "green" },
+                  { "circle": [106.4, 98.5, 5], "color": "green" },
+                  { "circle": [106.4, 98.5, 2], "color": "green" },
+                  { "label": "−{5}/{2}", "at": [68.4, 142.5], "size": 40, "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check the 1",
+          "recap": "2 + 3 − 5 = 0, so x = 1 fits.",
+          "pauseBefore": true,
+          "prompt": "How could we check the 1?",
+          "choice": {
+            "right": "Put 1 in for x",
+            "wrong": "Put 1 in for a",
+            "why": "a is one of the numbers of the equation, and it stays 2. What we found is a value for x."
+          },
+          "beats": [
+            {
+              "say": "2 plus 3 is 5, minus 5 is 0. It fits.",
+              "when": {
+                "write": [["2(1)²", "2 plus 3"], ["+ 3(1)", "plus 3"], ["− 5", "minus 5"], ["= 0", "is 0"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "2(1)² + 3(1) − 5 = 0", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-factors",
+      "kind": "challenge",
+      "title": "When it won't factor: x² − 6x + 7 = 0",
+      "verify": { "cases": [{"x": 4.414213562373095, "a": 1, "b": -6, "c": 7}, {"x": 1.5857864376269049, "a": 1, "b": -6, "c": 7}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "To factor this, we'd need two whole numbers that multiply to 7 and add to negative 6. But there aren't any.",
+              "when": { "draw3": [[0, "multiply to 7"], [2, "add to"], [4, "there aren't any"]] },
+              "write": { "math": "x² − 6x + 7 = 0", "id": "p" },
+              "draw3": {
+                "id": "try",
+                "size": [640, 185],
+                "alt": "1 and 7 add to 8. −1 and −7 add to −8. Neither pair adds to −6.",
+                "shapes": [
+                  { "label": "1 · 7 = 7", "at": [130, 40], "size": 38 },
+                  { "label": "(−1) · (−7) = 7", "at": [455, 40], "size": 38 },
+                  { "label": "1 + 7 = 8", "at": [130, 92], "size": 38, "color": "blue" },
+                  { "label": "−1 − 7 = −8", "at": [455, 92], "size": 38, "color": "blue" },
+                  { "label": "we need −6", "at": [320, 150], "size": 38, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "p", "text": "formula to the rescue"}, {"note": "p", "text": "1 and 7? no..."}, {"note": "p", "text": "stuck? formula!"}]
+            },
+            {
+              "say": "The formula doesn't mind. a is 1, b is negative 6, and c is 7.",
+              "when": {
+                "write": [["a", "a is 1"], ["b", "b is negative 6"], ["c", "c is 7"]]
+              },
+              "write": { "math": "a = 1, b = −6, c = 7", "id": "abc" }
+            }
+          ]
+        },
+        {
+          "title": "Fill in the formula",
+          "recap": "−b is 6, and under the root we get 36 − 28 = 8.",
+          "pauseBefore": true,
+          "prompt": "b is −6. What is −b?",
+          "choice": { "right": "6", "wrong": "−6", "why": "b is already negative. The minus sign in the formula turns it around, so we get its opposite." },
+          "beats": [
+            {
+              "say": "The opposite of negative 6 is 6. Under the root, negative 6 squared is 36, and 4 times 1 times 7 is 28.",
+              "when": {
+                "write": [["x = 6", "is 6"], ["± √36", "is 36"], ["− 28", "is 28"]]
+              },
+              "write": { "math": "x = {6 ± √{36 − 28}}/{2}", "id": "x1" },
+              "doodle": [{"note": "x1", "text": "minus minus: plus"}, {"note": "x1", "text": "(−6)² is plus 36"}, {"note": "x1", "text": "careful here"}]
+            },
+            {
+              "say": "36 minus 28 is 8.",
+              "when": {
+                "write": "is 8",
+                "draw": "is 8"
+              },
+              "write": { "math": "x = {6 ± √8}/{2}", "id": "x2" },
+              "draw": {
+                "id": "sq",
+                "size": [640, 215],
+                "alt": "A square with the area 8. Its side is the square root of 8.",
+                "shapes": [
+                  { "rect": [110, 20, 170, 170], "color": "blue" },
+                  { "label": "8", "at": [195, 105], "size": 54, "color": "blue" },
+                  { "label": "√8", "at": [58, 105], "size": 38 }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Simplify the root",
+          "recap": "8 = 4 · 2, and √4 = 2. So the root of 8 is 2 times the root of 2.",
+          "pauseBefore": true,
+          "prompt": "8 is not a perfect square. Can we still make √8 simpler?",
+          "choice": { "right": "√8 = 2√2", "wrong": "√8 = 4", "why": "4 times 4 is 16, not 8. Taking the root of a number isn't the same as taking half of it." },
+          "beats": [
+            {
+              "say": "8 is 4 times 2, and the root of 4 is 2. So the root of 8 is 2 times the root of 2.",
+              "when": {
+                "write": [["√8", "8 is"], ["= √4", "4 times 2"], ["= 2√2", "is 2 times"]],
+                "draw": [[0, "4 times 2"], [7, "is 2 times"]]
+              },
+              "write": { "math": "√8 = √{4 · 2} = 2√2", "id": "r" },
+              "draw": {
+                "into": "sq",
+                "alt": "The same square cut into 4 squares with the area 2. So the side is 2 times the square root of 2.",
+                "shapes": [
+                  { "rect": [390, 20, 170, 170], "color": "blue" },
+                  { "line": [475, 20, 475, 190], "color": "blue" },
+                  { "line": [390, 105, 560, 105], "color": "blue" },
+                  { "label": "2", "at": [432.5, 62.5], "size": 40, "color": "blue" },
+                  { "label": "2", "at": [517.5, 62.5], "size": 40, "color": "blue" },
+                  { "label": "2", "at": [432.5, 147.5], "size": 40, "color": "blue" },
+                  { "label": "2", "at": [517.5, 147.5], "size": 40, "color": "blue" },
+                  { "label": "√2", "at": [350, 62.5], "size": 36, "color": "green" },
+                  { "label": "√2", "at": [350, 147.5], "size": 36, "color": "green" }
+                ]
+              },
+              "doodle": [{"note": "r", "text": "look for squares"}, {"note": "r", "text": "4 hides in 8"}, {"note": "r", "text": "√4 comes out"}]
+            }
+          ]
+        },
+        {
+          "title": "Divide by 2",
+          "recap": "Every part of the top is divided by 2: x = 3 ± √2, so about 4.4 and 1.6.",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Divide the 6 and the 2√2",
+            "wrong": "Divide only the 6",
+            "why": "The line goes under the whole top. So everything above it gets divided, not just the first part."
+          },
+          "beats": [
+            {
+              "say": "So here's what we have: 6, plus or minus 2 times the root of 2, all over 2.",
+              "when": {
+                "write": [["x = 6", "6, plus"], ["± 2√2", "plus or minus"], ["/", "all over 2"]]
+              },
+              "write": { "math": "x = {6 ± 2√2}/{2}" }
+            },
+            {
+              "say": "Half of 6 is 3, and half of 2 times the root of 2 is just the root of 2.",
+              "when": {
+                "write": [["x = 3", "is 3"], ["± √2", "just the root"]],
+                "draw2": [[0, "Half of 6"], [15, "is 3"]],
+                "draw3": [[0, "Half of 6"], [2, "is 3"]]
+              },
+              "write": { "answer": "x = 3 ± √2", "id": "ans" },
+              "draw2": {
+                "id": "nl",
+                "size": [640, 235],
+                "alt": "A number line. The middle is 3.",
+                "shapes": [
+                  { "arrow": [25, 95, 615, 95], "both": true },
+                  { "line": [50, 85, 50, 105] },
+                  { "line": [140, 85, 140, 105] },
+                  { "line": [230, 85, 230, 105] },
+                  { "line": [320, 85, 320, 105] },
+                  { "line": [410, 85, 410, 105] },
+                  { "line": [500, 85, 500, 105] },
+                  { "line": [590, 85, 590, 105] },
+                  { "label": "0", "at": [50, 131], "size": 30 },
+                  { "label": "1", "at": [140, 131], "size": 30 },
+                  { "label": "2", "at": [230, 131], "size": 30 },
+                  { "label": "3", "at": [320, 131], "size": 30 },
+                  { "label": "4", "at": [410, 131], "size": 30 },
+                  { "label": "5", "at": [500, 131], "size": 30 },
+                  { "label": "6", "at": [590, 131], "size": 30 },
+                  { "circle": [320, 95, 13], "color": "blue" },
+                  { "circle": [320, 95, 9], "color": "blue" },
+                  { "circle": [320, 95, 5], "color": "blue" },
+                  { "circle": [320, 95, 2], "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "id": "par",
+                "size": [496, 211.6],
+                "alt": "A U-shaped curve with its lowest point at x = 3.",
+                "shapes": [
+                  { "arrow": [20, 143.2, 446, 143.2], "color": "muted" },
+                  { "arrow": [50, 197.6, 50, 14], "color": "muted" },
+                  { "line": [230, 137.2, 230, 149.2], "color": "blue" },
+                  { "label": "3", "at": [230, 115.2], "size": 34, "color": "blue" },
+                  {
+                    "curve": [
+                      47,
+                      19.1,
+                      73.1,
+                      61.0,
+                      99.3,
+                      96.5,
+                      125.4,
+                      125.6,
+                      151.6,
+                      148.2,
+                      177.7,
+                      164.3,
+                      203.9,
+                      174.0,
+                      230,
+                      177.2,
+                      256.1,
+                      174.0,
+                      282.3,
+                      164.3,
+                      308.4,
+                      148.2,
+                      334.6,
+                      125.6,
+                      360.7,
+                      96.5,
+                      386.9,
+                      61.0,
+                      413,
+                      19.1
+                    ],
+                    "color": "blue"
+                  }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "The root of 2 is about 1.4. So the solutions are about 4.4 and 1.6.",
+              "when": {
+                "write": [["About", "are about"], ["and", "and 1.6"]],
+                "draw2": [[0, "about 1.4"], [4, "4.4"], [9, "1.6"]],
+                "draw3": [[0, "4.4"], [4, "1.6"]]
+              },
+              "write": { "note": "About 4.4 and 1.6", "id": "num" },
+              "draw2": {
+                "into": "nl",
+                "alt": "From 3 it is about 1.4 to the right, to 4.4, and about 1.4 to the left, to 1.6.",
+                "shapes": [
+                  { "arrow": [328, 75, 383, 48, 444.3, 76], "color": "red" },
+                  { "label": "+ √2", "at": [387.5, 22], "size": 32, "color": "red" },
+                  { "arrow": [312, 75, 257, 48, 195.7, 76], "color": "red" },
+                  { "label": "− √2", "at": [252.5, 22], "size": 32, "color": "red" },
+                  { "circle": [447.3, 95, 13], "color": "green" },
+                  { "circle": [447.3, 95, 9], "color": "green" },
+                  { "circle": [447.3, 95, 5], "color": "green" },
+                  { "circle": [447.3, 95, 2], "color": "green" },
+                  { "label": "4.4", "at": [447.3, 180], "size": 38, "color": "green" },
+                  { "circle": [192.7, 95, 13], "color": "green" },
+                  { "circle": [192.7, 95, 9], "color": "green" },
+                  { "circle": [192.7, 95, 5], "color": "green" },
+                  { "circle": [192.7, 95, 2], "color": "green" },
+                  { "label": "1.6", "at": [192.7, 180], "size": 38, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "par",
+                "alt": "The curve crosses the x axis at about 1.6 and 4.4.",
+                "shapes": [
+                  { "circle": [314.9, 143.2, 9], "color": "green" },
+                  { "circle": [314.9, 143.2, 5], "color": "green" },
+                  { "circle": [314.9, 143.2, 2], "color": "green" },
+                  { "label": "4.4", "at": [362.9, 169.2], "size": 34, "color": "green" },
+                  { "circle": [145.1, 143.2, 9], "color": "green" },
+                  { "circle": [145.1, 143.2, 5], "color": "green" },
+                  { "circle": [145.1, 143.2, 2], "color": "green" },
+                  { "label": "1.6", "at": [100.1, 169.2], "size": 34, "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check both at once",
+          "recap": "The solutions multiply to 9 − 2 = 7, just like they should.",
+          "pauseBefore": true,
+          "prompt": "How could we check both solutions at once?",
+          "choice": {
+            "right": "Multiply them: we need 7",
+            "wrong": "Multiply them: we need −6",
+            "why": "The number in front of x comes from adding. The last number is the one that comes from multiplying."
+          },
+          "beats": [
+            {
+              "say": "3 plus the root of 2, times 3 minus the root of 2. The middle terms cancel, and the root of 2 squared is 2.",
+              "when": {
+                "write": [["(3 +", "3 plus the root"], ["(3 −", "3 minus the root"], ["= 9", "The middle terms"], ["− 2", "is 2"]]
+              },
+              "write": { "math": "(3 + √2)(3 − √2) = 9 − 2", "id": "mul" }
+            },
+            {
+              "say": "9 minus 2 is 7, so both solutions fit.",
+              "when": {
+                "write": [["9 − 2", "9 minus 2"], ["= 7", "is 7"]],
+                "mark": "both solutions fit"
+              },
+              "write": { "math": "9 − 2 = 7", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

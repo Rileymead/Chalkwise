@@ -23,8 +23,8 @@ struct LessonDataTests {
         // Teardown: nothing to clean up
     }
 
-    @Test("Only Algebra is available; every other class is coming soon")
-    func onlyAlgebraAvailable() throws {
+    @Test("Algebra and Algebra 2 are available; every other class is coming soon")
+    func availableCourses() throws {
         // Setup
         let library = try Fixtures.library()
 
@@ -32,7 +32,7 @@ struct LessonDataTests {
         let available = library.curriculum.courses.filter(\.isAvailable).map(\.id)
 
         // Test
-        #expect(available == ["algebra"])
+        #expect(available == ["algebra", "algebra-2"])
 
         // Teardown: nothing to clean up
     }
@@ -51,6 +51,24 @@ struct LessonDataTests {
         #expect(built.map(\.id) == ["linear-equations", "slope", "factoring-quadratics", "inequalities", "systems"])
         #expect(built.count == algebra.concepts.count, "nothing in Algebra is coming soon")
         #expect(lessons.count == built.count)
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Algebra 2 has its first lessons, and says which ones are coming")
+    func algebra2Started() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let course = try #require(library.curriculum.course(id: "algebra-2"))
+
+        // Execute
+        let built = course.concepts.filter(\.isAvailable)
+        let coming = course.concepts.filter { !$0.isAvailable }
+
+        // Test
+        #expect(built.map(\.id) == ["functions", "quadratic-formula"])
+        #expect(built.compactMap { library.lesson(for: $0) }.count == built.count)
+        #expect(coming.map(\.id) == ["complex-numbers", "exponents", "logarithms"])
 
         // Teardown: nothing to clean up
     }
@@ -154,6 +172,37 @@ struct LessonDataTests {
         // Test
         #expect(pieces == [.text("m = −"), .fraction(numerator: "2", denominator: "3"), .text("x + 4")])
         #expect(MathMarkup.parse("{a}") == [.text("{a}")])   // a lone group is not a fraction
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Roots are shown and spoken, also inside a fraction")
+    func rootMarkup() {
+        // Setup
+        let formula = "x = {−b ± √{b² − 4ac}}/{2a}"
+
+        // Execute
+        let pieces = MathMarkup.parse(formula)
+        let spoken = Pronunciation.spoken(formula)
+
+        // Test
+        #expect(pieces == [.text("x = "), .fraction(numerator: "−b ± √(b² − 4ac)", denominator: "2a")])
+        #expect(spoken == "x equals negative b plus or minus the square root of b squared minus 4 a c over 2 a")
+        #expect(Pronunciation.spoken("√8 = 2√2") == "the square root of 8 equals 2 times the square root of 2")
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Functions are spoken from the inside out")
+    func functionPronunciation() {
+        // Setup
+        let line = "f(g(2)) = f(5)"
+
+        // Execute
+        let spoken = Pronunciation.spoken(line)
+
+        // Test
+        #expect(spoken == "f of g of 2 equals f of 5")
 
         // Teardown: nothing to clean up
     }

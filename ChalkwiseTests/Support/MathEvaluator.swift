@@ -3,7 +3,8 @@ import Foundation
 /// A tiny evaluator for the math exactly as it is written on the board,
 /// so the tests check what learners actually see.
 ///
-/// Understands: numbers, single-letter variables (with optional subscripts, y₂),
+/// Understands: numbers, square roots (√49, √{x + 1}), functions of x if the lesson says what they
+/// do ("f(4)", "f(g(2))"), "±" (true if it holds for one of the two signs), " or " (one side is enough), single-letter variables (with optional subscripts, y₂),
 /// + − - · × * / ^, superscript powers (x², x³), parentheses, `{…}` groups
 /// (used for stacked fractions), implied multiplication (2x, 3(x − 4), (x + 2)(x + 3)),
 /// chains with "=", "<", ">", "≤" and "≥" ("a = b = c", "−1 ≤ 2x + 3 < 9"),
@@ -14,8 +15,8 @@ enum MathEvaluator {
     }
 
     /// Evaluates one expression (no "=") with the given variable values.
-    static func evaluate(_ expression: String, _ variables: [String: Double] = [:]) throws -> Double {
-        var parser = Parser(tokens: try tokenize(expression), variables: variables, source: expression)
+    static func evaluate(_ expression: String, _ variables: [String: Double] = [:], functions: [String: String] = [:]) throws -> Double {
+        var parser = Parser(tokens: try tokenize(expression), variables: variables, source: expression, functions: functions)
         let value = try parser.parseExpression()
         guard parser.isAtEnd else { throw Failure(description: "Unexpected text in '\(expression)'") }
         return value
@@ -25,17 +26,28 @@ enum MathEvaluator {
 
     /// True if everything the line says is true: each "=", "<", ">", "≤" or "≥" in it,
     /// for all statements separated by commas. "Equal" means within `tolerance`.
-    static func holds(_ line: String, _ variables: [String: Double] = [:], tolerance: Double = 1e-9) throws -> Bool {
-        try line.split(separator: ",", omittingEmptySubsequences: false).allSatisfy {
-            try statementHolds(String($0), variables, tolerance)
+    static func holds(_ line: String, _ variables: [String: Double] = [:], functions: [String: String] = [:],
+                      tolerance: Double = 1e-9) throws -> Bool {
+        // "x = 1 or x = 4": read both sides, so a typo in either one is found, then one true side is enough.
+        let options = try line.components(separatedBy: " or ").map { option in
+            try option.split(separator: ",", omittingEmptySubsequences: false).map {
+                try statementHolds(String($0), variables, functions, tolerance)
+            }.allSatisfy { $0 }
         }
+        return options.contains(true)
     }
 
-    private static func statementHolds(_ line: String, _ variables: [String: Double], _ tolerance: Double) throws -> Bool {
+    private static func statementHolds(_ line: String, _ variables: [String: Double], _ functions: [String: String],
+                                       _ tolerance: Double) throws -> Bool {
+        if line.contains("±") {
+            return try ["+", "−"].map {
+                try statementHolds(line.replacingOccurrences(of: "±", with: $0), variables, functions, tolerance)
+            }.contains(true)
+        }
         let isSign = { (c: Character) in c == "=" || inequalitySigns.contains(c) }
         let signs = line.filter(isSign)
         let values = try line.split(omittingEmptySubsequences: false, whereSeparator: isSign).map {
-            try evaluate(String($0), variables)
+            try evaluate(String($0), variables, functions: functions)
         }
         guard !signs.isEmpty else { throw Failure(description: "'\(line)' is not an equation or inequality") }
 
@@ -59,7 +71,7 @@ enum MathEvaluator {
     enum Token: Equatable {
         case number(Double)
         case variable(String)
-        case plus, minus, times, divide, power
+        case plus, minus, times, divide, power, root
         case superscript(Int)
         case open, close
     }
@@ -95,6 +107,7 @@ enum MathEvaluator {
                 case "·", "×", "*": tokens.append(.times)
                 case "/", "÷": tokens.append(.divide)
                 case "^": tokens.append(.power)
+                case "√": tokens.append(.root)
                 case "(", "{": tokens.append(.open)
                 case ")", "}": tokens.append(.close)
                 default: throw Failure(description: "Can't read '\(c)' in '\(s)' (use a text item for words)")
@@ -109,20 +122,22 @@ enum MathEvaluator {
     //
     //  expression := term (('+' | '−') term)*
     //  term       := unary (('·' | '/' | implied) unary)*
-    //  unary      := '−' unary | power
+    //  unary      := ('−' | '+') unary | power
     //  power      := primary ('^' unary | superscript)?
-    //  primary    := number | variable | '(' expression ')'
+    //  primary    := number | variable | function '(' expression ')' | '√' primary | '(' expression ')'
 
     struct Parser {
         let tokens: [Token]
         let variables: [String: Double]
         let source: String
+        let functions: [String: String]
         var index = 0
 
-        init(tokens: [Token], variables: [String: Double], source: String) {
+        init(tokens: [Token], variables: [String: Double], source: String, functions: [String: String] = [:]) {
             self.tokens = tokens
             self.variables = variables
             self.source = source
+            self.functions = functions
         }
 
         var isAtEnd: Bool { index >= tokens.count }
@@ -149,7 +164,7 @@ enum MathEvaluator {
                     let d = try parseUnary()
                     guard d != 0 else { throw Failure(description: "Division by zero in '\(source)'") }
                     value /= d
-                case .number, .variable, .open:
+                case .number, .variable, .open, .root:
                     value *= try parseUnary()     // implied multiplication: 2x, 3(x − 4)
                 default:
                     return value
@@ -160,6 +175,7 @@ enum MathEvaluator {
 
         mutating func parseUnary() throws -> Double {
             if current == .minus { index += 1; return -(try parseUnary()) }
+            if current == .plus { index += 1; return try parseUnary() }     // "±2" is checked as +2 and as −2
             return try parsePower()
         }
 
@@ -176,6 +192,14 @@ enum MathEvaluator {
             switch t {
             case .number(let v):
                 return v
+            case .root:
+                let inside = try parsePrimary()
+                guard inside >= 0 else { throw Failure(description: "Root of a negative number in '\(source)'") }
+                return inside.squareRoot()
+            case .variable(let name) where functions[name] != nil && current == .open:
+                // f(4): work out what is in the brackets, then put it in for x in what f does.
+                let input = try parsePrimary()
+                return try MathEvaluator.evaluate(functions[name]!, ["x": input], functions: functions.filter { $0.key != name })
             case .variable(let name):
                 guard let v = variables[name] else {
                     throw Failure(description: "No value for '\(name)' in '\(source)'")

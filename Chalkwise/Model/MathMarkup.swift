@@ -6,6 +6,9 @@ import Foundation
 ///
 ///     "m = {6 − 2}/{3 − 1}"  →  [.text("m = "), .fraction("6 − 2", "3 − 1")]
 ///
+/// A root is written `√{x + 1}` in the lessons. The browser version draws a bar over
+/// all of it. Here it becomes `√(x + 1)`, which means the same and needs no drawing.
+///
 /// Everything else (Unicode like ², −, ·, y₂) is just written as-is.
 enum MathPiece: Hashable, Sendable {
     case text(String)
@@ -14,7 +17,7 @@ enum MathPiece: Hashable, Sendable {
 
 enum MathMarkup {
     static func parse(_ source: String) -> [MathPiece] {
-        let chars = Array(source)
+        let chars = Array(withPlainRoots(source))
         var pieces: [MathPiece] = []
         var plain = ""
         var i = 0
@@ -39,6 +42,19 @@ enum MathMarkup {
         }
         flushPlain()
         return pieces
+    }
+
+    /// `√{x + 1}` → `√(x + 1)`
+    private static func withPlainRoots(_ source: String) -> String {
+        var chars = Array(source)
+        var i = 0
+        while i + 1 < chars.count {
+            if chars[i] == "√", let (inside, end) = group(in: chars, from: i + 1) {
+                chars.replaceSubrange((i + 1)..<end, with: Array("(\(inside))"))
+            }
+            i += 1
+        }
+        return String(chars)
     }
 
     /// The same text with fractions flattened to "(top)/(bottom)", for accessibility and logs.

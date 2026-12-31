@@ -9,7 +9,8 @@ fully offline, English.
 
 **Status:** prototype. Algebra is complete: linear equations, slope, factoring
 quadratics, inequalities and systems of equations. Each has a basic problem, the
-rule, and two harder problems. The other eight classes show as "Coming soon".
+rule, and two harder problems. Algebra 2 has started: functions and the quadratic
+formula. Its other topics, and the other seven classes, show as "Coming soon".
 
 ## Try it
 
@@ -93,7 +94,12 @@ A lesson is **Segments → Steps → Beats**:
 
 Board items: `math`, `answer` (circled), `note` (margin note), `text`, `rule`
 (boxed) and `graph`. Write `{top}/{bottom}` for a stacked fraction, and `<`, `>`, `≤`, `≥`
-for inequalities. An answer with two parts is written `x = 2, y = 3`.
+for inequalities. An answer with two parts is written `x = 2, y = 3`, and one with two
+solutions `x = 1 or x = 4`. A square root is `√49`, or `√{x + 1}` if more than a number is under it
+(also inside a fraction: `{−b ± √{b² − 4ac}}/{2a}`).
+
+A lesson with functions says in `verify` what they do, so the tests can work out lines
+like `f(4) = 11`: `"verify": { "cases": [{ "x": 4 }], "functions": { "f": "2x + 3" } }`.
 
 #### Sketches
 
@@ -238,7 +244,7 @@ Every test is laid out as **Setup · Execute · Test · Teardown**.
   must match their plotted points. A deliberate typo (for example `2x = 9`) fails.
   Every line of an inequality must be true for exactly the same numbers as its answer
   (list some that work and some that don't in `verify`), and a system must have its
-  answer as the only solution.
+  answer as the only solution. A quadratic must have exactly the two solutions in its answer.
 - **LessonDataTests** covers the curriculum order, "Coming soon" states, lesson
   structure, JSON decoding, fraction markup and pronunciation.
 - **LessonPlayerTests** drives `LessonPlayer` with a fake narrator: pauses, taps,

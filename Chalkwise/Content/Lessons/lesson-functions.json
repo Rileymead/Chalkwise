@@ -1,0 +1,824 @@
+{
+  "id": "functions",
+  "title": "Functions",
+  "summary": "A function is a rule with a name: one number goes in, exactly one comes out.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Find f(4) when f(x) = 2x + 3",
+      "verify": { "cases": [{"x": 4}], "functions": {"f": "2x + 3"} },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "This is a function. We say f(x). It's a rule with a name: you give it a number, and it gives you one back.",
+              "when": {
+                "draw": [[0, "a rule"], [2, "you give it"], [4, "gives you one back"]],
+                "draw2": [[0, "a rule"], [2, "a number"], [3, "gives you one"]],
+                "draw3": [[0, "a rule"], [18, "you give it"]]
+              },
+              "write": { "math": "f(x) = 2x + 3", "id": "fx" },
+              "draw": {
+                "id": "machine",
+                "size": [640, 225],
+                "alt": "A machine with the rule times 2, plus 3. x goes in, f(x) comes out.",
+                "shapes": [
+                  { "rect": [205, 35, 220, 100] },
+                  { "label": "× 2, then + 3", "at": [315, 85], "size": 34 },
+                  { "arrow": [50, 85, 190, 85], "color": "blue" },
+                  { "label": "x", "at": [115, 50], "size": 42, "color": "blue" },
+                  { "arrow": [440, 85, 580, 85], "color": "green" },
+                  { "label": "f(x)", "at": [508, 48], "size": 42, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "id": "tab",
+                "size": [640, 235],
+                "alt": "An empty table with a row for x and a row for f(x).",
+                "shapes": [
+                  { "line": [20, 75, 600, 75] },
+                  { "line": [140, 15, 140, 135] },
+                  { "label": "x", "at": [80, 42], "size": 40, "color": "blue" },
+                  { "label": "f(x)", "at": [78, 108], "size": 40, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "g",
+                "size": [572, 266],
+                "alt": "A graph with the straight line y = 2x + 3.",
+                "shapes": [
+                  { "arrow": [60, 235, 432, 235], "color": "muted" },
+                  { "arrow": [84.8, 252, 84.8, 14], "color": "muted" },
+                  { "line": [146.8, 229, 146.8, 241], "color": "muted" },
+                  { "label": "1", "at": [146.8, 260], "size": 28, "color": "muted" },
+                  { "line": [208.8, 229, 208.8, 241], "color": "muted" },
+                  { "label": "2", "at": [208.8, 260], "size": 28, "color": "muted" },
+                  { "line": [270.8, 229, 270.8, 241], "color": "muted" },
+                  { "label": "3", "at": [270.8, 260], "size": 28, "color": "muted" },
+                  { "line": [332.8, 229, 332.8, 241], "color": "muted" },
+                  { "label": "4", "at": [332.8, 260], "size": 28, "color": "muted" },
+                  { "line": [394.8, 229, 394.8, 241], "color": "muted" },
+                  { "label": "5", "at": [394.8, 260], "size": 28, "color": "muted" },
+                  { "line": [78.8, 184, 90.8, 184], "color": "muted" },
+                  { "label": "3", "at": [57.8, 184], "size": 28, "color": "muted" },
+                  { "line": [78.8, 116, 90.8, 116], "color": "muted" },
+                  { "label": "7", "at": [57.8, 116], "size": 28, "color": "muted" },
+                  { "line": [78.8, 48, 90.8, 48], "color": "muted" },
+                  { "label": "11", "at": [57.8, 48], "size": 28, "color": "muted" },
+                  { "line": [60, 197.6, 379.3, 22.5], "color": "blue" },
+                  { "label": "y = f(x)", "at": [416.5, 95.2], "size": 34, "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "This rule says: double the number, then add 3. We want to know what comes out when 4 goes in.",
+              "when": {
+                "write": "what comes out",
+                "draw": "when 4 goes in",
+                "draw2": [[0, "double the number"], [2, "when 4 goes in"]],
+                "draw3": "when 4 goes in"
+              },
+              "write": { "text": "What is f(4)?", "id": "q" },
+              "draw": {
+                "into": "machine",
+                "alt": "4 goes in. What comes out is still open.",
+                "shapes": [{"label": "4", "at": [115, 122], "size": 44, "color": "red"}, {"label": "f(4)", "at": [480, 122], "size": 42, "color": "red"}]
+              },
+              "draw2": {
+                "into": "tab",
+                "alt": "For x = 0, 1, 2 and 3 the rule gives 3, 5, 7 and 9. For 4 it is still open.",
+                "shapes": [
+                  { "label": "0", "at": [190, 42], "size": 38, "color": "blue" },
+                  { "label": "1", "at": [285, 42], "size": 38, "color": "blue" },
+                  { "label": "2", "at": [380, 42], "size": 38, "color": "blue" },
+                  { "label": "3", "at": [475, 42], "size": 38, "color": "blue" },
+                  { "label": "3", "at": [190, 108], "size": 38, "color": "green" },
+                  { "label": "5", "at": [285, 108], "size": 38, "color": "green" },
+                  { "label": "7", "at": [380, 108], "size": 38, "color": "green" },
+                  { "label": "9", "at": [475, 108], "size": 38, "color": "green" },
+                  { "label": "4", "at": [570, 42], "size": 38, "color": "red" },
+                  { "rect": [540, 84, 60, 48], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "g",
+                "alt": "A dashed line goes up from 4 on the x axis to the line.",
+                "shapes": [{"line": [332.8, 235, 332.8, 48], "color": "red", "dashed": true}]
+              },
+              "doodle": [{"note": "fx", "text": "f is just a name"}, {"note": "fx", "text": "like a machine"}, {"note": "fx", "text": "a rule with a name"}]
+            }
+          ]
+        },
+        {
+          "title": "Put 4 in",
+          "recap": "The 4 stands where x was, so every x in the rule becomes a 4.",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Put 4 in for x",
+            "wrong": "Multiply f by 4",
+            "why": "f isn't a number, it's the name of the rule. The parentheses don't mean times here, they show what goes in."
+          },
+          "beats": [
+            {
+              "say": "The 4 stands where the x was. So everywhere the rule has an x, we write a 4.",
+              "when": {
+                "mark": "where the x was",
+                "write": [["f(4)", "The 4"], ["= 2(4)", "everywhere the rule"], ["+ 3", "we write"]]
+              },
+              "write": { "math": "f(4) = 2(4) + 3", "id": "in" },
+              "mark": { "circle": "fx", "part": "x", "all": true },
+              "doodle": [{"note": "in", "text": "4 took its place"}, {"note": "in", "text": "bye x, hello 4"}, {"note": "in", "text": "only the x changes"}]
+            }
+          ]
+        },
+        {
+          "title": "Work it out",
+          "recap": "Multiply first, then add. When 4 goes in, 11 comes out.",
+          "pauseBefore": true,
+          "choice": {
+            "right": "2 times 4 first",
+            "wrong": "4 plus 3 first",
+            "why": "Multiplying comes before adding, and that's also true inside a function. The rule doubles the 4, and only then adds 3."
+          },
+          "beats": [
+            {
+              "say": "2 times 4 is 8. Then we add the 3.",
+              "when": {
+                "write": [["f(4) = 8", "is 8"], ["+ 3", "add the 3"]],
+                "draw": "is 8"
+              },
+              "write": { "math": "f(4) = 8 + 3" },
+              "draw": {
+                "into": "machine",
+                "alt": "Under the machine: 4 times 2 is 8.",
+                "shapes": [{"label": "4 · 2 = 8", "at": [315, 170], "size": 34}]
+              }
+            },
+            {
+              "say": "That makes 11. When 4 goes in, 11 comes out, so f(4) is 11.",
+              "when": {
+                "write": "so f(4)",
+                "draw": [[0, "makes 11"], [1, "11 comes out"]],
+                "draw2": "11 comes out"
+              },
+              "write": { "answer": "f(4) = 11", "id": "ans" },
+              "draw": {
+                "into": "machine",
+                "alt": "8 plus 3 is 11, and 11 comes out.",
+                "shapes": [{"label": "8 + 3 = 11", "at": [315, 207], "size": 34}, {"label": "= 11", "at": [563, 122], "size": 42, "color": "green"}]
+              },
+              "draw2": {
+                "into": "tab",
+                "alt": "Under the 4 it says 11.",
+                "shapes": [{"label": "11", "at": [570, 109], "size": 38, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "See it on the graph",
+          "recap": "What goes in is x, and what comes out is y. So f(4) = 11 is the point (4, 11).",
+          "pauseBefore": true,
+          "prompt": "f(4) is 11. Which point on the graph is that?",
+          "choice": { "right": "(4, 11)", "wrong": "(11, 4)", "why": "The first number of a point is x, so that's what goes in. 11 is what comes out." },
+          "beats": [
+            {
+              "say": "What goes in is the x, and what comes out is the y. So we go 4 across and 11 up, and there's our point.",
+              "when": {
+                "write": [["f(4)", "What goes in"], ["is the", "So we go"]],
+                "draw": [[0, "What goes in"], [6, "So we go"], [7, "4 across"], [8, "11 up"], [9, "there's our point"]],
+                "draw2": "our point",
+                "draw3": [[0, "11 up"], [1, "there's our point"]]
+              },
+              "write": { "note": "f(4) = 11 is the point (4, 11)", "id": "pt" },
+              "draw": {
+                "id": "g1",
+                "size": [572, 266],
+                "alt": "A graph of the function. 4 across and 11 up is the point (4, 11) on the line.",
+                "shapes": [
+                  { "arrow": [60, 235, 432, 235], "color": "muted" },
+                  { "arrow": [84.8, 252, 84.8, 14], "color": "muted" },
+                  { "line": [332.8, 229, 332.8, 241], "color": "muted" },
+                  { "label": "4", "at": [332.8, 260], "size": 28, "color": "muted" },
+                  { "line": [78.8, 48, 90.8, 48], "color": "muted" },
+                  { "label": "11", "at": [57.8, 48], "size": 28, "color": "muted" },
+                  { "line": [60, 197.6, 379.3, 22.5], "color": "blue" },
+                  { "line": [84.8, 228, 332.8, 228], "color": "red" },
+                  { "line": [332.8, 235, 332.8, 48], "color": "red", "dashed": true },
+                  { "circle": [332.8, 48, 9], "color": "green" },
+                  { "circle": [332.8, 48, 5], "color": "green" },
+                  { "circle": [332.8, 48, 2], "color": "green" },
+                  { "label": "(4, 11)", "at": [413.4, 61.6], "size": 36, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "tab",
+                "alt": "Below the table: in is x, out is y, so the point is (4, 11).",
+                "shapes": [{"label": "in: x,  out: y", "at": [215, 195], "size": 34}, {"label": "(4, 11)", "at": [540, 195], "size": 38, "color": "green"}]
+              },
+              "draw3": {
+                "into": "g",
+                "alt": "Across from the line to 11 on the y axis: the point (4, 11).",
+                "shapes": [
+                  { "line": [332.8, 48, 84.8, 48], "color": "red", "dashed": true },
+                  { "circle": [332.8, 48, 9], "color": "green" },
+                  { "circle": [332.8, 48, 5], "color": "green" },
+                  { "circle": [332.8, 48, 2], "color": "green" },
+                  { "label": "(4, 11)", "at": [422.7, 37.8], "size": 36, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "We can check it backwards. 11 minus 3 is 8, and half of 8 is 4. That's the number we put in.",
+              "when": {
+                "write": [["11", "11 minus 3"], ["/", "half of 8"], ["= 4", "is 4"]],
+                "mark": "the number we put in"
+              },
+              "write": { "math": "{11 − 3}/{2} = 4", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: one in, one out",
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "A function gives every input exactly one output. On a graph, no vertical line hits it twice. The inputs that are allowed are the domain.",
+          "beats": [
+            {
+              "say": "The rule: a function gives every input exactly one output. Never two.",
+              "when": { "draw2": [[0, "a function"], [8, "exactly one output"], [11, "Never two"]] },
+              "write": { "rule": "A function gives every input exactly one output.", "id": "r" },
+              "draw2": {
+                "id": "map",
+                "size": [640, 250],
+                "alt": "Three inputs, each with one arrow to an output. One input with two arrows is not a function.",
+                "shapes": [
+                  { "ellipse": [75, 125, 50, 110], "color": "blue" },
+                  { "ellipse": [285, 125, 50, 110], "color": "green" },
+                  { "label": "1", "at": [75, 65], "size": 36 },
+                  { "label": "2", "at": [75, 125], "size": 36 },
+                  { "label": "3", "at": [75, 185], "size": 36 },
+                  { "label": "5", "at": [285, 65], "size": 36 },
+                  { "label": "7", "at": [285, 125], "size": 36 },
+                  { "label": "9", "at": [285, 185], "size": 36 },
+                  { "arrow": [100, 65, 260, 65] },
+                  { "arrow": [100, 125, 260, 125] },
+                  { "arrow": [100, 185, 260, 185] },
+                  { "label": "2", "at": [430, 120], "size": 36 },
+                  { "arrow": [455, 112, 540, 65], "color": "red" },
+                  { "arrow": [455, 128, 540, 180], "color": "red" },
+                  { "label": "7", "at": [565, 60], "size": 36 },
+                  { "label": "8", "at": [565, 185], "size": 36 },
+                  { "label": "not a function", "at": [490, 228], "size": 28, "color": "red" }
+                ]
+              },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "no surprises!"}, {"bang": "r"}]
+            },
+            {
+              "say": "In f(x), the f is the name. The x in the parentheses goes in, and f(x), the whole thing, is what comes out.",
+              "when": {
+                "write": [["f", "the f is"], ["x", "The x in"], ["f(x)", "the whole thing"]],
+                "draw3": [[0, "the f is"], [2, "goes in"], [4, "the whole thing"]]
+              },
+              "write": { "text": "f = name      x = input      f(x) = output", "id": "parts" },
+              "draw3": {
+                "id": "mach",
+                "size": [640, 150],
+                "alt": "A machine with the name f. x goes in, and f(x) comes out.",
+                "shapes": [
+                  { "rect": [240, 20, 150, 100] },
+                  { "label": "f", "at": [315, 70], "size": 60 },
+                  { "arrow": [80, 70, 225, 70], "color": "blue" },
+                  { "label": "x", "at": [45, 70], "size": 46, "color": "blue" },
+                  { "arrow": [405, 70, 530, 70], "color": "green" },
+                  { "label": "f(x)", "at": [585, 70], "size": 46, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "On a graph, the output is the height, so it's the y. That's why people often write y = f(x).",
+              "when": {
+                "write": "That's why"
+              },
+              "write": { "math": "y = f(x)", "id": "y" }
+            },
+            {
+              "say": "You can also see on the graph if something is a function. Slide a vertical line across. If it ever hits the graph twice, one input has two outputs. Then it's not a function.",
+              "when": {
+                "write": "Slide a vertical",
+                "draw": [[0, "You can also see"], [3, "Slide a vertical"], [8, "If it ever hits"], [11, "twice"], [18, "it's not a function"]]
+              },
+              "write": { "note": "Vertical line test: never two hits", "id": "vlt" },
+              "draw": {
+                "id": "vl",
+                "size": [640, 275],
+                "alt": "Left: a vertical line hits a U-shaped curve once, so it is a function. Right: a vertical line hits a circle twice, so it is not.",
+                "shapes": [
+                  { "line": [20, 205, 290, 205], "color": "muted" },
+                  { "arrow": [40, 225, 40, 20], "color": "muted" },
+                  { "curve": [70, 40, 95, 110, 125, 155, 155, 170, 185, 155, 215, 110, 240, 40], "color": "blue" },
+                  { "line": [205, 15, 205, 222], "color": "red", "dashed": true },
+                  { "circle": [205, 127, 9], "color": "green" },
+                  { "circle": [205, 127, 5], "color": "green" },
+                  { "circle": [205, 127, 2], "color": "green" },
+                  { "label": "one hit: function", "at": [155, 252], "size": 30, "color": "green" },
+                  { "line": [350, 205, 620, 205], "color": "muted" },
+                  { "arrow": [370, 225, 370, 20], "color": "muted" },
+                  { "circle": [495, 115, 70], "color": "blue" },
+                  { "line": [525, 15, 525, 222], "color": "red", "dashed": true },
+                  { "circle": [525, 52, 9], "color": "red" },
+                  { "circle": [525, 52, 5], "color": "red" },
+                  { "circle": [525, 52, 2], "color": "red" },
+                  { "circle": [525, 178, 9], "color": "red" },
+                  { "circle": [525, 178, 5], "color": "red" },
+                  { "circle": [525, 178, 2], "color": "red" },
+                  { "label": "two hits: not one", "at": [490, 252], "size": 30, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "vlt", "text": "up and down!"}, {"note": "vlt", "text": "like a scanner"}, {"smile": "vlt"}]
+            },
+            {
+              "say": "And some inputs aren't allowed. You can't divide by 0, and no real number is the square root of a negative number. The inputs that are allowed are called the domain.",
+              "when": {
+                "write": "The inputs that",
+                "draw3": [[0, "divide by 0"], [3, "the square root"]]
+              },
+              "write": { "note": "Domain: the inputs that are allowed", "id": "dom" },
+              "draw3": {
+                "id": "no",
+                "size": [640, 170],
+                "alt": "1 over x: x can not be 0. The square root of x: x can not be negative.",
+                "shapes": [
+                  { "rect": [30, 15, 265, 140] },
+                  { "label": "{1}/{x}", "at": [95, 86], "size": 66, "color": "blue" },
+                  { "label": "not 0", "at": [215, 85], "size": 36, "color": "red" },
+                  { "rect": [345, 15, 265, 140] },
+                  { "label": "√{x}", "at": [415, 85], "size": 56, "color": "blue" },
+                  { "label": "x ≥ 0", "at": [530, 85], "size": 36, "color": "green" }
+                ]
+              },
+              "doodle": [{"smile": "dom"}, {"star": "dom"}, {"wave": "dom"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "kind": "challenge",
+      "title": "A function inside a function",
+      "verify": { "cases": [{"x": 2}], "functions": {"f": "3x − 2", "g": "x² + 1"} },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Two functions this time. f triples a number, and then takes away 2.",
+              "when": {
+                "write": [["f(x)", "f triples"], ["− 2", "takes away"]]
+              },
+              "write": { "math": "f(x) = 3x − 2", "id": "f" }
+            },
+            {
+              "say": "And g squares a number, and then adds 1.",
+              "when": {
+                "write": [["g(x)", "g squares"], ["+ 1", "adds 1"]]
+              },
+              "write": { "math": "g(x) = x² + 1", "id": "g" }
+            },
+            {
+              "say": "We're looking for f(g(2)). So there's a function inside a function.",
+              "when": {
+                "write": "f(g(2))",
+                "draw2": [[0, "f(g(2))"], [1, "inside a function"]]
+              },
+              "write": { "text": "What is f(g(2))?", "id": "q" },
+              "draw2": {
+                "id": "onion",
+                "size": [640, 280],
+                "alt": "An outer ring with the name f, inside it a ring with the name g, and in the middle a 2.",
+                "shapes": [
+                  { "ellipse": [215, 140, 195, 125], "color": "blue" },
+                  { "ellipse": [215, 140, 110, 70], "color": "red" },
+                  { "label": "2", "at": [215, 140], "size": 50 },
+                  { "label": "g", "at": [145, 140], "size": 40, "color": "red" },
+                  { "label": "f", "at": [55, 140], "size": 44, "color": "blue" }
+                ]
+              },
+              "doodle": [{"note": "q", "text": "looks scary, is easy"}, {"note": "q", "text": "one at a time"}, {"note": "q", "text": "two rules in a row"}]
+            }
+          ]
+        },
+        {
+          "title": "Start inside",
+          "recap": "Work from the inside out. The 2 goes into g first: 2² + 1 = 5.",
+          "pauseBefore": true,
+          "choice": { "right": "g(2)", "wrong": "f(2)", "why": "f doesn't get the 2. It gets whatever comes out of g, so we need that number first." },
+          "beats": [
+            {
+              "say": "We start on the inside, with g(2). 2 squared is 4, plus 1 is 5.",
+              "when": {
+                "write": [["g(2)", "with g(2)"], ["= 2²", "2 squared"], ["+ 1", "plus 1"], ["= 5", "is 5."]],
+                "draw": [[0, "with g(2)"], [4, "is 5."]],
+                "draw2": "is 5.",
+                "draw3": [[0, "with g(2)"], [3, "is 5."]]
+              },
+              "write": { "math": "g(2) = 2² + 1 = 5", "id": "g2" },
+              "draw": {
+                "id": "chain",
+                "size": [640, 190],
+                "alt": "2 goes into the machine g, and 5 comes out.",
+                "shapes": [
+                  { "label": "2", "at": [30, 90], "size": 48 },
+                  { "arrow": [55, 90, 120, 90] },
+                  { "rect": [130, 45, 110, 90], "color": "red" },
+                  { "label": "g", "at": [185, 90], "size": 48, "color": "red" },
+                  { "arrow": [250, 90, 305, 90] },
+                  { "label": "5", "at": [335, 90], "size": 48, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "onion",
+                "alt": "The inner ring is worth 5.",
+                "shapes": [{"arrow": [290, 85, 440, 55], "color": "red"}, {"label": "g(2) = 5", "at": [530, 50], "size": 38, "color": "red"}]
+              },
+              "draw3": {
+                "id": "road",
+                "size": [640, 260],
+                "alt": "A path from 2: g gives 5.",
+                "shapes": [
+                  { "label": "2", "at": [40, 130], "size": 48 },
+                  { "arrow": [65, 115, 205, 65], "color": "red" },
+                  { "label": "g", "at": [130, 62], "size": 38, "color": "red" },
+                  { "label": "5", "at": [240, 58], "size": 48, "color": "red" }
+                ]
+              },
+              "mark": { "underline": "q", "part": "g(2)" },
+              "doodle": [{"note": "g2", "text": "inside first!"}, {"note": "g2", "text": "like parentheses"}, {"note": "g2", "text": "the small one first"}]
+            }
+          ]
+        },
+        {
+          "title": "Now the outside",
+          "recap": "The 5 goes on into f: 3 · 5 − 2 = 13. So f(g(2)) = 13.",
+          "pauseBefore": true,
+          "prompt": "g(2) is 5. What goes into f now?",
+          "choice": { "right": "The 5", "wrong": "The 2 again", "why": "g already used the 2 and turned it into something new. What comes out of g goes into f." },
+          "beats": [
+            {
+              "say": "g turned the 2 into a 5, and now the 5 goes into f.",
+              "when": {
+                "write": [["f(g(2))", "now the 5"], ["= f(5)", "goes into f"]],
+                "draw": "goes into f"
+              },
+              "write": { "math": "f(g(2)) = f(5)" },
+              "draw": {
+                "into": "chain",
+                "alt": "The 5 goes on into the machine f.",
+                "shapes": [{"arrow": [362, 90, 415, 90]}, {"rect": [425, 45, 110, 90], "color": "blue"}, {"label": "f", "at": [480, 90], "size": 48, "color": "blue"}]
+              }
+            },
+            {
+              "say": "3 times 5 is 15, minus 2 is 13.",
+              "when": {
+                "write": [["f(5) = 3(5)", "3 times 5"], ["− 2", "minus 2"], ["= 13", "is 13"]],
+                "draw": "is 13",
+                "draw2": "is 13",
+                "draw3": [[0, "3 times 5"], [2, "is 13"]]
+              },
+              "write": { "math": "f(5) = 3(5) − 2 = 13" },
+              "draw": {
+                "into": "chain",
+                "alt": "13 comes out.",
+                "shapes": [{"arrow": [543, 90, 585, 90]}, {"label": "13", "at": [612, 90], "size": 44, "color": "green"}]
+              },
+              "draw2": {
+                "into": "onion",
+                "alt": "The outer ring is worth 13.",
+                "shapes": [{"arrow": [385, 195, 450, 215], "color": "blue"}, {"label": "f(5) = 13", "at": [545, 222], "size": 38, "color": "blue"}]
+              },
+              "draw3": {
+                "into": "road",
+                "alt": "Then f gives 13.",
+                "shapes": [
+                  { "arrow": [270, 58, 415, 58], "color": "blue" },
+                  { "label": "f", "at": [340, 28], "size": 38, "color": "blue" },
+                  { "label": "13", "at": [455, 58], "size": 48, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "So f(g(2)) is 13.",
+              "when": {
+                "write": "f(g(2))"
+              },
+              "write": { "answer": "f(g(2)) = 13", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Swap the order",
+          "recap": "f(2) = 4 and g(4) = 17. That is not 13, so the order matters.",
+          "pauseBefore": true,
+          "prompt": "What if we swap them? Is g(f(2)) also 13?",
+          "choice": {
+            "right": "No, the order matters",
+            "wrong": "Yes, it's the same",
+            "why": "Swapping is fine when we add two numbers, but not here. It makes a difference if we square before or after we triple."
+          },
+          "beats": [
+            {
+              "say": "Let's try it. Now the 2 goes into f first: 3 times 2 is 6, minus 2 is 4.",
+              "when": {
+                "write": [["f(2)", "goes into f"], ["= 3(2)", "3 times 2"], ["− 2", "minus 2"], ["= 4", "is 4"]],
+                "draw3": [[0, "goes into f"], [2, "is 4"]]
+              },
+              "write": { "math": "f(2) = 3(2) − 2 = 4" },
+              "draw3": {
+                "into": "road",
+                "alt": "The other path from 2: f gives 4.",
+                "shapes": [
+                  { "arrow": [65, 145, 205, 195], "color": "blue" },
+                  { "label": "f", "at": [130, 205], "size": 38, "color": "blue" },
+                  { "label": "4", "at": [240, 205], "size": 48, "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "Then the 4 goes into g: 4 squared is 16, plus 1 is 17. That's a different number, so the order matters.",
+              "when": {
+                "write": [["g(f(2))", "goes into g"], ["= 4²", "4 squared"], ["+ 1", "plus 1"], ["= 17", "is 17"]],
+                "mark": "the order matters",
+                "draw": "the order matters",
+                "draw3": [[0, "goes into g"], [2, "is 17"], [3, "a different number"]]
+              },
+              "write": { "math": "g(f(2)) = 4² + 1 = 17", "id": "other" },
+              "mark": { "underline": "other" },
+              "draw": {
+                "into": "chain",
+                "alt": "Below: the other order gives 17.",
+                "shapes": [{"label": "f first, then g: 17", "at": [320, 165], "size": 32, "color": "red"}]
+              },
+              "draw3": {
+                "into": "road",
+                "alt": "Then g gives 17, a different number.",
+                "shapes": [
+                  { "arrow": [270, 205, 415, 205], "color": "red" },
+                  { "label": "g", "at": [340, 238], "size": 38, "color": "red" },
+                  { "label": "17", "at": [455, 205], "size": 48, "color": "green" },
+                  { "label": "not the same", "at": [545, 132], "size": 30, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "other", "text": "socks, then shoes"}, {"note": "other", "text": "order matters!"}, {"note": "other", "text": "not the same"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "word-problem",
+      "kind": "challenge",
+      "title": "A word problem: the taxi",
+      "verify": { "cases": [{"x": 7}], "functions": {"f": "3x + 4"} },
+      "steps": [
+        {
+          "title": "The story",
+          "beats": [
+            {
+              "say": "A taxi costs 4 dollars to get in, and then 3 dollars for every mile.",
+              "when": {
+                "write": [["$4", "4 dollars"], ["then", "and then"]],
+                "draw2": [[0, "A taxi"], [4, "4 dollars"], [6, "for every mile"]]
+              },
+              "write": { "text": "$4 to get in, then $3 for every mile", "id": "story" },
+              "draw2": {
+                "id": "tab",
+                "size": [640, 150],
+                "alt": "A table. 0 miles cost 4 dollars, 1 mile costs 7, 2 miles cost 10.",
+                "shapes": [
+                  { "line": [15, 72, 615, 72] },
+                  { "line": [165, 12, 165, 132] },
+                  { "label": "miles", "at": [85, 42], "size": 34, "color": "blue" },
+                  { "label": "price", "at": [85, 104], "size": 34, "color": "green" },
+                  { "label": "0", "at": [215, 42], "size": 36, "color": "blue" },
+                  { "label": "$4", "at": [215, 104], "size": 36, "color": "green" },
+                  { "label": "1", "at": [305, 42], "size": 36, "color": "blue" },
+                  { "label": "$7", "at": [305, 104], "size": 36, "color": "green" },
+                  { "label": "2", "at": [395, 42], "size": 36, "color": "blue" },
+                  { "label": "$10", "at": [395, 104], "size": 36, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "You have 25 dollars. How far can you go?",
+              "when": {
+                "write": [["You", "You have"], ["How", "How far"]],
+                "draw": [[0, "25 dollars"]],
+                "draw2": "25 dollars"
+              },
+              "write": { "text": "You have $25. How far can you go?", "id": "ask" },
+              "draw": {
+                "id": "bar",
+                "size": [640, 250],
+                "alt": "A long bar for all the money: 25 dollars.",
+                "shapes": [{"rect": [15, 50, 600, 50]}, {"label": "$25 in total", "at": [320, 22], "size": 32}]
+              },
+              "draw2": {
+                "into": "tab",
+                "alt": "Further on in the table: some number of miles costs 25 dollars.",
+                "shapes": [
+                  { "label": ". . .", "at": [490, 72], "size": 36 },
+                  { "rect": [545, 16, 60, 48], "color": "red" },
+                  { "label": "$25", "at": [575, 104], "size": 36, "color": "green" }
+                ]
+              },
+              "doodle": [{"wave": "story"}, {"wave": "ask"}, {"note": "ask", "text": "what do we know?"}]
+            }
+          ]
+        },
+        {
+          "title": "Write the function",
+          "recap": "x miles cost 3x dollars, plus 4 to get in: f(x) = 3x + 4.",
+          "pauseBefore": true,
+          "prompt": "x is the number of miles. What does a ride of x miles cost?",
+          "choice": {
+            "right": "3x + 4",
+            "wrong": "4x + 3",
+            "why": "That would be 4 dollars for every mile, and 3 dollars to get in. The price for each mile is the one that goes with x."
+          },
+          "beats": [
+            {
+              "say": "3 dollars for every mile, that's 3x. Plus 4 dollars to get in, no matter how far you go.",
+              "when": {
+                "write": [["f(x)", "3 dollars"], ["3x", "that's 3x"], ["+ 4", "Plus 4"]],
+                "draw3": [[0, "3 dollars"], [10, "Plus 4"]]
+              },
+              "write": { "math": "f(x) = 3x + 4", "id": "f" },
+              "draw3": {
+                "id": "g",
+                "size": [633.2, 286],
+                "alt": "A graph. The price starts at 4 dollars and goes up 3 for every mile.",
+                "shapes": [
+                  { "arrow": [62, 256, 513.2, 256], "color": "muted" },
+                  { "arrow": [81.2, 272, 81.2, 16], "color": "muted" },
+                  { "line": [177.2, 250, 177.2, 262], "color": "muted" },
+                  { "label": "2", "at": [177.2, 281], "size": 28, "color": "muted" },
+                  { "line": [273.2, 250, 273.2, 262], "color": "muted" },
+                  { "label": "4", "at": [273.2, 281], "size": 28, "color": "muted" },
+                  { "line": [369.2, 250, 369.2, 262], "color": "muted" },
+                  { "label": "6", "at": [369.2, 281], "size": 28, "color": "muted" },
+                  { "line": [75.2, 224, 87.2, 224], "color": "muted" },
+                  { "label": "4", "at": [54.2, 224], "size": 28, "color": "muted" },
+                  { "circle": [81.2, 224, 9], "color": "blue" },
+                  { "circle": [81.2, 224, 5], "color": "blue" },
+                  { "circle": [81.2, 224, 2], "color": "blue" },
+                  { "line": [81.2, 224, 474.8, 27.2], "color": "blue" },
+                  { "label": "price", "at": [143.2, 22.4], "size": 28, "color": "muted" },
+                  { "label": "miles", "at": [581.2, 256], "size": 30, "color": "muted" }
+                ]
+              }
+            },
+            {
+              "say": "So x is how many miles we drive, and f(x) is what it costs.",
+              "when": {
+                "write": [["x", "x is how"], ["f(x)", "f(x) is what"]]
+              },
+              "write": { "text": "x = miles      f(x) = dollars", "id": "units" },
+              "doodle": [{"note": "units", "text": "miles in, dollars out"}, {"note": "units", "text": "keep them apart"}, {"note": "units", "text": "in and out"}]
+            }
+          ]
+        },
+        {
+          "title": "In or out?",
+          "recap": "25 is money, so it is what comes out: 3x + 4 = 25.",
+          "pauseBefore": true,
+          "prompt": "We have 25 dollars. Where does the 25 go?",
+          "choice": { "right": "f(x) = 25", "wrong": "f(25)", "why": "That would be the price of a ride of 25 miles, and that's 79 dollars. Our 25 is money, not miles." },
+          "beats": [
+            {
+              "say": "25 is money, so it's what comes out. This time we know the output, and we're looking for the input.",
+              "when": {
+                "write": [["3x", "This time"], ["= 25", "the output"]],
+                "draw3": [[0, "what comes out"], [2, "looking for the input"]]
+              },
+              "write": { "math": "3x + 4 = 25", "id": "eq" },
+              "draw3": {
+                "into": "g",
+                "alt": "A dashed line at 25 dollars runs to the line, and then down.",
+                "shapes": [
+                  { "line": [81.2, 56, 417.2, 56], "color": "red", "dashed": true },
+                  { "label": "25", "at": [49.2, 56], "size": 30, "color": "red" },
+                  { "line": [417.2, 56, 417.2, 256], "color": "red", "dashed": true }
+                ]
+              },
+              "doodle": [{"note": "eq", "text": "backwards this time"}, {"note": "eq", "text": "the output is known"}, {"note": "eq", "text": "we know this one"}]
+            }
+          ]
+        },
+        {
+          "title": "Solve for x",
+          "recap": "Take away the 4, then divide by 3: 21 ÷ 3 = 7 miles.",
+          "pauseBefore": true,
+          "choice": {
+            "right": "Subtract 4 from both sides",
+            "wrong": "Divide only the 25 by 3",
+            "why": "When we divide, every term has to be divided, the 4 as well. It's easier to take the 4 away first."
+          },
+          "beats": [
+            {
+              "say": "First we pay the 4 dollars to get in. That leaves 21 dollars for the miles.",
+              "when": {
+                "write": "That leaves",
+                "draw": [[0, "the 4 dollars"], [2, "21 dollars"]]
+              },
+              "write": { "math": "3x = 21" },
+              "draw": {
+                "into": "bar",
+                "alt": "The bar is split into 4 dollars to get in, and 21 dollars for the miles.",
+                "shapes": [
+                  { "rect": [15, 120, 96, 50], "color": "red" },
+                  { "label": "$4", "at": [63, 145], "size": 34, "color": "red" },
+                  { "rect": [111, 120, 504, 50], "color": "blue" },
+                  { "label": "$21", "at": [363, 145], "size": 34, "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "Every mile costs 3, and 21 divided by 3 is 7. So you can go 7 miles.",
+              "when": {
+                "write": "is 7",
+                "draw": [[0, "Every mile"], [6, "7 miles"]],
+                "draw2": "7 miles",
+                "draw3": "7 miles"
+              },
+              "write": { "answer": "x = 7", "id": "ans" },
+              "draw": {
+                "into": "bar",
+                "alt": "The 21 dollars are cut into 7 pieces of 3 dollars: 7 miles.",
+                "shapes": [
+                  { "line": [183, 173, 183, 188], "color": "blue" },
+                  { "line": [255, 173, 255, 188], "color": "blue" },
+                  { "line": [327, 173, 327, 188], "color": "blue" },
+                  { "line": [399, 173, 399, 188], "color": "blue" },
+                  { "line": [471, 173, 471, 188], "color": "blue" },
+                  { "line": [543, 173, 543, 188], "color": "blue" },
+                  { "label": "7 miles, $3 each", "at": [363, 218], "size": 34, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "tab",
+                "alt": "7 miles cost 25 dollars.",
+                "shapes": [{"label": "7", "at": [575, 41], "size": 40, "color": "green"}]
+              },
+              "draw3": {
+                "into": "g",
+                "alt": "The two dashed lines meet the line at 7 miles.",
+                "shapes": [
+                  { "circle": [417.2, 56, 9], "color": "green" },
+                  { "circle": [417.2, 56, 5], "color": "green" },
+                  { "circle": [417.2, 56, 2], "color": "green" },
+                  { "label": "7", "at": [435.2, 284], "size": 36, "color": "green" }
+                ]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check the price",
+          "recap": "f(7) = 21 + 4 = 25. That is exactly the money we have.",
+          "pauseBefore": true,
+          "prompt": "How could we check the 7 miles?",
+          "choice": {
+            "right": "Work out f(7)",
+            "wrong": "Work out f(25)",
+            "why": "25 is the money, not the ride. We want to know if a ride of 7 miles really costs that much."
+          },
+          "beats": [
+            {
+              "say": "3 times 7 is 21, plus 4 is 25. That's exactly the money we have, so it's right.",
+              "when": {
+                "write": [["f(7) = 3(7)", "3 times 7"], ["+ 4", "plus 4"], ["= 25", "is 25"]],
+                "mark": "it's right"
+              },
+              "write": { "math": "f(7) = 3(7) + 4 = 25", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

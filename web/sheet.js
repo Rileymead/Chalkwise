@@ -25,18 +25,18 @@ const Sheet = (() => {
     bold: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584],
   };
   // Signs outside plain ASCII: [their number in the font, their width].
-  const EXTRA = {'×': [0xd7, 584], '·': [0xb7, 278], '²': [0xb2, 333], '÷': [0xf7, 584]};
-  // Helvetica has no −, ≤ and ≥. The Symbol font does, but it looks different in every PDF reader. So these are drawn as
+  const EXTRA = {'×': [0xd7, 584], '·': [0xb7, 278], '²': [0xb2, 333], '÷': [0xf7, 584], '±': [0xb1, 584]};
+  // Helvetica has no −, ≤, ≥ and √. The Symbol font does, but it looks different in every PDF reader. So these are drawn as
   // lines (in parts of the text size, y up), with the letter from Symbol invisibly on top: searching and reading aloud still work.
-  const SYMBOL = {'−': [0x2d, 584], '≤': [0xa3, 584], '≥': [0xb3, 584]};
-  const SIGNS = {'−': [[.07, .345, .51, .345]], '≤': [[.51, .58, .08, .385, .51, .19], [.08, .05, .51, .05]], '≥': [[.07, .58, .5, .385, .07, .19], [.07, .05, .5, .05]]};
+  const SYMBOL = {'−': [0x2d, 584], '≤': [0xa3, 584], '≥': [0xb3, 584], '√': [0xd6, 549]};
+  const SIGNS = {'√': [[.03, .3, .12, .35, .25, -.02, .42, .74, .55, .74]], '−': [[.07, .345, .51, .345]], '≤': [[.51, .58, .08, .385, .51, .19], [.08, .05, .51, .05]], '≥': [[.07, .58, .5, .385, .07, .19], [.07, .05, .5, .05]]};
 
   const known = ch => (ch >= ' ' && ch <= '~') || !!EXTRA[ch] || !!SYMBOL[ch];
   const letter = (ch, bold) => (SYMBOL[ch] || EXTRA[ch] || [0, WIDTHS[bold ? 'bold' : 'plain'][ch.charCodeAt(0) - 32]])[1] || 0;
   const textWidth = (text, size, bold) => [...text].reduce((sum, ch) => sum + letter(ch, bold), 0) * size / 1000;
 
   // Breaks a text into lines. Never inside a formula: there the spaces around a sign don't count as places to break.
-  const joined = text => text.replace(/ ?([−+=<>≤≥×·÷]) /g, m => m.replace(/ /g, '\u00a0'));
+  const joined = text => text.replace(/ ?([−+=<>≤≥×·÷±]) /g, m => m.replace(/ /g, '\u00a0'));
   function wrap(text, size, width) {
     const lines = [''];
     for (const word of joined(text).split(' ')) {
@@ -126,7 +126,7 @@ const Sheet = (() => {
       let x = t.x;
       const y = PAPER.h - t.y;
       out.push(colour(t.color, 'rg'), colour(t.color, 'RG'), `${num(t.size * (t.bold ? .11 : .07))} w`);
-      for (const piece of t.text.match(/[−≤≥]|[^−≤≥]+/g) || []) {
+      for (const piece of t.text.match(/[−≤≥√]|[^−≤≥√]+/g) || []) {
         const sign = SIGNS[piece], codes = [...piece].map(ch => String.fromCharCode((SYMBOL[ch] || EXTRA[ch] || [ch.charCodeAt(0)])[0])).join('');
         for (const line of sign || []) out.push(line.map((v, i) => i % 2 ? num(y + v * t.size) + (i > 1 ? ' l' : ' m') : num(x + v * t.size)).join(' ') + ' S');
         out.push(`BT ${sign ? 3 : 0} Tr /${sign ? 'S' : t.bold ? 'B' : 'F'} ${num(t.size)} Tf ${num(x)} ${num(y)} Td (${codes.replace(/[\\()]/g, '\\$&')}) Tj ET`);

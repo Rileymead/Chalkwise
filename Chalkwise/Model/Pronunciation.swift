@@ -17,7 +17,21 @@ enum Pronunciation {
             }
         }.joined()
 
+        // Roots: "√(x + 1)" → "the square root of x + 1", and "2√3" → "2 times the square root of 3".
+        s = replace(#"(\d)√"#, in: s, with: "$1 times √")
+        s = replace(#"√\(([^()]*)\)"#, in: s, with: "√$1")
+        s = s.replacingOccurrences(of: "√", with: "the square root of ")
+
+        // Functions: "f(3)" → "f of 3". From the inside out, so "f(g(2))" → "f of g of 2".
+        var before = ""
+        while before != s {
+            before = s
+            s = replace(#"\b([fg])\(([^()]*)\)"#, in: s, with: "$1 of $2")
+        }
+
         let words: [(String, String)] = [
+            (" ± ", " plus or minus "),
+            ("±", "plus or minus "),
             ("²", " squared"),
             ("³", " cubed"),
             (" − ", " minus "),
@@ -38,6 +52,7 @@ enum Pronunciation {
 
         // "2x" → "2 x", so the voice says "two x". Only a single trailing letter,
         // so ordinals like "2nd" are left alone.
+        s = replace(#"(\d)ac\b"#, in: s, with: "$1 a c")      // the 4ac of the quadratic formula
         s = replace(#"(\d)([a-z])(?![a-z])"#, in: s, with: "$1 $2")
 
         // Tidy any doubled spaces we introduced.

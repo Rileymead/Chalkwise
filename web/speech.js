@@ -36,8 +36,11 @@ var Speech = (() => {
   /* ---------- Pronunciation: what the voice reads ---------- */
   function spoken(text) {
     let s = parseMarkup(text).map(p => p.t != null ? p.t : `${p.n} over ${p.d}`).join('');
-    for (const [a, b] of [['²',' squared'],['³',' cubed'],[' + ',' plus '],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' < ',' is less than '],[' > ',' is greater than '],[' ≤ ',' is less than or equal to '],[' ≥ ',' is greater than or equal to '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
-    return s.replace(/(\d)([a-z])(?![a-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim();
+    s = s.replace(/(\d)√/g, '$1 times √').replace(/√\{([^{}]*)\}/g, '√$1').replace(/√/g, 'the square root of ');
+    // f(3) is "f of 3". From the inside out, so f(g(2)) becomes "f of g of 2".
+    for (let old = ''; old !== s;) s = (old = s).replace(/\b([fg])\(([^()]*)\)/g, '$1 of $2');
+    for (const [a, b] of [[' ± ',' plus or minus '],['±','plus or minus '],['²',' squared'],['³',' cubed'],[' + ',' plus '],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' < ',' is less than '],[' > ',' is greater than '],[' ≤ ',' is less than or equal to '],[' ≥ ',' is greater than or equal to '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
+    return s.replace(/(\d)ac\b/g, '$1 a c').replace(/(\d)([a-z])(?![a-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim();
   }
 
   function lines(lessons) {

@@ -95,7 +95,10 @@ struct Beat: Codable, Hashable, Sendable {
 /// - `cases`: variable assignments. Every equation line (with "=") must hold in every case.
 /// - `reference`: for "rewrite this expression" problems (factoring), every bare
 ///   expression line must equal `reference` in every case.
+/// - `functions`: what each function on the board does to x, such as `"f": "2x + 3"`,
+///   so that lines like "f(4) = 11" can be worked out.
 struct Verification: Codable, Hashable, Sendable {
     let cases: [[String: Double]]
     let reference: String?
+    var functions: [String: String]? = nil
 }
