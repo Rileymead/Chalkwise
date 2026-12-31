@@ -1814,6 +1814,8 @@ class RecordedNarrator {
   constructor(backup) {
     this.onEvent = () => {}; this.backup = backup; backup.onEvent = e => this.onEvent(e);
     this.audio = new Audio(); this.audio.preservesPitch = true;   // faster, but not higher
+    // The phone's own play button must not repeat an old line while there is nothing to say (muted, or waiting for an answer).
+    this.audio.addEventListener('play', () => { if ((!this.cur || this.cur.backup) && !this.audio.src.startsWith('data:')) this.audio.pause(); });
     this.cur = null; this.t = null; this.ready = {}; this.loading = {};   // ready: files fetched ahead, as blob: addresses
   }
   url(line) { return `audio/${settings.voice}/${line.file}.mp3`; }
@@ -1835,6 +1837,9 @@ class RecordedNarrator {
     };
     a.onerror = giveUp;
     a.onended = () => { if (!mine()) return; this.silence(); this.cur = null; this.onEvent({type:'progress', token: cur.token, f: 1}); this.onEvent({type:'end', token: cur.token}); };
+    // The phone itself can stop the sound (a call, unplugged headphones, the lock screen) and start it again. Then the lesson does the same.
+    a.onpause = () => { if (mine() && a.paused && !a.ended && !cur.paused) this.onEvent({type:'stopped', token: cur.token}); };
+    a.onplay = () => { if (mine() && !a.paused && cur.paused) this.onEvent({type:'started', token: cur.token}); };
     a.onloadedmetadata = () => { if (mine() && from) a.currentTime = from * a.duration; };
     a.src = src; a.defaultPlaybackRate = a.playbackRate = cur.speed;
     if (!cur.paused) a.play().catch(e => { if (e.name !== 'AbortError') giveUp(); });
@@ -1866,12 +1871,12 @@ class RecordedNarrator {
   // Phones only let a page play sound that began with a tap. This plays a moment of silence during the tap.
   unlock() {
     this.backup.unlock();
-    this.audio.onerror = this.audio.onended = this.audio.onloadedmetadata = null;
+    this.audio.onerror = this.audio.onended = this.audio.onpause = this.audio.onplay = this.audio.onloadedmetadata = null;
     this.audio.src = SILENCE; this.audio.play().catch(() => {});
   }
   pause() { if (!this.cur) return; this.cur.paused = true; this.cur.backup ? this.backup.pause() : this.audio.pause(); }
   resume() { const cur = this.cur; if (!cur) return; cur.paused = false; cur.backup ? this.backup.resume() : this.audio.play().catch(() => {}); }
-  silence() { clearInterval(this.t); this.t = null; this.audio.onerror = this.audio.onended = null; this.audio.pause(); }
+  silence() { clearInterval(this.t); this.t = null; this.audio.onerror = this.audio.onended = this.audio.onpause = this.audio.onplay = null; this.audio.pause(); }
   stop() { this.cur = null; this.silence(); this.backup.stop(); }
 }
 const SILENCE = 'data:audio/wav;base64,' + btoa('RIFF\x64\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x40\x03\0\0' + '\x80'.repeat(832));
@@ -2014,6 +2019,8 @@ class LessonPlayer {
   silence() { this.token++; this.voice.stop(); this.silent.stop(); clearTimeout(this.timer); this.timer = 0; this.restart = false; this.ended = false; }
   handle(e) {
     if (e.token !== this.token) return;
+    if (e.type === 'stopped') return this.pause();
+    if (e.type === 'started') return this.resume();
     if (e.type === 'progress') { const f = Math.min(1, Math.max(0, e.f)); this.subP = f; if (this.phase === 'talk') this.bp = f; this.emit(); }
     else {
       if (this.phase === 'wait') return this.asked();

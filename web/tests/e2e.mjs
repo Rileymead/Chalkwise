@@ -160,6 +160,46 @@ check('the recorded voices play, and change speed and speaker in the middle of a
   await page.context().close(); server.close();
 });
 
+check('a phone call or unplugged headphones pause the lesson', async () => {
+  // Setup
+  const {server, base} = await serve(), page = await open(browser, {base, muted: false, speed: 1, hash: 'linear-equations'});
+  const button = () => page.getAttribute('#pp', 'aria-label');
+  await listen(page);
+  await page.click('#go');
+  await page.waitForTimeout(1500);
+  const before = await button();
+
+  // Execute: the phone itself stops the sound, and later starts it again
+  await page.evaluate(() => window.sound.pause());
+  await page.waitForTimeout(300);
+  const stopped = await sound(page), waiting = await button();
+  await page.waitForTimeout(6000);
+  const later = await sound(page);
+  await page.evaluate(() => window.sound.play());
+  await page.waitForTimeout(800);
+  const again = await sound(page), after = await button();
+  await page.evaluate(() => window.sound.pause());
+  await page.waitForTimeout(300);
+  await page.click('#pp');
+  await page.waitForTimeout(500);
+  const tapped = await sound(page);
+  await page.click('#mute');
+  await page.evaluate(() => window.sound.play().catch(() => {}));
+  await page.waitForTimeout(300);
+  const muted = await sound(page);
+
+  // Test
+  assert.notEqual(waiting, before, 'the button offers to go on');
+  assert.deepEqual([later.at, later.heard], [stopped.at, stopped.heard], 'the lesson waits, and no other voice takes over');
+  assert.ok(again.at > stopped.at + 0.4 && after === before, 'it goes on with the sound');
+  assert.ok(!tapped.paused && tapped.at > again.at, 'the button goes on from the same place');
+  assert.ok(muted.paused, 'no old line is repeated while the voice is off');
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close(); server.close();
+});
+
 check('without the recordings the lesson still plays', async () => {
   // Setup
   const {server, base} = await serve(), page = await open(browser, {base, muted: false, hash: 'slope'});
