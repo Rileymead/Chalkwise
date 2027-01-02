@@ -22,13 +22,12 @@ const WIDE = {width: 1440, height: 900}, TALL = {width: 1024, height: 1366};
 let failed = 0;
 
 // Opens the page muted and fast, and collects anything the page complains about.
-async function open(browser, {viewport = WIDE, colorScheme = 'light', reducedMotion = 'no-preference', blockFonts = false, hash = '', muted = true, speed = 2, plays = {}, base = PAGE, think = false} = {}) {
+async function open(browser, {viewport = WIDE, colorScheme = 'light', reducedMotion = 'no-preference', hash = '', muted = true, speed = 2, plays = {}, base = PAGE, think = false} = {}) {
   const context = await browser.newContext({viewport, colorScheme, reducedMotion});
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error' && !(blockFonts && /ERR_FAILED|Failed to load resource/.test(m.text()))) page.errors.push(m.text()); });
-  if (blockFonts) await context.route(/fonts\.(googleapis|gstatic)\.com/, route => route.abort());
+  page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
   await page.addInitScript(saved => { for (const [k, v] of Object.entries(saved)) localStorage.getItem('chalkwise.' + k) ?? localStorage.setItem('chalkwise.' + k, JSON.stringify(v)); }, {speed, muted, plays});
   // Most checks don't wait the 2 seconds before the choices appear. think: true keeps them.
   if (!think) await page.addInitScript(() => { const later = window.setTimeout; window.setTimeout = (fn, ms, ...more) => later(fn, ms === 2000 ? 30 : ms, ...more); });
@@ -206,21 +205,24 @@ check('on a slow connection the lesson waits for its voice, and asks for one fil
   // Setup
   const {server, base} = await serve(), page = await open(browser, {base, muted: false, speed: 1}), asked = [];
   page.on('request', r => { if (/\.mp3/.test(r.url())) asked.push(new URL(r.url()).pathname); });
-  await page.route('**/packs/**', async route => { await new Promise(done => setTimeout(done, 3500)); await route.continue(); });
+  await page.route('**/packs/**', async route => { await new Promise(done => setTimeout(done, 5000)); await route.continue(); });
   await page.evaluate(() => { window.device = 0; const say = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { if (u.text) window.device++; say(u); }; });
   await listen(page);
+  await page.evaluate(() => { window.played = []; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.played.push(this.src.slice(0, 5)); return play.call(this); }; });
 
   // Execute
   await page.evaluate(() => { location.hash = 'functions'; });
   await page.waitForSelector('#go');
-  await page.click('#go');
-  await page.waitForTimeout(2000);
+  const ahead = asked.length, atTap = await page.evaluate(() => { document.getElementById('go').click(); return window.played; });
+  await page.waitForTimeout(1500);
   const early = await page.evaluate(() => window.heard.length);
-  await page.waitForFunction(() => window.heard.length > 0, null, {timeout: 6000});
+  await page.waitForFunction(() => window.heard.length > 0, null, {timeout: 9000});
   await page.waitForTimeout(1000);
   const talking = await sound(page), device = await page.evaluate(() => window.device);
 
   // Test
+  assert.equal(ahead, 1, 'the voice is on its way before the tap');
+  assert.deepEqual(atTap, ['data:'], 'the tap itself plays a moment of silence, so the phone allows the voice later');
   assert.equal(early, 0, 'nothing is said before the voice is here');
   assert.ok(talking.at > 0.4 && !talking.paused, `then the recording plays (${JSON.stringify(talking)})`);
   assert.equal(device, 0, 'the device voice did not take over');
@@ -272,6 +274,33 @@ check('without the recordings the lesson still plays', async () => {
   await page.context().close(); server.close();
 });
 
+check('at the end of a part, the page offers what is still open', async () => {
+  // Setup
+  const page = await open(browser, {hash: 'slope'}), offers = [];
+  const finish = async () => {
+    await playToEnd(page);
+    offers.push(await page.evaluate(() => [document.querySelector('.msg .sr').textContent, ...[...document.querySelectorAll('.opts .main')].map(b => b.textContent.replace(' →', ''))]));
+  };
+
+  // Execute: start with the last problem, and do the first one last
+  for (const part of [3, 2, 1]) { await page.click(`#tabs [data-seg="${part}"]`); await page.waitForTimeout(1200); await finish(); }
+  await page.click('.opts .main'); await page.waitForTimeout(1200); await finish();
+  await page.click('#tabs [data-seg="3"]'); await page.waitForTimeout(1200); await finish();
+
+  // Test
+  assert.deepEqual(offers, [
+    ['Great job on a harder one!', 'Try Harder 1'],
+    ["Nice work! There's a bit more in this lesson.", 'Try the first problem', 'Show me the rule'],
+    ["Nice work! There's a bit more in this lesson.", 'Try the first problem'],
+    ["Nice work! Now let's name the rule behind it.", 'Show me the rule'],
+    ["You've done every problem in this lesson. Well done!"],
+  ]);
+  assert.deepEqual(page.errors, []);
+
+  // Teardown
+  await page.context().close();
+});
+
 check('replaying a part shows its next look', async () => {
   // Setup
   const page = await open(browser, {hash: 'linear-equations'}), drawings = () => page.evaluate(() => [...document.querySelectorAll('#words p')].map(p => p.textContent).filter(t => t.startsWith('Drawing')).join());
@@ -295,10 +324,11 @@ check('replaying a part shows its next look', async () => {
   await page.context().close();
 });
 
-check('the board works without web fonts or any other network', async () => {
+check('the page needs no network at all, also for its fonts', async () => {
   // Setup
-  const page = await open(browser, {blockFonts: true}), requests = [];
-  page.on('request', r => { if (!r.url().startsWith('file:') && !/fonts\.(googleapis|gstatic)\.com/.test(r.url())) requests.push(r.url()); });
+  const page = await open(browser), requests = [];
+  page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) requests.push(r.url()); });
+  await page.reload();
 
   // Execute
   await page.waitForTimeout(2500);
@@ -307,12 +337,13 @@ check('the board works without web fonts or any other network', async () => {
   await page.waitForTimeout(1500);
   await playToEnd(page);
   await penDone(page);
-  const lesson = await board(page);
+  const lesson = await board(page), fonts = await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replaceAll('"', '')).sort());
 
   // Test
   assert.ok(menu.total > 100 && menu.hidden === 0, 'the menu is written');
+  assert.deepEqual(fonts, ['Nunito', 'Patrick Hand'], 'both fonts come with the page');
   assert.equal(lesson.hidden + lesson.partial, 0, 'the lesson is fully drawn');
-  assert.deepEqual(requests, [], 'nothing else is fetched');
+  assert.deepEqual(requests, [], 'nothing is fetched');
   assert.deepEqual(page.errors, []);
 
   // Teardown

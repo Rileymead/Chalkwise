@@ -4,7 +4,7 @@
 It reads the same lesson files the iOS app uses (Chalkwise/Content/Lessons)
 and embeds them in web/template.html, so both versions always teach the
 same lessons. The template can also ask for web/ink.js (draws text as pen
-strokes), web/font.json (its alphabet), web/speech.js (how things are read out),
+strokes), web/font.json (its alphabet), web/fonts/ (the printed letters), web/speech.js (how things are read out),
 web/timing.js (when the pen writes what), web/sheet.js (the notes to print) and
 web/voice.json (the recordings).
 
@@ -17,6 +17,7 @@ Run it after changing any of these:
 
     python3 web/build.py
 """
+import base64
 import hashlib
 import json
 import pathlib
@@ -60,6 +61,11 @@ def pack(voices):
     return packs
 
 
+def font(name):
+    """A font file as text, so it can be part of the page."""
+    return base64.b64encode((web / "fonts" / f"{name}.woff2").read_bytes()).decode()
+
+
 voices = {"voices": {}, "lines": {}, "parts": {}}
 if (web / "voice.json").exists():
     voices = json.loads((web / "voice.json").read_text())
@@ -73,8 +79,10 @@ parts = {
     "__TIMING__": (web / "timing.js").read_text(),
     "__VOICE__": json.dumps(recorded, ensure_ascii=False, separators=(",", ":")),
     "__FONT__": (web / "font.json").read_text(),
-    # The font's licence asks for its notice to travel with every copy, so it goes inside the page.
-    "__NOTICE__": (web / "FONT-LICENSE.txt").read_text().strip().replace("--", "- -"),
+    # The fonts' licences ask for their notices to travel with every copy, so they go inside the page.
+    "__NOTICE__": "\n\n".join((web / f).read_text().strip() for f in ("FONT-LICENSE.txt", "fonts/LICENSE.txt")).replace("--", "- -"),
+    "__NUNITO__": font("nunito"),
+    "__LOGO__": font("patrick-hand-logo"),
 }
 
 # Fill in the placeholders in one pass, so inlined text is never searched itself.

@@ -619,7 +619,7 @@
                 "alt": "The first angle is 70°.",
                 "shapes": [{"label": "70°", "at": [426, 180], "size": 36, "color": "green"}]
               },
-              "doodle": [{"note": "a1", "text": "not done at x!"}, {"note": "a1", "text": "x is not the angle"}, {"note": "a1", "text": "one more step"}]
+              "doodle": [{"note": "a1", "text": "not done at x!"}, {"note": "a1", "text": "not just x"}, {"note": "a1", "text": "one more step"}]
             }
           ]
         },

@@ -344,7 +344,7 @@
       "steps": [
         {
           "title": "Why it works",
-          "recap": "For ax² + bx + c = 0, the formula gives x. The part under the root, b² − 4ac, tells if there are two solutions, one or none.",
+          "recap": "For ax² + bx + c = 0, the formula gives x. The part under the root, b² − 4ac, tells if there are two real solutions, one or none.",
           "beats": [
             {
               "say": "The rule: take those same steps, but with the letters a, b and c in place of the numbers. Out comes the quadratic formula, and it works for every equation like this.",
@@ -1000,7 +1000,7 @@
         },
         {
           "title": "Check both at once",
-          "recap": "The solutions multiply to 9 − 2 = 7, just like they should.",
+          "recap": "They multiply to 9 − 2 = 7, the last number. And they add up to 6, the opposite of −6. Both fit.",
           "pauseBefore": true,
           "prompt": "How could we check both solutions at once?",
           "choice": {
@@ -1017,7 +1017,7 @@
               "write": { "math": "(3 + √2)(3 − √2) = 9 − 2", "id": "mul" }
             },
             {
-              "say": "9 minus 2 is 7, so both solutions fit.",
+              "say": "9 minus 2 is 7. And if we add them, the roots cancel, and we get 6, the opposite of negative 6. So both solutions fit.",
               "when": {
                 "write": [["9 − 2", "9 minus 2"], ["= 7", "is 7"]],
                 "mark": "both solutions fit"

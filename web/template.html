@@ -7,11 +7,11 @@ __NOTICE__
 -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chalkwise</title>
-<meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard. A marker writes each math problem out step by step while the tutor talks, numbering the steps, circling and crossing out as it goes, and pausing before each major step to ask what comes next. It looks like a real whiteboard with a marker tray, and a chalkboard in dark mode. It covers Algebra (linear equations, slope, factoring quadratics, inequalities, systems of equations), Algebra 2 (functions, the quadratic formula, complex numbers, exponents and roots, logarithms) and Geometry (angles, congruent and similar triangles, the Pythagorean theorem, circles), with a recorded man or woman as the voice, a speed slider up to 2x, subtitles, pause, and new sketches on every replay.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"> <!-- "print", then "all": the page never waits for the fonts -->
+<meta name="claude:search" content="Chalkwise is a patient math tutor on a virtual whiteboard, or a chalkboard in dark mode. A marker writes each problem step by step while a recorded voice, a man or a woman, explains it, and pauses to ask what comes next with two choices. It covers Algebra, Algebra 2 and Geometry, from linear equations to logarithms, triangles and circles. It has a speed slider, subtitles, new sketches on every replay, and a notes sheet to print.">
 <style>
+/* The fonts are part of the page, so it needs no network: see web/fonts/ and build.py. */
+@font-face{font-family:"Nunito";font-weight:200 1000;src:url(data:font/woff2;base64,__NUNITO__) format("woff2")}
+@font-face{font-family:"Patrick Hand";src:url(data:font/woff2;base64,__LOGO__) format("woff2")}   /* only the letters of "Chalkwise" */
 :root{color-scheme:light;--wall:#d0cdc5;--wall2:#c6c3ba;--board:#f8f9f9;--board2:#eceeee;--frame:#dfddd3;--frameEdge:#b5b2a6;
   --ink:#282a2d;--blue:#2450ae;--red:#bf352d;--green:#1f8555;--soon:#9a9ea6;--note:#fff1a8;--noteInk:#3b3520;
   --text:#2b2e33;--muted:#5f625f;--chip:#ffffffd0;--chipEdge:#00000014;--btn:#24272c;--btnInk:#fff;--dot:#fbfbf8;--ring:#0000001f;
@@ -986,7 +986,7 @@ const showSegment = () => { buildSegment(); render(); if (skipWhenBuilt) { skipW
 
 // Open a part of the lesson on a clean board and start it once its title is written.
 function startSegment(i) {
-  if (player.phase === 'idle' && i === player.seg) return begin();   // the title is already there
+  if (player.phase === 'idle' && i === player.seg) return beginNow();   // the title is already there
   nextView(i);
   player.open(i);
   voice.preparePart(player.lesson.id, i);
@@ -1000,6 +1000,8 @@ function begin() {
   plays[playKey(player.seg)] = (plays[playKey(player.seg)] || 0) + 1; store.set('plays', plays);
   player.start(player.seg);
 }
+// The same from a tap. If the voice isn't here yet, the tap is used to get permission for the sound: see unlock.
+function beginNow() { begin(); if (!voice.cur?.src && !voice.cur?.backup) voice.unlock(); }
 
 function render() {
   if (!player) return;
@@ -1098,12 +1100,14 @@ function renderCaption() {
   } else if (player.phase === 'end') {
     const others = L.segments.map((s, i) => ({s, i}));
     voice.preparePart(L.id, (player.seg + 1) % L.segments.length);   // most likely the next one
-    let opts, msg;
-    if (sg.kind === 'basic') { opts = others.filter(o => o.s.kind === 'rule').map(o => [o.i, 'Show me the rule']); msg = "Nice work! Now let's name the rule behind it."; }
-    else {
-      opts = others.filter(o => o.s.kind === 'challenge' && o.i !== player.seg && !player.done.has(o.i)).map(o => [o.i, 'Try ' + segLabel(o.i)]);
-      msg = sg.kind === 'rule' ? "That's the core idea. Want to try a harder one?" : opts.length ? 'Great job on a harder one!' : "You've done every problem in this lesson. Well done!";
-    }
+    // What to offer next: after the first problem the rule, after that what is still open, harder problems first.
+    const open = others.filter(o => !player.done.has(o.i)), harder = open.filter(o => o.s.kind === 'challenge');
+    const offer = ({s: {kind}, i}) => [i, kind === 'rule' ? 'Show me the rule' : kind === 'basic' ? 'Try the first problem' : 'Try ' + segLabel(i)];
+    const opts = (sg.kind === 'basic' ? others.filter(o => o.s.kind === 'rule') : harder.length ? harder : open).map(offer);
+    const msg = sg.kind === 'basic' ? "Nice work! Now let's name the rule behind it."
+      : !open.length ? "You've done every problem in this lesson. Well done!"
+      : !harder.length ? "Nice work! There's a bit more in this lesson."
+      : sg.kind === 'rule' ? "That's the core idea. Want to try a harder one?" : 'Great job on a harder one!';
     capL.innerHTML = `<div class="msg"><span class="sr">${esc(msg)}</span>${inkSVG(msg, innerWidth < 560 ? 21 : 26, Math.max(160, capL.clientWidth), 'var(--green)', 2)}</div><div class="opts">${opts.map(([i, t]) => `<button class="pill main" data-seg="${i}">${esc(t)} →</button>`).join('')}<button class="pill" data-seg="${player.seg}">↺ Replay${Ink.looks(sg) > 1 ? '<span class="wide">with a new sketch</span>' : ''}</button>${canSave ? `<button class="pill" id="notes" aria-label="Print notes">${PRINTER}<span>Print<i> notes</i></span></button>` : ''}<button class="pill wide" id="toConcepts">Back to concepts</button></div>`;
   } else {
     capL.innerHTML = `<div class="lab"><i></i>${esc(lab)}</div><div class="sub" id="sub"></div>`;
@@ -1127,6 +1131,7 @@ function openLesson(lesson) {
   L = lesson; starting = false; nextView(0);
   player = new LessonPlayer(lesson, voice, silent, {muted: settings.muted, speed: settings.speed});
   player.onChange = schedule;
+  if (!settings.muted) voice.preparePart(lesson.id, 0);   // so the tutor can start right at the tap
   renderControls();
   holdCaption(); fitBoard();
   eraseThen(showSegment);
@@ -1225,7 +1230,7 @@ $('who').onclick = e => {
 document.addEventListener('click', e => {
   if (!player) return;
   const t = e.target.closest('[data-seg],[data-step],[data-pick],#go,#think,#show,#toConcepts,#notes');
-  if (t?.id === 'go') return begin();
+  if (t?.id === 'go') return beginNow();
   if (t?.id === 'notes') return openSheet();
   if (t?.id === 'think' || t?.id === 'show') return player.cont();
   if (t?.dataset.pick) return player.pick(t.dataset.pick);
@@ -1241,7 +1246,7 @@ addEventListener('keydown', e => {
   if (!player) return;
   // Space and Enter belong to a button or link that has the focus.
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button,a')) return;
-  if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? begin() : player.toggle(); }
+  if (e.key === ' ') { e.preventDefault(); player.phase === 'idle' ? beginNow() : player.toggle(); }
   else if ((e.key === '1' || e.key === '2') && player.quiz) player.pick(document.querySelectorAll('.pick')[e.key - 1]?.dataset.pick);
   else if ((e.key === 'Enter' || e.key === 'ArrowRight') && player.phase === 'wait' && (!player.quiz || player.quiz.open)) { e.preventDefault(); player.cont(); }
   else if (e.key === 'r' || e.key === 'R') player.replay();
@@ -1259,12 +1264,12 @@ new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => {
 }, 150); }).observe($('stage'));
 
 /* ---------- Routing: #algebra, #linear-equations, … ---------- */
-const currentHash = () => decodeURIComponent(location.hash.slice(1));
+const currentHash = () => location.hash.slice(1);
 const currentCourse = () => courses.find(c => c.id === currentHash() && available(c));
 const showMenu = instant => currentCourse() ? showCourse(currentCourse(), instant) : showHome(instant);
 
 function route() {
-  const h = currentHash(), course = currentCourse(), lesson = DATA.lessons[h];
+  const h = currentHash(), course = currentCourse(), lesson = Object.hasOwn(DATA.lessons, h) && DATA.lessons[h];
   fitBoard();
   const back = $('back');
   $('dots').innerHTML = ''; setHTML($('tabs'), '');

@@ -449,7 +449,7 @@
               },
               "draw2": {
                 "into": "foil",
-                "alt": "Four arcs join each term of the first bracket with each term of the second, giving x², qx, px and pq.",
+                "alt": "Four arcs join each term of the first parentheses with each term of the second, giving x², qx, px and pq.",
                 "shapes": [
                   { "curve": [134, 100, 226, 66, 316, 100] },
                   { "curve": [122, 100, 210, 30, 318, 24, 408, 98], "color": "blue" },

@@ -1,0 +1,7 @@
+The fonts for the buttons, the subtitles and the logo (also embedded in index.html):
+
+nunito.woff2             Nunito. Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+patrick-hand-logo.woff2  Patrick Hand, only the letters of "Chalkwise". Copyright (c) 2010-2012 Patrick Wagesreiter
+
+Both are used under the SIL Open Font License, version 1.1:
+https://openfontlicense.org/open-font-license-official-text/

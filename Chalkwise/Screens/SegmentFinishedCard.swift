@@ -3,7 +3,7 @@ import SwiftUI
 /// Shown at the end of a segment: offers what to do next.
 ///   after the basic problem → the rule
 ///   after the rule          → the optional harder problems
-///   after a harder problem  → the other harder problem, or finish
+///   after a harder problem  → the other harder problem, what was skipped, or finish
 struct SegmentFinishedCard: View {
     let player: LessonPlayer
     let metrics: BoardMetrics
@@ -16,28 +16,32 @@ struct SegmentFinishedCard: View {
         let title: String
     }
 
-    private var message: String {
-        switch player.segment.kind {
-        case .basic: "Nice work! Now let's name the rule behind what we just did."
-        case .rule: "That's the core idea. Want to try something a little harder?"
-        case .challenge:
-            options.isEmpty ? "You've worked through every problem in this lesson. Well done!"
-                            : "Great job on a harder one!"
-        }
+    /// The parts that haven't been finished yet, as (position, part).
+    private var open: [(offset: Int, element: Segment)] {
+        player.lesson.segments.enumerated().filter { !player.completedSegments.contains($0.offset) }
     }
 
+    private var message: String {
+        if player.segment.kind == .basic { return "Nice work! Now let's name the rule behind what we just did." }
+        if open.isEmpty { return "You've worked through every problem in this lesson. Well done!" }
+        if !open.contains(where: { $0.element.kind == .challenge }) { return "Nice work! There's a bit more in this lesson." }
+        return player.segment.kind == .rule ? "That's the core idea. Want to try something a little harder?"
+                                            : "Great job on a harder one!"
+    }
+
+    /// After the first problem the rule, after that what is still open, harder problems first.
     private var options: [Option] {
-        let segments = Array(player.lesson.segments.enumerated())
-        switch player.segment.kind {
-        case .basic:
-            return segments.filter { $0.element.kind == .rule }
+        if player.segment.kind == .basic {
+            return player.lesson.segments.enumerated().filter { $0.element.kind == .rule }
                 .map { Option(id: $0.offset, title: "Show me the rule") }
-        case .rule, .challenge:
-            return segments.filter {
-                $0.element.kind == .challenge && $0.offset != player.segmentIndex
-                    && !player.completedSegments.contains($0.offset)
+        }
+        let harder = open.filter { $0.element.kind == .challenge }
+        return (harder.isEmpty ? open : harder).map { offset, segment in
+            switch segment.kind {
+            case .basic: Option(id: offset, title: "Try the first problem")
+            case .rule: Option(id: offset, title: "Show me the rule")
+            case .challenge: Option(id: offset, title: "Harder: \(segment.title)")
             }
-            .map { Option(id: $0.offset, title: "Harder: \($0.element.title)") }
         }
     }
 

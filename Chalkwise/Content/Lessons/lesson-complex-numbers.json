@@ -194,7 +194,7 @@
           "recap": "Both 3i and −3i give −9 when we square them. So there are two solutions.",
           "pauseBefore": true,
           "prompt": "How many solutions are there?",
-          "choice": { "right": "Two: 3i and −3i", "wrong": "One: 3i", "why": "If we square negative 3i, we also get negative 9. The minus sign disappears." },
+          "choice": { "right": "Two: 3i and −3i", "wrong": "One: 3i", "why": "If we square negative 3i, we get negative 9 as well. So that one works too." },
           "beats": [
             {
               "say": "As always with a square, plus and minus both work. So x is 3i, or x is negative 3i.",
@@ -457,7 +457,7 @@
           "recap": "2(4 − i) = 8 − 2i, and 3i(4 − i) = 12i − 3i².",
           "pauseBefore": true,
           "prompt": "First the 2, times both parts of the second number. What do we get?",
-          "choice": { "right": "8 − 2i", "wrong": "8 − i", "why": "The 2 multiplies both parts in the brackets, not just the first one." },
+          "choice": { "right": "8 − 2i", "wrong": "8 − i", "why": "The 2 multiplies both parts in the parentheses, not just the first one." },
           "beats": [
             {
               "say": "2 times 4 is 8, and 2 times negative i is negative 2i.",

@@ -47,6 +47,8 @@ Chrome. After changing a lesson, rebuild it with `python3 web/build.py`.
   (`THINK_TIME` in `web/template.html`) two sticky notes appear: one right, one common mistake.
   A wrong pick is crossed out and explained, then you pick the other one. See *Choices* below.
 - **Speed.** The slider goes from 0.5× to 2× and works in the middle of a sentence.
+- **Fonts.** The printed letters (buttons, subtitles) come from `web/fonts/` and are built into the page,
+  so opening `index.html` needs no internet.
 - **Handwriting.** `web/ink.js` writes every letter as pen strokes. Common characters have
   a few shapes (`OTHER`), and each one is bent, tilted and sized a little differently.
   `MESS` sets how much: 0 is neat, 1 is natural, 1.6 is loose.

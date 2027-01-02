@@ -357,19 +357,19 @@
             {
               "say": "This looks wild. But there's a rule for each piece, so we go one at a time.",
               "write": { "math": "(2x³)² · x⁻⁴", "id": "p" },
-              "doodle": [{"note": "p", "text": "looks wild"}, {"note": "p", "text": "one at a time"}, {"note": "p", "text": "brackets first"}]
+              "doodle": [{"note": "p", "text": "looks wild"}, {"note": "p", "text": "one at a time"}, {"note": "p", "text": "parentheses first"}]
             }
           ]
         },
         {
-          "title": "Square the brackets",
-          "recap": "The square belongs to everything in the brackets, so to the 2 as well: 2² = 4.",
+          "title": "Square both parts",
+          "recap": "The square belongs to everything in the parentheses, so to the 2 as well: 2² = 4.",
           "pauseBefore": true,
           "prompt": "What does the square outside do to the 2?",
-          "choice": { "right": "It gets squared too: 4", "wrong": "It stays 2", "why": "The brackets hold the 2 and the x together. So the square belongs to both." },
+          "choice": { "right": "It gets squared too: 4", "wrong": "It stays 2", "why": "The parentheses hold the 2 and the x together. So the square belongs to both." },
           "beats": [
             {
-              "say": "The square belongs to everything in the brackets. So both parts get squared: the 2, and the x cubed.",
+              "say": "The square belongs to everything in the parentheses. So both parts get squared: the 2, and the x cubed.",
               "when": {
                 "write": [["(2x³)²", "The square"], ["= 2²", "the 2,"], ["· (x³)²", "and the x"]],
                 "draw": [[0, "So both parts"]]
@@ -378,7 +378,7 @@
               "draw": {
                 "id": "two",
                 "size": [640, 215],
-                "alt": "The bracket twice: 2 times three x, and again 2 times three x.",
+                "alt": "The parentheses twice: 2 times three x, and again 2 times three x.",
                 "shapes": [
                   { "rect": [20, 14, 46, 52], "color": "blue" },
                   { "label": "2", "at": [43, 40], "size": 38, "color": "blue" },
