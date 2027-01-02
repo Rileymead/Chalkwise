@@ -127,8 +127,7 @@ const sound = page => page.evaluate(() => ({at: window.sound.currentTime, of: wi
 
 check('the recorded voices play, and change speed and speaker in the middle of a line', async () => {
   // Setup
-  const {server, base} = await serve(), page = await open(browser, {base, muted: false, speed: 1, hash: 'linear-equations'}), asked = [];
-  page.on('request', r => asked.push(r.url()));
+  const {server, base} = await serve(), page = await open(browser, {base, muted: false, speed: 1, hash: 'linear-equations'});
   await listen(page);
 
   // Execute
@@ -145,6 +144,7 @@ check('the recorded voices play, and change speed and speaker in the middle of a
   await page.click('#pp');
   await playToEnd(page);
   const end = await sound(page), seen = await board(page);
+  const asked = await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name));   // also what was loaded before the tap
 
   // Test
   assert.ok(talking.at > 0.7 && !talking.paused && talking.rate === 1, `the man talks (${JSON.stringify(talking)})`);
