@@ -242,10 +242,10 @@
           "recap": "BC and EF are both across from the 60° angle, so they are equal: 2x − 3 = 7.",
           "pauseBefore": true,
           "prompt": "Which side of triangle DEF is the partner of BC?",
-          "choice": { "right": "EF", "wrong": "DF", "why": "DF starts at the corner with the 60° angle. But BC is across from that corner." },
+          "choice": { "right": "EF", "wrong": "DF", "why": "DF starts at the corner with the angle of 60°. But BC is across from that corner." },
           "beats": [
             {
-              "say": "BC is across from the 60° angle, and so is EF. They're partners, so 2x minus 3 equals 7.",
+              "say": "BC is across from the angle of 60°, and so is EF. They're partners, so 2x minus 3 equals 7.",
               "when": {
                 "write": [["2x − 3", "so 2x minus 3"], ["= 7", "equals 7"]],
                 "draw": [[0, "BC is across"], [1, "and so is EF"]],
@@ -919,7 +919,7 @@
           "choice": {
             "right": "AM = CM and BM = DM",
             "wrong": "AM = BM and CM = DM",
-            "why": "A and B are on two different segments. And those don't have to be equally long."
+            "why": "The points A and B are on two different segments. And those don't have to be equally long."
           },
           "beats": [
             {

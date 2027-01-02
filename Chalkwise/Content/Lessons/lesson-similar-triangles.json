@@ -936,7 +936,7 @@
           "recap": "AB is a side of the big triangle, and DB is only a part of it: AB = 4 + 6 = 10.",
           "pauseBefore": true,
           "prompt": "AD is 4. Which side of the big triangle matches AD?",
-          "choice": { "right": "The whole side AB", "wrong": "The part DB", "why": "DB isn't a side of the big triangle. It's only a piece of one." },
+          "choice": { "right": "The whole side AB", "wrong": "The part DB", "why": "DB is only a piece of a side. We need a whole side of the big triangle." },
           "beats": [
             {
               "say": "The big triangle's side goes all the way from A to B. That's 4 plus 6, so 10.",

@@ -979,7 +979,7 @@
               }
             },
             {
-              "say": "C is on the circle too, and the side AC is 6. How long is the side BC? We call it x.",
+              "say": "C is also on the circle, and the side AC is 6. How long is the side BC? We call it x.",
               "when": {
                 "write": [["AC = 6", "AC is 6"], ["BC", "the side BC"], ["= x", "We call it x"]]
               },
@@ -992,7 +992,7 @@
           "title": "A helper line",
           "recap": "MA, MB and MC are all radii, so each one is 5.",
           "pauseBefore": true,
-          "prompt": "Draw a line from the middle M to C. How long is it?",
+          "prompt": "Connect the corner C with the middle M. How long is that line?",
           "choice": {
             "right": "5, half of AB",
             "wrong": "6, the same as AC",
@@ -1209,7 +1209,7 @@
           "title": "Check",
           "recap": "6² + 8² = 36 + 64 = 100, and 10² = 100 too.",
           "pauseBefore": true,
-          "prompt": "Which check shows that 8 is right?",
+          "prompt": "How can we check the 8?",
           "choice": {
             "right": "6² + 8² = 10²",
             "wrong": "6 + 8 = 10",

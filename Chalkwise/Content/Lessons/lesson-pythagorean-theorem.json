@@ -855,7 +855,7 @@
           "recap": "45 = 9 · 5, and 9 is a square number. So √45 = √9 · √5.",
           "pauseBefore": true,
           "prompt": "d is the square root of 45. How do we split up the 45?",
-          "choice": { "right": "9 · 5", "wrong": "3 · 15", "why": "That's 45 too, but neither 3 nor 15 is a square number. So no root comes out nicely." },
+          "choice": { "right": "9 · 5", "wrong": "3 · 15", "why": "That's also 45, but neither 3 nor 15 is a square number. So no root comes out nicely." },
           "beats": [
             {
               "say": "45 is 9 times 5. So d is the square root of 9 times the square root of 5.",
