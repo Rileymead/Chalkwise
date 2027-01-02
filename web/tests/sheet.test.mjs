@@ -54,7 +54,7 @@ test('two boards fit on every page, inside the margins and apart from each other
 
 test('exponents, log bases and cube roots are printed small, not as gaps', async () => {
   // Setup
-  const normal = Sheet.textWidth('2', 10), signs = [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᐟⁿᵐˣʸᵗ₀₁₂₃₄₅₆₇₈₉ₐ∛'];
+  const normal = Sheet.textWidth('2', 10), signs = [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᐟⁿᵐˣʸᵗ₀₁₂₃₄₅₆₇₈₉ₐ∛°π∠△≈≅∥⊥'];
   // Execute
   const unknown = signs.filter(ch => ch !== '∛' && !Sheet.known(ch)), wide = [...'⁰⁴⁵⁶₂'].filter(ch => !(Sheet.textWidth(ch, 10) > 0 && Sheet.textWidth(ch, 10) < normal));
   const lines = Sheet.pages(lessons.find(l => l.id === 'exponents'), [0, 1, 2, 3].map(index => ({index, look: 0, take: 0}))).flatMap(p => p.texts).map(t => t.text).join(' ');

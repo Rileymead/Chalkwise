@@ -39,7 +39,20 @@ enum Pronunciation {
             s = replace(#"\b([fg])\(([^()]*)\)"#, in: s, with: "$1 of $2")
         }
 
+        // Geometry: "∠A = 60°" → "angle A equals 60 degrees". The side AB is read letter by letter.
+        s = replace(#"\b[A-Z]{2,4}\b"#, in: s) { $0.map(String.init).joined(separator: " ") }
+        s = replace(#"(\d)π"#, in: s, with: "$1 π")
+        s = replace(#"π(?=[a-z])"#, in: s, with: "π ")
+
         let words: [(String, String)] = [
+            ("°", " degrees"),
+            ("π", "pi"),
+            ("∠", "angle "),
+            ("△", "triangle "),
+            (" ≅ ", " is congruent to "),
+            (" ∥ ", " is parallel to "),
+            (" ⊥ ", " is perpendicular to "),
+            (" ≈ ", " is about "),
             (" ± ", " plus or minus "),
             ("±", "plus or minus "),
             ("²", " squared"),

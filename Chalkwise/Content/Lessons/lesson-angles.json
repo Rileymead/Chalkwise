@@ -1,0 +1,936 @@
+{
+  "id": "angles",
+  "title": "Angles",
+  "summary": "Find missing angles at lines and in triangles.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Find the angle x",
+      "verify": { "cases": [{"x": 70}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Here's a triangle. One angle is 50°, another one is 60°, and the third one is x.",
+              "when": {
+                "write": [["Three", "a triangle"], ["50°", "is 50°"], ["60°", "is 60°"], ["x", "is x"]],
+                "draw": [[0, "Here's a triangle"], [1, "is 50°"], [3, "is 60°"], [5, "is x"]],
+                "draw2": [[0, "Here's a triangle"], [1, "is 50°"], [3, "is 60°"], [5, "is x"]],
+                "draw3": [[0, "Here's a triangle"], [5, "is 50°"], [7, "is 60°"], [9, "is x"]]
+              },
+              "write": { "text": "Three angles: 50°, 60° and x", "id": "p" },
+              "draw": {
+                "id": "tri",
+                "size": [640, 285],
+                "alt": "A triangle with the angles 50° and 60° at the bottom and x at the top.",
+                "shapes": [
+                  { "poly": [35, 245, 339.5, 245, 215.4, 30], "closed": true },
+                  { "arc": [35, 245, 42, 0, 50], "color": "blue" },
+                  { "label": "50°", "at": [105.7, 212.0], "size": 36, "color": "blue" },
+                  { "arc": [339.5, 245, 42, 120, 180], "color": "blue" },
+                  { "label": "60°", "at": [272.0, 206], "size": 36, "color": "blue" },
+                  { "arc": [215.4, 30, 42, 230, 300], "color": "red" },
+                  { "label": "x", "at": [209.1, 101.7], "size": 42, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "turned",
+                "size": [640, 330],
+                "alt": "A triangle standing on one corner. That corner has the angle x, the other two have 50° and 60°.",
+                "shapes": [
+                  { "poly": [485.8, 99.6, 130, 24, 221.6, 306], "closed": true },
+                  { "arc": [485.8, 99.6, 46, 168, 218], "color": "blue" },
+                  { "label": "50°", "at": [402.0, 119.0], "size": 38, "color": "blue" },
+                  { "arc": [130, 24, 46, 288, 348], "color": "blue" },
+                  { "label": "60°", "at": [193.9, 81.5], "size": 38, "color": "blue" },
+                  { "arc": [221.6, 306, 46, 38, 108], "color": "red" },
+                  { "label": "x", "at": [245.0, 229.5], "size": 44, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "roof",
+                "size": [640, 352],
+                "alt": "A house with a pointed roof. The roof is a triangle with the angles 50° and 60° at the bottom and x at the top.",
+                "shapes": [
+                  { "poly": [150, 266.0, 490, 266.0, 351.4, 26], "closed": true },
+                  { "poly": [184, 266.0, 184, 338.0, 456, 338.0, 456, 266.0] },
+                  { "poly": [295, 338.0, 295, 286.0, 340, 286.0, 340, 338.0] },
+                  { "rect": [220, 288.0, 38, 30], "color": "muted" },
+                  { "rect": [380, 288.0, 38, 30], "color": "muted" },
+                  { "arc": [150, 266.0, 44, 0, 50], "color": "blue" },
+                  { "label": "50°", "at": [226.1, 230.5], "size": 36, "color": "blue" },
+                  { "arc": [490, 266.0, 44, 120, 180], "color": "blue" },
+                  { "label": "60°", "at": [417.3, 224.0], "size": 36, "color": "blue" },
+                  { "arc": [351.4, 26, 44, 230, 300], "color": "red" },
+                  { "label": "x", "at": [344.6, 103.7], "size": 42, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "p", "text": "one is missing"}, {"note": "p", "text": "turn it if you like"}, {"note": "p", "text": "a crooked roof"}]
+            }
+          ]
+        },
+        {
+          "title": "All three together",
+          "recap": "The three angles of a triangle always add up to 180°. So 50° + 60° + x = 180°.",
+          "pauseBefore": true,
+          "prompt": "What do the three angles of a triangle add up to?",
+          "choice": {
+            "right": "180°",
+            "wrong": "360°",
+            "why": "360° is a full turn. That's what you get from the four corners of a rectangle, and a triangle only has three."
+          },
+          "beats": [
+            {
+              "say": "In every triangle, the three angles add up to 180°. So 50 plus 60 plus x is 180.",
+              "when": {
+                "write": [["50°", "So 50"], ["+ 60°", "plus 60"], ["+ x", "plus x"], ["= 180°", "is 180."]],
+                "draw": [[0, "the three angles"], [1, "add up"], [9, "180°"]]
+              },
+              "write": { "math": "50° + 60° + x = 180°", "id": "sum" },
+              "draw": {
+                "into": "tri",
+                "alt": "Next to it, the same three angles side by side: together they make a straight line, 180°.",
+                "shapes": [
+                  { "line": [365, 200.0, 615, 200] },
+                  { "line": [490, 200, 570.3, 104.2] },
+                  { "arc": [490, 200, 46, 0, 50], "color": "blue" },
+                  { "label": "50°", "at": [566.1, 164.5], "size": 32, "color": "blue" },
+                  { "line": [490, 200, 427.5, 91.7] },
+                  { "arc": [490, 200, 46, 120, 180], "color": "blue" },
+                  { "label": "60°", "at": [415.5, 157], "size": 32, "color": "blue" },
+                  { "arc": [490, 200, 46, 50, 120], "color": "red" },
+                  { "label": "x", "at": [496.8, 122.3], "size": 38, "color": "red" },
+                  { "label": "together 180°", "at": [490, 238], "size": 34, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "We already know two of them. 50 plus 60 is 110.",
+              "when": {
+                "write": [["110°", "is 110"]]
+              },
+              "write": { "math": "110° + x = 180°", "id": "two" }
+            }
+          ]
+        },
+        {
+          "title": "Find x",
+          "recap": "180° − 110° = 70°, so x = 70°.",
+          "pauseBefore": true,
+          "prompt": "110 plus x is 180. How do we find x?",
+          "choice": { "right": "Subtract 110 from 180", "wrong": "Add 110 and 180", "why": "Then x would be bigger than all three angles together. That can't be." },
+          "beats": [
+            {
+              "say": "Take the 110 away from 180, and 70 is left. So x is 70°.",
+              "when": {
+                "write": [["x", "So x"], ["= 70°", "is 70°"]],
+                "draw": "is 70°",
+                "draw2": "is 70°",
+                "draw3": "is 70°"
+              },
+              "write": { "answer": "x = 70°", "id": "ans" },
+              "draw": {
+                "into": "tri",
+                "alt": "The angle x is 70°.",
+                "shapes": [{"label": "70°", "at": [287.4, 44], "size": 38, "color": "green"}]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "The angle x is 70°.",
+                "shapes": [{"label": "70°", "at": [299.6, 290], "size": 40, "color": "green"}]
+              },
+              "draw3": {
+                "into": "roof",
+                "alt": "The angle x is 70°.",
+                "shapes": [{"label": "70°", "at": [427.4, 40], "size": 40, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "50° + 60° + 70° = 180°, so it fits.",
+          "pauseBefore": true,
+          "prompt": "How can we be sure that 70° is right?",
+          "choice": {
+            "right": "Add up all three angles",
+            "wrong": "Measure x in the sketch",
+            "why": "A sketch by hand is never exact. We can do better with the numbers."
+          },
+          "beats": [
+            {
+              "say": "50 plus 60 plus 70 is exactly 180. It fits.",
+              "when": {
+                "write": [["50°", "50 plus"], ["+ 60°", "60 plus"], ["+ 70°", "70 is"], ["= 180°", "exactly 180"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "50° + 60° + 70° = 180°", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rules for angles",
+      "verify": { "cases": [{"∠1": 110, "∠2": 70, "∠3": 110, "a": 50, "b": 60, "c": 70}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "Angles on a straight line add up to 180°. Opposite angles are equal. Parallel lines meet a third line at the same angles. So a triangle has 180°.",
+          "beats": [
+            {
+              "say": "The first rule: two angles side by side on a straight line add up to 180°, because a straight line is half of a full turn.",
+              "when": {
+                "write": [["∠1", "two angles"], ["∠2", "side by side"], ["= 180°", "add up to 180°"]],
+                "draw": [[0, "The first rule"], [2, "two angles"], [4, "side by side"]],
+                "draw2": [[0, "The first rule"], [4, "two angles"], [6, "side by side"]],
+                "draw3": [[0, "The first rule"], [4, "two angles"], [6, "side by side"]]
+              },
+              "write": { "rule": "∠1 + ∠2 = 180°", "id": "r" },
+              "draw": {
+                "id": "lines",
+                "size": [640, 290],
+                "alt": "Two lines cross. Angle 1 and angle 2 are side by side on the straight line.",
+                "shapes": [
+                  { "line": [80, 82.0, 610, 82] },
+                  { "line": [366.2, 23.7, 274.9, 274.6] },
+                  { "arc": [345, 82, 34, 70, 180], "color": "red" },
+                  { "label": "1", "at": [310.6, 32.9], "size": 36, "color": "red" },
+                  { "arc": [345, 82, 34, 0, 70], "color": "blue" },
+                  { "label": "2", "at": [394.1, 47.6], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw2": {
+                "id": "streets",
+                "size": [640, 250],
+                "alt": "A street map. Main Street crosses First Street. Angle 1 and angle 2 are side by side.",
+                "shapes": [
+                  { "line": [240.9, 226.5, 167.1, 23.5] },
+                  { "label": "1st Street", "at": [86.0, 35], "size": 30, "color": "muted" },
+                  { "line": [54.0, 125, 614.0, 125] },
+                  { "label": "Main St", "at": [559.0, 99], "size": 30, "color": "muted" },
+                  { "arc": [204.0, 125, 34, 0, 110], "color": "red" },
+                  { "label": "1", "at": [238.4, 75.9], "size": 36, "color": "red" },
+                  { "arc": [204.0, 125, 34, 290, 360], "color": "blue" },
+                  { "label": "2", "at": [253.1, 159.4], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "id": "scissors",
+                "size": [640, 275],
+                "alt": "Open scissors. Angle 1 is above the pivot, and angle 2 is between the blades.",
+                "shapes": [
+                  { "line": [114.0, 195.2, 351.5, 28.9] },
+                  { "line": [114.0, 74.8, 351.5, 241.1] },
+                  { "ellipse": [87.0, 214.2, 36, 30] },
+                  { "ellipse": [87.0, 55.8, 36, 30] },
+                  { "arc": [200, 135, 34, 35, 145], "color": "red" },
+                  { "label": "1", "at": [200, 73], "size": 34, "color": "red" },
+                  { "arc": [200, 135, 38, 325, 395], "color": "blue" },
+                  { "label": "2", "at": [270, 135.0], "size": 34, "color": "blue" }
+                ]
+              },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "half a turn"}, {"bang": "r"}]
+            },
+            {
+              "say": "Where two lines cross, opposite angles are equal. Angle 1 and angle 3 both need the same angle 2 to make 180°.",
+              "when": {
+                "write": [["∠1", "opposite angles"], ["= ∠3", "are equal"]],
+                "draw": "angle 3",
+                "draw2": "angle 3",
+                "draw3": "angle 3"
+              },
+              "write": { "math": "∠1 = ∠3", "id": "opp" },
+              "draw": {
+                "into": "lines",
+                "alt": "Angle 3 is across from angle 1.",
+                "shapes": [{"arc": [345, 82, 34, 250, 360], "color": "red"}, {"label": "3", "at": [379.4, 131.1], "size": 36, "color": "red"}]
+              },
+              "draw2": {
+                "into": "streets",
+                "alt": "Angle 3 is across from angle 1.",
+                "shapes": [{"arc": [204.0, 125, 34, 180, 290], "color": "red"}, {"label": "3", "at": [169.6, 174.1], "size": 36, "color": "red"}]
+              },
+              "draw3": {
+                "into": "scissors",
+                "alt": "Angle 3 is below the pivot, across from angle 1.",
+                "shapes": [{"arc": [200, 135, 34, 215, 325], "color": "red"}, {"label": "3", "at": [200, 197], "size": 34, "color": "red"}]
+              },
+              "doodle": [{"note": "opp", "text": "like an X"}, {"note": "opp", "text": "across the street"}, {"note": "opp", "text": "snip, snip"}]
+            },
+            {
+              "say": "Now two parallel lines. They point the same way, so a third line meets both of them at the same angles.",
+              "when": {
+                "write": [["Parallel lines", "two parallel lines"], ["same angles", "at the same angles"]],
+                "draw": [[0, "two parallel"], [1, "the same angles"]],
+                "draw2": [[0, "two parallel"], [2, "the same angles"]],
+                "draw3": [[0, "two parallel"], [2, "a third line"], [3, "the same angles"]]
+              },
+              "write": { "text": "Parallel lines: same angles", "id": "par" },
+              "draw3": {
+                "into": "scissors",
+                "alt": "Next to the scissors, two parallel lines. A third line crosses both and makes the same angles 1 and 2 at each.",
+                "shapes": [
+                  { "line": [395, 78, 615, 78] },
+                  { "line": [380, 198, 600, 198] },
+                  { "line": [537.1, 31.0, 462.0, 237.5] },
+                  { "arc": [520, 78, 28, 70, 180], "color": "red" },
+                  { "label": "1", "at": [489.0, 33.8], "size": 36, "color": "red" },
+                  { "arc": [520, 78, 28, 0, 70], "color": "blue" },
+                  { "label": "2", "at": [564.2, 47.0], "size": 36, "color": "blue" },
+                  { "arc": [476.3, 198, 28, 70, 180], "color": "red" },
+                  { "label": "1", "at": [445.4, 153.8], "size": 36, "color": "red" },
+                  { "arc": [476.3, 198, 28, 0, 70], "color": "blue" },
+                  { "label": "2", "at": [520.6, 167.0], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw": {
+                "into": "lines",
+                "alt": "A second line, parallel to the first one. The crossing line makes the angles 1 and 2 there too.",
+                "shapes": [
+                  { "line": [89.1, 208.0, 599.1, 208] },
+                  { "arc": [299.1, 208, 34, 70, 180], "color": "red" },
+                  { "label": "1", "at": [264.7, 158.9], "size": 36, "color": "red" },
+                  { "arc": [299.1, 208, 34, 0, 70], "color": "blue" },
+                  { "label": "2", "at": [348.3, 173.6], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw2": {
+                "into": "streets",
+                "alt": "Second Street is parallel to First Street. Main Street makes the angles 1 and 2 there too.",
+                "shapes": [
+                  { "line": [470.9, 226.5, 397.1, 23.5] },
+                  { "label": "2nd Street", "at": [499.0, 35], "size": 30, "color": "muted" },
+                  { "arc": [434.0, 125, 34, 0, 110], "color": "red" },
+                  { "label": "1", "at": [468.4, 75.9], "size": 36, "color": "red" },
+                  { "arc": [434.0, 125, 34, 290, 360], "color": "blue" },
+                  { "label": "2", "at": [483.1, 159.4], "size": 36, "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "And that's why every triangle has 180°. Draw a line through the corner of angle c, parallel to the side across from it.",
+              "when": {
+                "write": [["Why", "why every"], ["180°", "has 180°"]],
+                "draw": [[0, "every triangle"], [7, "Draw a line"]],
+                "draw2": [[0, "every triangle"], [7, "Draw a line"]],
+                "draw3": [[0, "every triangle"], [7, "Draw a line"]]
+              },
+              "write": { "text": "Why does a triangle have 180°?", "id": "why" },
+              "draw": {
+                "id": "p1",
+                "size": [640, 290],
+                "alt": "A triangle with the angles a, b and c. A dashed line goes through the corner of c, parallel to the side across from it.",
+                "shapes": [
+                  { "poly": [150, 253, 440.4, 253, 322.0, 48], "closed": true },
+                  { "arc": [150, 253, 44, 0, 50], "color": "blue" },
+                  { "label": "a", "at": [220.7, 220.0], "size": 34, "color": "blue" },
+                  { "arc": [440.4, 253, 44, 120, 180], "color": "green" },
+                  { "label": "b", "at": [372.8, 214], "size": 34, "color": "green" },
+                  { "arc": [322.0, 48, 44, 230, 300], "color": "red" },
+                  { "label": "c", "at": [315.2, 125.7], "size": 34, "color": "red" },
+                  { "line": [132.0, 48.0, 512.0, 48], "color": "red", "dashed": true }
+                ]
+              },
+              "draw2": {
+                "id": "p2",
+                "size": [640, 330],
+                "alt": "A triangle lying on its side, with the angles a, b and c. A dashed line goes through the corner of c, parallel to the side across from it.",
+                "shapes": [
+                  { "poly": [392.0, 300, 392.0, 30, 215, 189.4], "closed": true },
+                  { "arc": [392.0, 300, 44, 90, 148], "color": "blue" },
+                  { "label": "a", "at": [354.2, 231.8], "size": 34, "color": "blue" },
+                  { "arc": [392.0, 30, 44, 222, 270], "color": "green" },
+                  { "label": "b", "at": [360.3, 101.3], "size": 34, "color": "green" },
+                  { "arc": [215, 189.4, 44, 328, 402], "color": "red" },
+                  { "label": "c", "at": [292.7, 182.6], "size": 34, "color": "red" },
+                  { "line": [215.0, 314.4, 215.0, 49.4], "color": "red", "dashed": true }
+                ]
+              },
+              "draw3": {
+                "id": "p3",
+                "size": [640, 336],
+                "alt": "A wide triangle with the angles a, b and c. A dashed line goes through the corner of c, parallel to the side across from it.",
+                "shapes": [
+                  { "poly": [85, 322.2, 525, 322.2, 435.9, 48], "closed": true },
+                  { "arc": [85, 322.2, 44, 0, 38], "color": "blue" },
+                  { "label": "a", "at": [158.8, 296.8], "size": 34, "color": "blue" },
+                  { "arc": [525, 322.2, 44, 108, 180], "color": "green" },
+                  { "label": "b", "at": [461.9, 276.3], "size": 34, "color": "green" },
+                  { "arc": [435.9, 48, 44, 218, 288], "color": "red" },
+                  { "label": "c", "at": [413.1, 122.6], "size": 34, "color": "red" },
+                  { "line": [135.9, 48.0, 585.9, 48], "color": "red", "dashed": true }
+                ]
+              }
+            },
+            {
+              "say": "Parallel lines, same angles: so a and b show up again, right next to c. Together the three make a straight line.",
+              "when": {
+                "write": [["a", "Together"], ["= 180°", "a straight line"]],
+                "draw": [[0, "so a"], [2, "and b"]],
+                "draw2": [[0, "so a"], [2, "and b"]],
+                "draw3": [[0, "so a"], [2, "and b"]]
+              },
+              "write": { "math": "a + c + b = 180°", "id": "tri" },
+              "draw": {
+                "into": "p1",
+                "alt": "Next to c, the angles a and b appear again. a, c and b fill the straight line.",
+                "shapes": [
+                  { "arc": [322.0, 48, 52, 180, 230], "color": "blue" },
+                  { "label": "a", "at": [247.7, 82.7], "size": 34, "color": "blue" },
+                  { "arc": [322.0, 48, 52, 300, 360], "color": "green" },
+                  { "label": "b", "at": [393.0, 89.0], "size": 34, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "p2",
+                "alt": "Next to c, the angles a and b appear again. a, c and b fill the straight line.",
+                "shapes": [
+                  { "arc": [215, 189.4, 52, 270, 328], "color": "blue" },
+                  { "label": "a", "at": [254.8, 261.1], "size": 34, "color": "blue" },
+                  { "arc": [215, 189.4, 52, 42, 90], "color": "green" },
+                  { "label": "b", "at": [248.4, 114.5], "size": 34, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "p3",
+                "alt": "Next to c, the angles a and b appear again. a, c and b fill the straight line.",
+                "shapes": [
+                  { "arc": [435.9, 48, 52, 180, 218], "color": "blue" },
+                  { "label": "a", "at": [358.4, 74.7], "size": 34, "color": "blue" },
+                  { "arc": [435.9, 48, 52, 288, 360], "color": "green" },
+                  { "label": "b", "at": [502.3, 96.2], "size": 34, "color": "green" }
+                ]
+              },
+              "doodle": [{"smile": "tri"}, {"wave": "tri"}, {"star": "tri"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parallel",
+      "kind": "challenge",
+      "title": "Two parallel lines",
+      "verify": { "cases": [{"x": 20}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Two lines are parallel, and a third line crosses both of them.",
+              "when": {
+                "write": [["Two", "Two lines"], ["one", "a third line"]],
+                "draw": [[0, "Two lines"], [2, "a third line"]],
+                "draw2": [[0, "Two lines"], [2, "a third line"]],
+                "draw3": [[0, "Two lines"], [2, "a third line"]]
+              },
+              "write": { "text": "Two parallel lines, one across", "id": "p" },
+              "draw": {
+                "id": "flat",
+                "size": [640, 290],
+                "alt": "Two parallel lines, one above the other, and a slanted line that crosses both.",
+                "shapes": [{"line": [90.1, 62.3, 580.1, 62.3]}, {"line": [59.9, 227.7, 549.9, 227.7]}, {"line": [364.5, 22.8, 275.5, 267.2], "color": "blue"}]
+              },
+              "draw2": {
+                "id": "steep",
+                "size": [640, 330],
+                "alt": "Two steep parallel lines, and a flatter line that crosses both.",
+                "shapes": [{"line": [381.5, 44.4, 512.0, 289.8]}, {"line": [128.0, 40.2, 258.5, 285.6]}, {"line": [535.9, 134.7, 104.1, 195.3], "color": "blue"}]
+              },
+              "draw3": {
+                "id": "river",
+                "size": [640, 300],
+                "alt": "A river with two parallel banks. A slanted bridge crosses it.",
+                "shapes": [
+                  { "line": [35, 70, 605, 70] },
+                  { "line": [35, 235, 605, 235] },
+                  { "line": [270.5, 44, 349.5, 261], "color": "blue" },
+                  { "line": [304.5, 44, 383.5, 261], "color": "blue" },
+                  { "curve": [75, 120, 87, 113, 99, 120, 111, 127, 123, 120], "color": "muted" },
+                  { "curve": [130, 190, 142, 183, 154, 190, 166, 197, 178, 190], "color": "muted" },
+                  { "curve": [60, 205, 72, 198, 84, 205, 96, 212, 108, 205], "color": "muted" },
+                  { "curve": [490, 110, 502, 103, 514, 110, 526, 117, 538, 110], "color": "muted" },
+                  { "curve": [540, 165, 552, 158, 564, 165, 576, 172, 588, 165], "color": "muted" },
+                  { "curve": [535, 205, 547, 198, 559, 205, 571, 212, 583, 205], "color": "muted" }
+                ]
+              }
+            },
+            {
+              "say": "In between, on opposite sides of the third line, there are two angles. One is 3x plus 10 degrees, the other is 5x minus 30 degrees. What's x?",
+              "when": {
+                "write": [["Angles", "two angles"], ["3x + 10", "3x plus"], ["5x − 30", "5x minus"]],
+                "draw": [[0, "3x plus"], [2, "5x minus"]],
+                "draw2": [[0, "3x plus"], [2, "5x minus"]],
+                "draw3": [[0, "3x plus"], [2, "5x minus"]]
+              },
+              "write": { "text": "Angles: 3x + 10 and 5x − 30", "id": "q" },
+              "draw": {
+                "into": "flat",
+                "alt": "Between the lines, on opposite sides of the crossing line, are the angles 3x + 10 and 5x − 30.",
+                "shapes": [
+                  { "arc": [350.1, 62.3, 44, 180, 250], "color": "red" },
+                  { "label": "3x + 10", "at": [248.5, 133.4], "size": 34, "color": "red" },
+                  { "arc": [289.9, 227.7, 44, 0, 70], "color": "red" },
+                  { "label": "5x − 30", "at": [396.4, 153.1], "size": 34, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "steep",
+                "alt": "Between the lines, on opposite sides of the crossing line, are the angles 3x + 10 and 5x − 30.",
+                "shapes": [
+                  { "arc": [436.9, 148.6, 44, 118, 188], "color": "red" },
+                  { "label": "3x + 10", "at": [335.3, 96.8], "size": 34, "color": "red" },
+                  { "arc": [203.1, 181.4, 44, 298, 368], "color": "red" },
+                  { "label": "5x − 30", "at": [311.9, 236.8], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "river",
+                "alt": "Between the banks, on opposite sides of the bridge, are the angles 3x + 10 and 5x − 30.",
+                "shapes": [
+                  { "arc": [314, 70, 44, 290, 360], "color": "red" },
+                  { "label": "3x + 10", "at": [410.7, 137.7], "size": 34, "color": "red" },
+                  { "arc": [340.1, 235, 44, 110, 180], "color": "red" },
+                  { "label": "5x − 30", "at": [243.4, 167.3], "size": 34, "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "q", "text": "x twice!"}, {"note": "q", "text": "tip your head"}, {"note": "q", "text": "wet feet!"}]
+            }
+          ]
+        },
+        {
+          "title": "Compare the angles",
+          "recap": "Between parallel lines, on opposite sides of the crossing line, angles are equal: 3x + 10 = 5x − 30.",
+          "pauseBefore": true,
+          "prompt": "What do we know about these two angles?",
+          "choice": {
+            "right": "They are equal",
+            "wrong": "They add up to 180°",
+            "why": "That works for two angles on the same side of the crossing line. These two are on opposite sides."
+          },
+          "beats": [
+            {
+              "say": "The third line meets both parallel lines at the same angles, and where two lines cross, opposite angles are equal. So these two are equal as well. And the lines around them make a Z.",
+              "when": {
+                "write": [["3x + 10", "So these two"], ["= 5x − 30", "are equal"]],
+                "draw": "the lines around",
+                "draw2": "the lines around",
+                "draw3": "the lines around"
+              },
+              "write": { "math": "3x + 10 = 5x − 30", "id": "eq" },
+              "draw": {
+                "into": "flat",
+                "alt": "The lines around the two angles make the letter Z.",
+                "shapes": [{"poly": [200.1, 62.3, 350.1, 62.3, 289.9, 227.7, 439.9, 227.7], "color": "green"}]
+              },
+              "draw2": {
+                "into": "steep",
+                "alt": "The lines around the two angles make a turned letter Z.",
+                "shapes": [{"poly": [387.6, 55.9, 436.9, 148.6, 203.1, 181.4, 252.4, 274.1], "color": "green"}]
+              },
+              "draw3": {
+                "into": "river",
+                "alt": "Along one bank, over the bridge and along the other bank: that path is a letter Z in the mirror.",
+                "shapes": [{"poly": [447, 70, 297, 70, 357.1, 235, 207.1, 235], "color": "green"}]
+              }
+            },
+            {
+              "say": "They have a long name: alternate interior angles. Alternate means on opposite sides, and interior means between the lines.",
+              "when": {
+                "write": "alternate interior"
+              },
+              "write": { "note": "alternate interior angles", "id": "nm" }
+            }
+          ]
+        },
+        {
+          "title": "Collect the x",
+          "recap": "Subtract 3x and add 30 on both sides: 40 = 2x.",
+          "pauseBefore": true,
+          "prompt": "There's an x on both sides. What helps?",
+          "choice": {
+            "right": "Subtract 3x on both sides",
+            "wrong": "Add 3x and 5x",
+            "why": "They're on different sides of the equals sign, so we can't put them together like that."
+          },
+          "beats": [
+            {
+              "say": "We subtract 3x on both sides, and add 30 on both sides. Then 40 equals 2x.",
+              "when": {
+                "write": [["40", "Then 40"], ["= 2x", "equals 2x"]]
+              },
+              "write": { "math": "40 = 2x", "id": "c" }
+            }
+          ]
+        },
+        {
+          "title": "Find x",
+          "recap": "Half of 40 is 20, so x = 20.",
+          "pauseBefore": true,
+          "prompt": "How do we get x on its own?",
+          "choice": { "right": "Divide 40 by 2", "wrong": "Subtract 2 from 40", "why": "2x means 2 times x. Subtracting doesn't undo times." },
+          "beats": [
+            {
+              "say": "Half of 40 is 20. So x is 20.",
+              "when": {
+                "write": [["x", "So x"], ["= 20", "is 20."]]
+              },
+              "write": { "answer": "x = 20", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "The angle itself",
+          "recap": "3 · 20 + 10 = 70, so the angle is 70°.",
+          "pauseBefore": true,
+          "prompt": "x is 20. So how big is the first angle?",
+          "choice": { "right": "70°", "wrong": "20°", "why": "20 is x, and x is only a part of the angle. Look at 3x plus 10 again." },
+          "beats": [
+            {
+              "say": "Put 20 in for x. 3 times 20 is 60, plus 10 is 70. So the angle is 70°.",
+              "when": {
+                "write": [["3 · 20", "3 times 20"], ["+ 10", "plus 10"], ["= 70", "is 70."]],
+                "draw": "is 70°",
+                "draw2": "is 70°",
+                "draw3": "is 70°"
+              },
+              "write": { "math": "3 · 20 + 10 = 70", "id": "a1" },
+              "draw": {
+                "into": "flat",
+                "alt": "The first angle is 70°.",
+                "shapes": [{"label": "70°", "at": [234, 176], "size": 36, "color": "green"}]
+              },
+              "draw2": {
+                "into": "steep",
+                "alt": "The first angle is 70°.",
+                "shapes": [{"label": "70°", "at": [330, 56], "size": 36, "color": "green"}]
+              },
+              "draw3": {
+                "into": "river",
+                "alt": "The first angle is 70°.",
+                "shapes": [{"label": "70°", "at": [426, 180], "size": 36, "color": "green"}]
+              },
+              "doodle": [{"note": "a1", "text": "not done at x!"}, {"note": "a1", "text": "x is not the angle"}, {"note": "a1", "text": "one more step"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "5 · 20 − 30 = 70. Both angles are 70°, so it fits.",
+          "pauseBefore": true,
+          "prompt": "How do we check it?",
+          "choice": { "right": "Put 20 into 5x − 30", "wrong": "Put 70 into 5x − 30", "why": "70 is the whole angle. In 5x minus 30 we need a number for x." },
+          "beats": [
+            {
+              "say": "The other angle: 5 times 20 is 100, minus 30 is 70. Both angles are the same. It fits.",
+              "when": {
+                "write": [["5 · 20", "5 times 20"], ["− 30", "minus 30"], ["= 70", "is 70."]],
+                "mark": "It fits",
+                "draw": "Both angles",
+                "draw2": "Both angles",
+                "draw3": "Both angles"
+              },
+              "write": { "math": "5 · 20 − 30 = 70", "id": "chk" },
+              "draw": {
+                "into": "flat",
+                "alt": "The other angle is 70° too.",
+                "shapes": [{"label": "70°", "at": [408, 114], "size": 36, "color": "green"}]
+              },
+              "draw2": {
+                "into": "steep",
+                "alt": "The other angle is 70° too.",
+                "shapes": [{"label": "70°", "at": [318, 276], "size": 36, "color": "green"}]
+              },
+              "draw3": {
+                "into": "river",
+                "alt": "The other angle is 70° too.",
+                "shapes": [{"label": "70°", "at": [228, 125], "size": 36, "color": "green"}]
+              },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isosceles",
+      "kind": "challenge",
+      "title": "Twice as big",
+      "verify": { "cases": [{"x": 36}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "This triangle has two equal sides. A triangle like that is called isosceles.",
+              "when": {
+                "write": [["Two", "two equal"], ["isosceles", "isosceles"]],
+                "draw": [[0, "This triangle"], [1, "two equal"]],
+                "draw2": [[0, "This triangle"], [1, "two equal"]],
+                "draw3": [[0, "This triangle"], [1, "two equal"]]
+              },
+              "write": { "text": "Two equal sides: isosceles", "id": "p" },
+              "draw": {
+                "id": "tall",
+                "size": [640, 340],
+                "alt": "A tall triangle. Its two long sides have the same mark: they are equal.",
+                "shapes": [
+                  { "poly": [70, 311, 255.2, 311, 162.6, 26], "closed": true },
+                  { "line": [106.6, 163.3, 126.0, 173.7], "color": "red" },
+                  { "line": [198.0, 170.0, 219.8, 167.0], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "side",
+                "size": [643, 330],
+                "alt": "A long triangle lying on its side. Its two long sides have the same mark: they are equal.",
+                "shapes": [
+                  { "poly": [485.5, 300, 485.5, 30, 70, 165.0], "closed": true },
+                  { "line": [272.6, 242.2, 282.9, 222.8], "color": "red" },
+                  { "line": [279.3, 108.4, 276.2, 86.6], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "cone",
+                "size": [640, 350],
+                "alt": "An ice cream cone. The cone is a triangle standing on its tip, and its two long sides are equal.",
+                "shapes": [
+                  { "poly": [220.6, 98.0, 75, 98, 147.8, 322], "closed": true },
+                  { "line": [193.9, 215.2, 174.5, 204.8], "color": "red" },
+                  { "line": [122.3, 208.5, 100.5, 211.5], "color": "red" },
+                  { "arc": [147.8, 98, 72.8, 0, 180] }
+                ]
+              },
+              "doodle": [{"note": "p", "text": "same marks!"}, {"note": "p", "text": "like a paper plane"}, {"note": "p", "text": "yum!"}]
+            },
+            {
+              "say": "The angle between them is x. Another angle is twice as big, so it's 2x. How big is x?",
+              "when": {
+                "write": [["Angles: x", "is x"], ["2x", "so it's 2x"]],
+                "draw": [[0, "is x"], [2, "so it's 2x"]],
+                "draw2": [[0, "is x"], [2, "so it's 2x"]],
+                "draw3": [[0, "is x"], [2, "so it's 2x"]]
+              },
+              "write": { "text": "Angles: x, 2x and a third one", "id": "q" },
+              "draw": {
+                "into": "tall",
+                "alt": "The angle between the equal sides is x. One angle at the bottom is 2x.",
+                "shapes": [
+                  { "arc": [162.6, 26, 48, 252, 288], "color": "red" },
+                  { "label": "x", "at": [162.6, 124], "size": 38, "color": "red" },
+                  { "arc": [70, 311, 34, 0, 72], "color": "blue" },
+                  { "label": "2x", "at": [120.2, 274.6], "size": 34, "color": "blue" }
+                ]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "The angle between the equal sides is x. One of the other angles is 2x.",
+                "shapes": [
+                  { "arc": [70, 165.0, 60, 342, 378], "color": "red" },
+                  { "label": "x", "at": [190, 165], "size": 42, "color": "red" },
+                  { "arc": [485.5, 300, 46, 90, 162], "color": "blue" },
+                  { "label": "2x", "at": [437.3, 233.7], "size": 38, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "cone",
+                "alt": "The angle at the tip is x. One of the angles at the top is 2x.",
+                "shapes": [
+                  { "arc": [147.8, 322, 38, 72, 108], "color": "red" },
+                  { "label": "x", "at": [147.8, 238], "size": 34, "color": "red" },
+                  { "arc": [220.6, 98.0, 24, 180, 252], "color": "blue" },
+                  { "label": "2x", "at": [178.5, 128.6], "size": 30, "color": "blue" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The third angle",
+          "recap": "Across from equal sides, there are equal angles. So the third angle is 2x as well.",
+          "pauseBefore": true,
+          "prompt": "How big is the third angle?",
+          "choice": { "right": "2x", "wrong": "x", "why": "The angle x is between the two equal sides. The matching angles are the ones across from them." },
+          "beats": [
+            {
+              "say": "Equal sides have equal angles across from them. So the third angle is the same as its partner, 2x.",
+              "when": {
+                "write": [["Equal sides", "Equal sides"], ["equal angles", "equal angles"]],
+                "draw": "its partner",
+                "draw2": "its partner",
+                "draw3": "its partner"
+              },
+              "write": { "text": "Equal sides, equal angles", "id": "eqa" },
+              "draw": {
+                "into": "tall",
+                "alt": "The other angle at the bottom is 2x too.",
+                "shapes": [{"arc": [255.2, 311, 34, 108, 180], "color": "blue"}, {"label": "2x", "at": [205.0, 274.6], "size": 34, "color": "blue"}]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "The third angle is 2x too.",
+                "shapes": [{"arc": [485.5, 30, 46, 198, 270], "color": "blue"}, {"label": "2x", "at": [437.3, 96.3], "size": 38, "color": "blue"}]
+              },
+              "draw3": {
+                "into": "cone",
+                "alt": "The other angle at the top is 2x too.",
+                "shapes": [{"arc": [75, 98, 24, 288, 360], "color": "blue"}, {"label": "2x", "at": [117.1, 128.6], "size": 30, "color": "blue"}]
+              },
+              "doodle": [{"note": "eqa", "text": "like twins"}, {"note": "eqa", "text": "flip it: no change"}, {"note": "eqa", "text": "a perfect mirror"}]
+            }
+          ]
+        },
+        {
+          "title": "Write the equation",
+          "recap": "All three angles add up to 180°: x + 2x + 2x = 180°.",
+          "pauseBefore": true,
+          "prompt": "Which equation fits this triangle?",
+          "choice": {
+            "right": "x + 2x + 2x = 180°",
+            "wrong": "x + 2x = 180°",
+            "why": "That's only two of the angles. A triangle has three, even if two of them look the same."
+          },
+          "beats": [
+            {
+              "say": "All three angles make 180°. So x plus 2x plus 2x is 180.",
+              "when": {
+                "write": [["x", "So x"], ["+ 2x", "plus 2x"], ["+ 2x", "plus 2x"], ["= 180°", "is 180."]]
+              },
+              "write": { "math": "x + 2x + 2x = 180°", "id": "sum" }
+            }
+          ]
+        },
+        {
+          "title": "Find x",
+          "recap": "x + 2x + 2x is 5x. From 5x = 180° we get x = 36°.",
+          "pauseBefore": true,
+          "prompt": "What do we get for x plus 2x plus 2x?",
+          "choice": { "right": "5x", "wrong": "4x", "why": "2x plus 2x is 4x. But the first x counts too." },
+          "beats": [
+            {
+              "say": "One x, two more, and another two: that makes five. So 5x is 180.",
+              "when": {
+                "write": [["5x", "So 5x"], ["= 180°", "is 180."]],
+                "draw": [[0, "One x"], [2, "two more"], [6, "another two"], [10, "is 180."]],
+                "draw3": [[0, "One x"], [5, "that makes five"], [10, "is 180."]]
+              },
+              "write": { "math": "5x = 180°", "id": "five" },
+              "draw": {
+                "into": "tall",
+                "alt": "Next to it, a bar of five equal pieces, each one is x. Together they are 180°.",
+                "shapes": [
+                  { "rect": [320, 150, 56, 56], "color": "red" },
+                  { "label": "x", "at": [348, 178], "size": 36, "color": "red" },
+                  { "rect": [376, 150, 56, 56], "color": "blue" },
+                  { "label": "x", "at": [404, 178], "size": 36, "color": "blue" },
+                  { "rect": [432, 150, 56, 56], "color": "blue" },
+                  { "label": "x", "at": [460, 178], "size": 36, "color": "blue" },
+                  { "rect": [488, 150, 56, 56], "color": "blue" },
+                  { "label": "x", "at": [516, 178], "size": 36, "color": "blue" },
+                  { "rect": [544, 150, 56, 56], "color": "blue" },
+                  { "label": "x", "at": [572, 178], "size": 36, "color": "blue" },
+                  { "poly": [320, 222, 320, 236, 600, 236, 600, 222] },
+                  { "label": "180°", "at": [460, 266], "size": 36, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "cone",
+                "alt": "Next to it, a half circle in five equal slices, each one is x. Together they are 180°.",
+                "shapes": [
+                  { "line": [285, 240.0, 615, 240] },
+                  { "line": [450, 240, 571.4, 151.8] },
+                  { "line": [450, 240, 496.4, 97.3] },
+                  { "line": [450, 240, 403.6, 97.3] },
+                  { "line": [450, 240, 328.6, 151.8] },
+                  { "label": "x", "at": [549.9, 207.6], "size": 38, "color": "blue" },
+                  { "label": "x", "at": [511.7, 155.1], "size": 38, "color": "blue" },
+                  { "label": "x", "at": [450, 135], "size": 38, "color": "red" },
+                  { "label": "x", "at": [388.3, 155.1], "size": 38, "color": "blue" },
+                  { "label": "x", "at": [350.1, 207.6], "size": 38, "color": "blue" },
+                  { "label": "together 180°", "at": [450, 282], "size": 34, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "Divide by 5, and x is 36°.",
+              "when": {
+                "write": [["x", "and x"], ["= 36°", "is 36°"]],
+                "draw": "is 36°",
+                "draw2": "is 36°",
+                "draw3": "is 36°"
+              },
+              "write": { "answer": "x = 36°", "id": "ans" },
+              "draw": {
+                "into": "tall",
+                "alt": "The angle x is 36°.",
+                "shapes": [{"label": "36°", "at": [228.6, 42], "size": 36, "color": "green"}]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "The angle x is 36°.",
+                "shapes": [{"label": "36°", "at": [100, 103.0], "size": 40, "color": "green"}]
+              },
+              "draw3": {
+                "into": "cone",
+                "alt": "The angle x is 36°.",
+                "shapes": [{"label": "36°", "at": [85.8, 308], "size": 36, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "The other two",
+          "recap": "2 · 36° = 72°, so the other two angles are 72° each.",
+          "pauseBefore": true,
+          "prompt": "And how big are the two equal angles?",
+          "choice": { "right": "72° each", "wrong": "36° each", "why": "That's x, the angle between the equal sides. The other two are bigger." },
+          "beats": [
+            {
+              "say": "The other two angles are twice as big. 2 times 36 is 72.",
+              "when": {
+                "write": [["2 · 36°", "2 times"], ["= 72°", "is 72"]],
+                "draw2": "is 72"
+              },
+              "write": { "math": "2 · 36° = 72°", "id": "o" },
+              "draw2": {
+                "into": "side",
+                "alt": "The other two angles are 72° each.",
+                "shapes": [{"label": "72° each", "at": [559.5, 165], "size": 36, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "36° + 72° + 72° = 180°, so it fits.",
+          "pauseBefore": true,
+          "prompt": "How do we check all of this?",
+          "choice": { "right": "Add up all three angles", "wrong": "Add 36 and 72", "why": "Then one angle is missing. 72 is in there twice." },
+          "beats": [
+            {
+              "say": "36 plus 72 plus 72 is 180. It fits.",
+              "when": {
+                "write": [["36°", "36 plus"], ["+ 72°", "72 plus"], ["+ 72°", "72 is"], ["= 180°", "is 180"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "36° + 72° + 72° = 180°", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

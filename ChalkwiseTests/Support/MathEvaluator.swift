@@ -9,6 +9,8 @@ import Foundation
 /// + − - · × * / ^, small exponents (x², 2⁻³, 2ᵗ, 27²ᐟ³), parentheses, `{…}` groups
 /// (used for stacked fractions), implied multiplication (2x, 3(x − 4), (x + 2)(x + 3)),
 /// chains with "=", "<", ">", "≤" and "≥" ("a = b = c", "−1 ≤ 2x + 3 < 9"),
+/// angles in degrees and π (∠A = 60°, 2πr), names of points, sides and angles as variables (AB, ∠A, ∠ABC),
+/// "≈" (right if the number after it is correctly rounded),
 /// and several statements separated by commas ("x = 2, y = 3").
 enum MathEvaluator {
     struct Failure: Error, CustomStringConvertible {
@@ -30,7 +32,7 @@ enum MathEvaluator {
         return value
     }
 
-    static let inequalitySigns: Set<Character> = ["<", ">", "≤", "≥"]
+    static let inequalitySigns: Set<Character> = ["<", ">", "≤", "≥", "≈"]
 
     /// True if everything the line says is true: each "=", "<", ">", "≤" or "≥" in it,
     /// for all statements separated by commas. "Equal" means within `tolerance`.
@@ -66,6 +68,13 @@ enum MathEvaluator {
 
         for (i, sign) in signs.enumerated() {
             let (left, right) = (values[i], values[i + 1])
+            if sign == "≈" {
+                // "10π ≈ 31.4": at most half of the last digit away.
+                let number = line.split(whereSeparator: isSign)[i + 1].filter { $0.isNumber || $0 == "." }
+                let digits = number.split(separator: ".").dropFirst().first?.count ?? 0
+                if (left - right).size > 0.5 * pow(10, -Double(digits)) + 1e-9 { return false }
+                continue
+            }
             let equal = (left - right).size <= tolerance * max(1, left.size)
             guard sign == "=" || (left.isReal && right.isReal) else {
                 throw Failure(description: "'\(line)' compares numbers that have no order")
@@ -153,6 +162,16 @@ enum MathEvaluator {
                 var base = ""
                 while i < chars.count, let digit = subscripts[chars[i]] { base.append(digit); i += 1 }
                 tokens += [.log, .number(Double(base) ?? 10)]
+            } else if c == "°" {
+                i += 1                              // all angles are in degrees
+            } else if c == "π" {
+                tokens.append(.number(.pi)); i += 1
+            } else if c == "∠" || c.isASCII && c.isUppercase {
+                // AB, ∠A, ∠ABC or ∠1: one name for one length or angle
+                var name = String(c)
+                i += 1
+                while i < chars.count, chars[i].isASCII, chars[i].isUppercase || (c == "∠" && chars[i].isNumber) { name.append(chars[i]); i += 1 }
+                tokens.append(.variable(name))
             } else if c.isLetter && c.isASCII {
                 var name = String(c)
                 i += 1

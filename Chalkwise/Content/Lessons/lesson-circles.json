@@ -1,0 +1,1234 @@
+{
+  "id": "circles",
+  "title": "Circles",
+  "summary": "Distance around, area, slices and angles.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "A circle with radius 5",
+      "verify": { "cases": [{"r": 5, "C": 31.41592653589793, "A": 78.53981633974483}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Here's a big round table with a radius of 5 feet. That's the way from the middle to the edge.",
+              "when": {
+                "write": [["r =", "a radius"], ["5", "of 5 feet"]],
+                "draw": [[0, "round table"], [1, "from the middle"], [3, "to the edge"]],
+                "draw2": [[0, "round table"], [6, "from the middle"], [8, "to the edge"]],
+                "draw3": [[0, "Here's a big"], [22, "round table"], [23, "from the middle"], [25, "to the edge"]]
+              },
+              "write": { "math": "r = 5", "id": "p" },
+              "draw": {
+                "id": "top",
+                "size": [640, 300],
+                "alt": "A round table seen from above. The line from the middle to the edge is 5 feet long.",
+                "shapes": [
+                  { "circle": [160, 150, 125], "color": "blue" },
+                  { "circle": [160, 150, 8], "color": "red" },
+                  { "circle": [160, 150, 4], "color": "red" },
+                  { "line": [160, 150, 35, 150.0], "color": "red" },
+                  { "label": "5", "at": [98, 124], "size": 40, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "side",
+                "size": [640, 290],
+                "alt": "A round table seen from the side, with one leg. The line from the middle of the top to the edge is 5 feet long.",
+                "shapes": [
+                  { "ellipse": [320, 92, 230, 66], "color": "blue" },
+                  {
+                    "curve": [
+                      550,
+                      108,
+                      542.2,
+                      125.1,
+                      519.2,
+                      141,
+                      482.6,
+                      154.7,
+                      435,
+                      165.2,
+                      379.5,
+                      171.8,
+                      320,
+                      174,
+                      260.5,
+                      171.8,
+                      205.0,
+                      165.2,
+                      157.4,
+                      154.7,
+                      120.8,
+                      141,
+                      97.8,
+                      125.1,
+                      90,
+                      108.0
+                    ],
+                    "color": "blue"
+                  },
+                  { "line": [305, 176, 305, 250] },
+                  { "line": [335, 176, 335, 250] },
+                  { "ellipse": [320, 258, 70, 12] },
+                  { "line": [40, 270, 600, 270], "color": "muted" },
+                  { "circle": [320, 92, 8], "color": "red" },
+                  { "circle": [320, 92, 4], "color": "red" },
+                  { "line": [320, 92, 550, 92], "color": "red" },
+                  { "label": "5", "at": [440, 68], "size": 40, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "tiles",
+                "size": [640, 350],
+                "alt": "A round table on a floor with tiles of 1 foot by 1 foot. The table is 10 tiles wide, so its radius is 5 tiles.",
+                "shapes": [
+                  { "line": [40, 20, 40, 280], "color": "muted" },
+                  { "line": [40, 20, 300, 20], "color": "muted" },
+                  { "line": [66, 20, 66, 280], "color": "muted" },
+                  { "line": [40, 46, 300, 46], "color": "muted" },
+                  { "line": [92, 20, 92, 280], "color": "muted" },
+                  { "line": [40, 72, 300, 72], "color": "muted" },
+                  { "line": [118, 20, 118, 280], "color": "muted" },
+                  { "line": [40, 98, 300, 98], "color": "muted" },
+                  { "line": [144, 20, 144, 280], "color": "muted" },
+                  { "line": [40, 124, 300, 124], "color": "muted" },
+                  { "line": [170, 20, 170, 280], "color": "muted" },
+                  { "line": [40, 150, 300, 150], "color": "muted" },
+                  { "line": [196, 20, 196, 280], "color": "muted" },
+                  { "line": [40, 176, 300, 176], "color": "muted" },
+                  { "line": [222, 20, 222, 280], "color": "muted" },
+                  { "line": [40, 202, 300, 202], "color": "muted" },
+                  { "line": [248, 20, 248, 280], "color": "muted" },
+                  { "line": [40, 228, 300, 228], "color": "muted" },
+                  { "line": [274, 20, 274, 280], "color": "muted" },
+                  { "line": [40, 254, 300, 254], "color": "muted" },
+                  { "line": [300, 20, 300, 280], "color": "muted" },
+                  { "line": [40, 280, 300, 280], "color": "muted" },
+                  { "circle": [170, 150, 130], "color": "blue" },
+                  { "circle": [170, 150, 8], "color": "red" },
+                  { "circle": [170, 150, 4], "color": "red" },
+                  { "line": [170, 150, 300, 150], "color": "red" },
+                  { "arrow": [170, 296, 300, 296], "color": "red", "both": true },
+                  { "label": "5", "at": [235, 318], "size": 36, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "We want to know two things. How far is it around the table, and how big is the top?",
+              "when": {
+                "write": [["Distance", "How far"], ["Area", "how big"]]
+              },
+              "write": { "text": "Distance around? Area?", "id": "s" },
+              "doodle": [{"note": "s", "text": "a big table!"}, {"note": "s", "text": "guess first?"}, {"note": "s", "text": "how many chairs?"}]
+            }
+          ]
+        },
+        {
+          "title": "The distance around",
+          "recap": "C = 2πr. With r = 5 that is 10π, about 31.4 feet.",
+          "pauseBefore": true,
+          "prompt": "How do we get the distance around the table?",
+          "choice": { "right": "2π · 5", "wrong": "π · 5", "why": "Pi goes with the whole width of the circle. But 5 is only the way from the middle to the edge." },
+          "beats": [
+            {
+              "say": "The distance around is 2 times pi times the radius. 2 times 5 is 10, so that's 10 pi.",
+              "when": {
+                "write": [["C", "The distance around"], ["2π", "2 times pi"], ["· 5", "the radius"], ["= 10π", "that's 10 pi"]]
+              },
+              "write": { "math": "C = 2π · 5 = 10π", "id": "c" }
+            },
+            {
+              "say": "Pi is about 3.14. So it's about 31.4 feet around the table.",
+              "when": {
+                "write": [["10π", "Pi is about"], ["≈ 31.4", "about 31.4"]],
+                "draw": "31.4 feet",
+                "draw2": "31.4 feet",
+                "draw3": "31.4 feet"
+              },
+              "write": { "math": "10π ≈ 31.4", "id": "cn" },
+              "draw": {
+                "into": "top",
+                "alt": "The edge of the table is about 31.4 feet long.",
+                "shapes": [{"label": "around: 31.4", "at": [470, 48], "size": 36, "color": "blue"}, {"arrow": [365, 55, 263.2, 69.3], "color": "blue"}]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "Around the edge it is about 31.4 feet.",
+                "shapes": [
+                  { "arrow": [83.2, 150.7, 127.0, 176.0, 194.0, 194.7, 254.8, 203.1], "color": "blue" },
+                  { "label": "31.4 around", "at": [130, 228], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "tiles",
+                "alt": "Around the edge it is about 31.4 feet.",
+                "shapes": [{"label": "around: 31.4", "at": [470, 60], "size": 36, "color": "blue"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The area",
+          "recap": "A = πr². With r = 5 that is π · 5².",
+          "pauseBefore": true,
+          "prompt": "And how do we get the area?",
+          "choice": { "right": "π · 5²", "wrong": "2π · 5", "why": "That's the distance around again, in feet. An area is counted in square feet." },
+          "beats": [
+            {
+              "say": "The area is pi times the radius squared. So we write pi times 5 squared.",
+              "when": {
+                "write": [["A", "The area"], ["π", "pi times"], ["5²", "5 squared"]]
+              },
+              "write": { "math": "A = π · 5²", "id": "a" }
+            }
+          ]
+        },
+        {
+          "title": "The answer",
+          "recap": "5² = 25, so A = 25π. That is about 78.5 square feet.",
+          "pauseBefore": true,
+          "prompt": "What is pi times 5 squared?",
+          "choice": { "right": "25π", "wrong": "10π", "why": "That's 5 times 2. But squared means that the number is multiplied by itself." },
+          "beats": [
+            {
+              "say": "5 squared is 5 times 5, and that's 25. So the area is 25 pi.",
+              "when": {
+                "write": [["A", "So the area"], ["25π", "is 25 pi"]]
+              },
+              "write": { "answer": "A = 25π", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "In numbers, that's about 78.5 square feet.",
+              "when": {
+                "write": [["25π", "In numbers"], ["≈ 78.5", "about 78.5"]],
+                "draw": "78.5",
+                "draw2": "78.5",
+                "draw3": "78.5"
+              },
+              "write": { "math": "25π ≈ 78.5", "id": "an" },
+              "draw": {
+                "into": "top",
+                "alt": "The area of the table is about 78.5 square feet.",
+                "shapes": [{"label": "area: 78.5", "at": [470, 150], "size": 36, "color": "green"}, {"arrow": [375, 152, 230, 175], "color": "green"}]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "The top has an area of about 78.5 square feet.",
+                "shapes": [{"label": "78.5", "at": [200, 92], "size": 40, "color": "green"}]
+              },
+              "draw3": {
+                "into": "tiles",
+                "alt": "The table covers about 78.5 tiles.",
+                "shapes": [{"label": "area: 78.5 tiles", "at": [475, 130], "size": 36, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "A square around the table has the area 10 · 10 = 100. The table is a bit smaller, so 78.5 fits.",
+          "pauseBefore": true,
+          "prompt": "A square around the table is 10 feet wide. What does that tell us about the area of the table?",
+          "choice": { "right": "A bit less than 100", "wrong": "A bit more than 100", "why": "The table fits inside that square. So it can't be bigger than the square." },
+          "beats": [
+            {
+              "say": "A square around the table is 10 by 10, so that's 100. The table leaves out the four corners, so 78.5 makes sense. It fits.",
+              "when": {
+                "write": [["10 · 10", "10 by 10"], ["= 100", "that's 100"]],
+                "mark": "It fits",
+                "draw": [[0, "A square"], [1, "that's 100"]],
+                "draw3": [[0, "A square"], [1, "that's 100"]]
+              },
+              "write": { "math": "10 · 10 = 100", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "draw": {
+                "into": "top",
+                "alt": "A square fits around the table. It is 10 feet by 10 feet, so its area is 100 square feet. The table leaves out the corners.",
+                "shapes": [
+                  { "rect": [32, 22, 256, 256], "color": "red" },
+                  { "label": "square: 100", "at": [470, 252], "size": 36, "color": "red" },
+                  { "arrow": [365, 252, 293, 252], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "tiles",
+                "alt": "The square around the table has 10 times 10 tiles, so 100. The table leaves out the corners.",
+                "shapes": [{"rect": [40, 20, 260, 260], "color": "red"}, {"label": "square: 100 tiles", "at": [470, 200], "size": 36, "color": "red"}]
+              },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rules for circles",
+      "verify": { "cases": [{"r": 5, "C": 31.41592653589793, "A": 78.53981633974483}, {"r": 1, "C": 6.283185307179586, "A": 3.141592653589793}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "C = 2πr and A = πr². π ≈ 3.14 says how many times the width fits around. A slice is a part of the circle: its angle over 360°.",
+          "beats": [
+            {
+              "say": "Two rules. The distance around a circle is 2 pi r. And the area is pi r squared.",
+              "when": {
+                "write": [["C = 2πr", "The distance around"], ["A = πr²", "And the area"]],
+                "draw": "a circle",
+                "draw2": "a circle",
+                "draw3": "a circle"
+              },
+              "write": { "rule": "C = 2πr      A = πr²", "id": "r" },
+              "draw": {
+                "id": "cut",
+                "size": [640, 255],
+                "alt": "A circle with radius r, cut into 8 slices. The edges of 4 slices are blue, the other 4 are red.",
+                "shapes": [
+                  { "arc": [118, 125, 95, 0, 45], "color": "blue" },
+                  { "arc": [118, 125, 95, 45, 90], "color": "red" },
+                  { "arc": [118, 125, 95, 90, 135], "color": "blue" },
+                  { "arc": [118, 125, 95, 135, 180], "color": "red" },
+                  { "arc": [118, 125, 95, 180, 225], "color": "blue" },
+                  { "arc": [118, 125, 95, 225, 270], "color": "red" },
+                  { "arc": [118, 125, 95, 270, 315], "color": "blue" },
+                  { "arc": [118, 125, 95, 315, 360], "color": "red" },
+                  { "line": [213, 125, 23, 125.0] },
+                  { "line": [185.2, 57.8, 50.8, 192.2] },
+                  { "line": [118, 30, 118.0, 220] },
+                  { "line": [50.8, 57.8, 185.2, 192.2] },
+                  { "label": "r", "at": [184, 147], "size": 34 }
+                ]
+              },
+              "draw2": {
+                "id": "wheel",
+                "size": [640, 281],
+                "alt": "A wheel with radius r stands on a flat road.",
+                "shapes": [
+                  { "line": [25, 175, 615, 175], "color": "muted" },
+                  { "circle": [100, 105, 70], "color": "blue" },
+                  { "circle": [100, 105, 8], "color": "blue" },
+                  { "circle": [100, 105, 4], "color": "blue" },
+                  { "line": [100, 105, 100, 175], "color": "red" },
+                  { "label": "r", "at": [120, 140], "size": 36, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "squares",
+                "size": [640, 320],
+                "alt": "A circle with radius r inside a square. Two lines through the middle cut the square into 4 smaller squares, each r by r.",
+                "shapes": [
+                  { "circle": [165, 160, 130], "color": "blue" },
+                  { "rect": [35, 30, 260, 260] },
+                  { "line": [35, 160, 295, 160] },
+                  { "line": [165, 30, 165, 290] },
+                  { "label": "r", "at": [100, 182], "size": 36 },
+                  { "label": "r", "at": [145, 95], "size": 36 }
+                ]
+              },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "know these two"}, {"bang": "r"}]
+            },
+            {
+              "say": "Walking around any circle is about 3.14 times as far as going straight across. That number is pi, and straight across is 2 times r.",
+              "when": {
+                "write": [["C", "Walking around"], ["π", "is pi"], ["· 2r", "is 2 times r"]],
+                "draw2": [[0, "Walking around"], [3, "3.14 times"], [11, "straight across."]]
+              },
+              "write": { "math": "C = π · 2r = 2πr", "id": "pi" },
+              "draw2": {
+                "into": "wheel",
+                "alt": "The wheel rolls once all the way around. On the road that is 3 times its width, and a bit more.",
+                "shapes": [
+                  { "arrow": [190, 50, 449.8, 50], "color": "blue" },
+                  { "label": "rolls once around", "at": [319.9, 82], "size": 34, "color": "blue" },
+                  { "circle": [539.8, 105, 70], "color": "blue", "dashed": true },
+                  { "line": [100, 163, 100, 187], "color": "red" },
+                  { "line": [240, 163, 240, 187], "color": "red" },
+                  { "line": [380, 163, 380, 187], "color": "red" },
+                  { "line": [520, 163, 520, 187], "color": "red" },
+                  { "line": [539.8, 163, 539.8, 187], "color": "red" },
+                  { "label": "2r", "at": [170, 207], "size": 36, "color": "red" },
+                  { "label": "2r", "at": [310, 207], "size": 36, "color": "red" },
+                  { "label": "2r", "at": [450, 207], "size": 36, "color": "red" },
+                  { "label": "3.14 times the width", "at": [319.9, 250], "size": 34, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "Now the area. Cut the circle into thin slices, and lay them in a row: point up, point down, and so on.",
+              "when": {
+                "write": "Cut the circle",
+                "draw": [[0, "lay them"], [1, "point up"]],
+                "draw2": [[0, "lay them"], [1, "point up"]],
+                "draw3": [[0, "lay them"], [1, "point up"]]
+              },
+              "write": { "note": "cut into thin slices", "id": "cut" },
+              "draw2": {
+                "id": "row2",
+                "size": [640, 250],
+                "alt": "The circle is cut into 12 slices. They lie in a row, point up and point down by turns, and look almost like a rectangle.",
+                "shapes": [
+                  {
+                    "poly": [151.1, 40, 120.0, 155.9, 130.2, 158.2, 140.6, 159.5, 151.1, 160, 161.5, 159.5, 171.9, 158.2, 182.1, 155.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [182.1, 155.9, 213.2, 40, 203.0, 37.7, 192.6, 36.4, 182.1, 35.9, 171.7, 36.4, 161.3, 37.7, 151.1, 40], "color": "red", "closed": true },
+                  {
+                    "poly": [213.2, 40, 182.1, 155.9, 192.3, 158.2, 202.7, 159.5, 213.2, 160, 223.6, 159.5, 234.0, 158.2, 244.2, 155.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [244.2, 155.9, 275.3, 40, 265.1, 37.7, 254.7, 36.4, 244.2, 35.9, 233.8, 36.4, 223.4, 37.7, 213.2, 40], "color": "red", "closed": true },
+                  {
+                    "poly": [275.3, 40, 244.2, 155.9, 254.5, 158.2, 264.8, 159.5, 275.3, 160, 285.8, 159.5, 296.1, 158.2, 306.3, 155.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [306.3, 155.9, 337.4, 40, 327.2, 37.7, 316.8, 36.4, 306.3, 35.9, 295.9, 36.4, 285.5, 37.7, 275.3, 40], "color": "red", "closed": true },
+                  {
+                    "poly": [337.4, 40, 306.3, 155.9, 316.6, 158.2, 326.9, 159.5, 337.4, 160, 347.9, 159.5, 358.2, 158.2, 368.5, 155.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [368.5, 155.9, 399.5, 40, 389.3, 37.7, 378.9, 36.4, 368.5, 35.9, 358.0, 36.4, 347.6, 37.7, 337.4, 40], "color": "red", "closed": true },
+                  {
+                    "poly": [399.5, 40, 368.5, 155.9, 378.7, 158.2, 389.1, 159.5, 399.5, 160, 410.0, 159.5, 420.4, 158.2, 430.6, 155.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [430.6, 155.9, 461.6, 40, 451.4, 37.7, 441.0, 36.4, 430.6, 35.9, 420.1, 36.4, 409.7, 37.7, 399.5, 40], "color": "red", "closed": true },
+                  {
+                    "poly": [461.6, 40, 430.6, 155.9, 440.8, 158.2, 451.2, 159.5, 461.6, 160, 472.1, 159.5, 482.5, 158.2, 492.7, 155.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [492.7, 155.9, 523.8, 40, 513.5, 37.7, 503.2, 36.4, 492.7, 35.9, 482.2, 36.4, 471.9, 37.7, 461.6, 40], "color": "red", "closed": true }
+                ]
+              },
+              "draw3": {
+                "id": "row3",
+                "size": [640, 250],
+                "alt": "The circle is cut into 16 slices. They lie in a row, point up and point down by turns, and look almost like a rectangle.",
+                "shapes": [
+                  {
+                    "poly": [143.4, 40, 120.0, 157.7, 127.7, 159.0, 135.6, 159.7, 143.4, 160, 151.3, 159.7, 159.1, 159.0, 166.8, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [166.8, 157.7, 190.2, 40.0, 182.5, 38.7, 174.7, 38.0, 166.8, 37.7, 159.0, 38.0, 151.2, 38.7, 143.4, 40.0], "color": "red", "closed": true },
+                  {
+                    "poly": [190.2, 40, 166.8, 157.7, 174.6, 159.0, 182.4, 159.7, 190.2, 160, 198.1, 159.7, 205.9, 159.0, 213.6, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [213.6, 157.7, 237.1, 40.0, 229.3, 38.7, 221.5, 38.0, 213.6, 37.7, 205.8, 38.0, 198.0, 38.7, 190.2, 40.0], "color": "red", "closed": true },
+                  {
+                    "poly": [237.1, 40, 213.6, 157.7, 221.4, 159.0, 229.2, 159.7, 237.1, 160, 244.9, 159.7, 252.7, 159.0, 260.5, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [260.5, 157.7, 283.9, 40.0, 276.1, 38.7, 268.3, 38.0, 260.5, 37.7, 252.6, 38.0, 244.8, 38.7, 237.1, 40.0], "color": "red", "closed": true },
+                  {
+                    "poly": [283.9, 40, 260.5, 157.7, 268.2, 159.0, 276.0, 159.7, 283.9, 160, 291.7, 159.7, 299.5, 159.0, 307.3, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [307.3, 157.7, 330.7, 40.0, 322.9, 38.7, 315.1, 38.0, 307.3, 37.7, 299.4, 38.0, 291.6, 38.7, 283.9, 40.0], "color": "red", "closed": true },
+                  {
+                    "poly": [330.7, 40, 307.3, 157.7, 315.0, 159.0, 322.8, 159.7, 330.7, 160, 338.5, 159.7, 346.4, 159.0, 354.1, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [354.1, 157.7, 377.5, 40.0, 369.8, 38.7, 362.0, 38.0, 354.1, 37.7, 346.3, 38.0, 338.4, 38.7, 330.7, 40.0], "color": "red", "closed": true },
+                  {
+                    "poly": [377.5, 40, 354.1, 157.7, 361.9, 159.0, 369.7, 159.7, 377.5, 160, 385.4, 159.7, 393.2, 159.0, 400.9, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [400.9, 157.7, 424.3, 40.0, 416.6, 38.7, 408.8, 38.0, 400.9, 37.7, 393.1, 38.0, 385.3, 38.7, 377.5, 40.0], "color": "red", "closed": true },
+                  {
+                    "poly": [424.3, 40, 400.9, 157.7, 408.7, 159.0, 416.5, 159.7, 424.3, 160, 432.2, 159.7, 440.0, 159.0, 447.8, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [447.8, 157.7, 471.2, 40.0, 463.4, 38.7, 455.6, 38.0, 447.8, 37.7, 439.9, 38.0, 432.1, 38.7, 424.3, 40.0], "color": "red", "closed": true },
+                  {
+                    "poly": [471.2, 40, 447.8, 157.7, 455.5, 159.0, 463.3, 159.7, 471.2, 160, 479.0, 159.7, 486.8, 159.0, 494.6, 157.7],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [494.6, 157.7, 518.0, 40.0, 510.2, 38.7, 502.4, 38.0, 494.6, 37.7, 486.7, 38.0, 478.9, 38.7, 471.2, 40.0], "color": "red", "closed": true }
+                ]
+              },
+              "draw": {
+                "into": "cut",
+                "alt": "The 8 slices lie in a row, point up and point down by turns. Together they look almost like a rectangle.",
+                "shapes": [
+                  { "poly": [298.4, 82, 262, 169.8, 273.8, 173.8, 286.0, 176.2, 298.4, 177, 310.8, 176.2, 322.9, 173.8, 334.7, 169.8], "color": "blue", "closed": true },
+                  { "poly": [334.7, 169.8, 371.1, 82, 359.3, 78.0, 347.1, 75.6, 334.7, 74.8, 322.3, 75.6, 310.1, 78.0, 298.4, 82], "color": "red", "closed": true },
+                  {
+                    "poly": [371.1, 82, 334.7, 169.8, 346.5, 173.8, 358.7, 176.2, 371.1, 177, 383.5, 176.2, 395.7, 173.8, 407.4, 169.8],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [407.4, 169.8, 443.8, 82, 432.0, 78.0, 419.8, 75.6, 407.4, 74.8, 395.0, 75.6, 382.8, 78.0, 371.1, 82], "color": "red", "closed": true },
+                  {
+                    "poly": [443.8, 82, 407.4, 169.8, 419.2, 173.8, 431.4, 176.2, 443.8, 177, 456.2, 176.2, 468.4, 173.8, 480.1, 169.8],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [480.1, 169.8, 516.5, 82, 504.7, 78.0, 492.5, 75.6, 480.1, 74.8, 467.7, 75.6, 455.5, 78.0, 443.8, 82], "color": "red", "closed": true },
+                  {
+                    "poly": [516.5, 82, 480.1, 169.8, 491.9, 173.8, 504.1, 176.2, 516.5, 177, 528.9, 176.2, 541.1, 173.8, 552.8, 169.8],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [552.8, 169.8, 589.2, 82, 577.4, 78.0, 565.2, 75.6, 552.8, 74.8, 540.4, 75.6, 528.3, 78.0, 516.5, 82], "color": "red", "closed": true }
+                ]
+              }
+            },
+            {
+              "say": "That's almost a rectangle: it's r high, and half the way around wide. Half the way around is pi r, so the area is pi r times r.",
+              "when": {
+                "write": [["A", "That's almost"], ["πr", "pi r"], ["· r", "times r"]],
+                "draw": [[0, "it's r high"], [1, "half the way around"], [2, "is pi r"]],
+                "draw2": [[0, "it's r high"], [1, "half the way around"], [2, "is pi r"]],
+                "draw3": [[0, "it's r high"], [1, "half the way around"], [2, "is pi r"]]
+              },
+              "write": { "math": "A = πr · r = πr²", "id": "ar" },
+              "draw2": {
+                "into": "row2",
+                "alt": "The row is r high and half of the way around wide. That is pi times r.",
+                "shapes": [
+                  { "label": "r", "at": [545.8, 104.0], "size": 36 },
+                  { "arrow": [135.5, 181.9, 508.2, 181.9], "color": "blue", "both": true },
+                  { "label": "πr", "at": [321.9, 209.9], "size": 38, "color": "blue" }
+                ]
+              },
+              "draw": {
+                "into": "cut",
+                "alt": "The row is r high and half of the way around wide. That is pi times r.",
+                "shapes": [
+                  { "label": "r", "at": [593.2, 131.9], "size": 36 },
+                  { "arrow": [280.2, 195.8, 571.0, 195.8], "color": "blue", "both": true },
+                  { "label": "πr", "at": [425.6, 221.8], "size": 38, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "row3",
+                "alt": "The row is r high and half of the way around wide. That is pi times r.",
+                "shapes": [
+                  { "label": "r", "at": [540.0, 104.8], "size": 36 },
+                  { "arrow": [131.7, 183.7, 506.3, 183.7], "color": "blue", "both": true },
+                  { "label": "πr", "at": [319.0, 211.7], "size": 38, "color": "blue" }
+                ]
+              },
+              "doodle": [{"note": "ar", "text": "more slices, better!"}, {"note": "ar", "text": "pizza math"}, {"note": "ar", "text": "nearly a box"}]
+            },
+            {
+              "say": "And a slice is just a part of the circle. Which part? Its angle over 360 degrees.",
+              "when": {
+                "write": [["slice", "a slice is"], ["angle", "Its angle"], ["360°", "over 360"]],
+                "draw": [[0, "a slice is"], [2, "Its angle"]],
+                "draw3": [[0, "a slice is"], [2, "Its angle"]]
+              },
+              "write": { "text": "slice: {angle}/{360°} of the circle", "id": "sl" },
+              "draw": {
+                "id": "quarter",
+                "size": [640, 220],
+                "alt": "A circle with a slice of 90° filled. 90 over 360 is one fourth.",
+                "shapes": [
+                  { "circle": [190, 110, 88] },
+                  {
+                    "poly": [190, 110, 272.7, 140.1, 276.7, 125.3, 278, 110, 276.7, 94.7, 272.7, 79.9, 266.2, 66, 257.4, 53.4, 246.6, 42.6, 234, 33.8, 220.1, 27.3],
+                    "color": "green",
+                    "closed": true,
+                    "hatch": true
+                  },
+                  { "label": "90°", "at": [300.6, 58.4], "size": 36, "color": "green" },
+                  { "label": "{90}/{360} = {1}/{4}", "at": [440, 110], "size": 52 }
+                ]
+              },
+              "draw3": {
+                "into": "squares",
+                "alt": "One of the 4 parts of the circle is filled: a slice of 90°. 90 over 360 is one fourth.",
+                "shapes": [
+                  {
+                    "poly": [165, 160, 295, 160, 293.0, 137.4, 287.2, 115.5, 277.6, 95.0, 264.6, 76.4, 248.6, 60.4, 230, 47.4, 209.5, 37.8, 187.6, 32.0, 165, 30],
+                    "color": "green",
+                    "closed": true,
+                    "hatch": true
+                  },
+                  { "label": "90°", "at": [343, 52], "size": 36, "color": "green" },
+                  { "label": "{90}/{360} = {1}/{4}", "at": [480, 160], "size": 50 }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slice",
+      "kind": "challenge",
+      "title": "A slice of 60°",
+      "verify": { "cases": [{"A": 18.84955592153876, "L": 6.283185307179586}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "A pizza has a radius of 6 inches. We cut out a slice with an angle of 60 degrees.",
+              "when": {
+                "write": [["radius 6", "a radius of 6"], ["angle 60°", "an angle of 60"]],
+                "draw": [[0, "A pizza"], [1, "a radius"], [3, "a slice"], [4, "60 degrees"]],
+                "draw2": [[0, "A pizza"], [2, "a radius of 6"], [3, "a slice"], [7, "60 degrees"]],
+                "draw3": [[0, "A pizza"], [1, "a radius of 6"], [2, "60 degrees"]]
+              },
+              "write": { "text": "radius 6, angle 60°", "id": "p" },
+              "draw": {
+                "id": "pie",
+                "size": [640, 345],
+                "alt": "A pizza with radius 6 inches. One slice is pulled out. Its angle is 60°.",
+                "shapes": [
+                  {
+                    "poly": [
+                      195,
+                      180,
+                      265,
+                      58.8,
+                      242.9,
+                      48.4,
+                      219.3,
+                      42.1,
+                      195,
+                      40,
+                      170.7,
+                      42.1,
+                      147.1,
+                      48.4,
+                      125.0,
+                      58.8,
+                      105.0,
+                      72.8,
+                      87.8,
+                      90.0,
+                      73.8,
+                      110.0,
+                      63.4,
+                      132.1,
+                      57.1,
+                      155.7,
+                      55,
+                      180.0,
+                      57.1,
+                      204.3,
+                      63.4,
+                      227.9,
+                      73.8,
+                      250,
+                      87.8,
+                      270.0,
+                      105.0,
+                      287.2,
+                      125.0,
+                      301.2,
+                      147.1,
+                      311.6,
+                      170.7,
+                      317.9,
+                      195.0,
+                      320,
+                      219.3,
+                      317.9,
+                      242.9,
+                      311.6,
+                      265,
+                      301.2,
+                      285.0,
+                      287.2,
+                      302.2,
+                      270.0,
+                      316.2,
+                      250.0,
+                      326.6,
+                      227.9,
+                      332.9,
+                      204.3,
+                      335,
+                      180.0
+                    ],
+                    "closed": true
+                  },
+                  { "line": [195, 180, 55, 180.0] },
+                  { "label": "6", "at": [125, 156], "size": 38 },
+                  { "poly": [247.0, 150, 387.0, 150, 384.8, 125.7, 378.5, 102.1, 368.2, 80.0, 354.2, 60.0, 337.0, 42.8, 317.0, 28.8], "color": "red", "closed": true },
+                  { "arc": [247.0, 150, 30, 0, 60], "color": "red" },
+                  { "label": "60°", "at": [296.3, 121.5], "size": 29, "color": "red" },
+                  { "circle": [192.0, 95.1, 11], "color": "red" },
+                  { "circle": [121.3, 101.0, 11], "color": "red" },
+                  { "circle": [114.4, 230.3, 11], "color": "red" },
+                  { "circle": [192.2, 260.0, 11], "color": "red" },
+                  { "circle": [273.8, 241.6, 11], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "one",
+                "size": [640, 345],
+                "alt": "One big slice of pizza with its point at the bottom. Its straight sides are 6 inches long, and the angle at the point is 60°.",
+                "shapes": [
+                  { "poly": [190, 325.0, 321, 98.1, 279.6, 78.8, 235.5, 67.0, 190.0, 63.0, 144.5, 67.0, 100.4, 78.8, 59.0, 98.1], "closed": true },
+                  { "arc": [190, 325.0, 240, 60, 120] },
+                  { "label": "6", "at": [288, 207.0], "size": 40 },
+                  { "circle": [225.6, 123.1, 14], "color": "red" },
+                  { "circle": [144.0, 140.6, 14], "color": "red" },
+                  { "circle": [247.5, 167.1, 14], "color": "red" },
+                  { "arc": [190, 325.0, 46, 60, 120], "color": "red" },
+                  { "label": "60°", "at": [190, 241.0], "size": 36, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "row",
+                "size": [640, 270],
+                "alt": "A slice of pizza with its point at the top. Its straight sides are 6 inches long, and its angle is 60°.",
+                "shapes": [
+                  { "poly": [123.0, 58, 48.0, 187.9, 71.7, 199.0, 97.0, 205.7, 123.0, 208, 149.0, 205.7, 174.3, 199.0, 198, 187.9], "color": "blue", "closed": true },
+                  { "label": "6", "at": [61.5, 111.0], "size": 38 },
+                  { "arc": [123.0, 58, 32, 240, 300], "color": "red" },
+                  { "label": "60°", "at": [123.0, 118], "size": 32, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "How big is the slice? And how long is its crust?",
+              "when": {
+                "write": [["Area A", "How big"], ["Crust L", "how long"]]
+              },
+              "write": { "text": "Area A? Crust L?", "id": "s2" },
+              "doodle": [{"note": "s2", "text": "now I'm hungry"}, {"note": "s2", "text": "the best part?"}, {"note": "s2", "text": "crust = the edge"}]
+            }
+          ]
+        },
+        {
+          "title": "Which part?",
+          "recap": "A full turn is 360°. 60 out of 360 is one sixth of the pizza.",
+          "pauseBefore": true,
+          "prompt": "Which part of the whole pizza is this slice?",
+          "choice": { "right": "{60}/{360}", "wrong": "{60}/{100}", "why": "Out of 100 is for percent. But a full turn isn't 100 degrees." },
+          "beats": [
+            {
+              "say": "A full turn is 360 degrees. The slice takes up 60 of those, so it's one sixth of the pizza.",
+              "when": {
+                "write": [["60°", "A full turn"], ["= 1", "one sixth"]],
+                "draw": "one sixth",
+                "draw2": "one sixth",
+                "draw3": "one sixth"
+              },
+              "write": { "math": "{60°}/{360°} = {1}/{6}", "id": "part" },
+              "draw": {
+                "into": "pie",
+                "alt": "The rest of the pizza is cut into 5 more slices of 60°. So there are 6 slices.",
+                "shapes": [
+                  { "line": [195, 180, 125.0, 58.8], "color": "muted", "dashed": true },
+                  { "line": [195, 180, 125.0, 301.2], "color": "muted", "dashed": true },
+                  { "line": [195, 180, 265, 301.2], "color": "muted", "dashed": true },
+                  { "label": "1 of 6 slices", "at": [505, 235], "size": 36, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "one",
+                "alt": "A small picture of the whole pizza, cut into 6 slices. One of them is filled.",
+                "shapes": [
+                  { "circle": [505, 123.0, 85] },
+                  { "line": [590, 123.0, 420, 123.0] },
+                  { "line": [547.5, 49.4, 462.5, 196.6] },
+                  { "line": [462.5, 49.4, 547.5, 196.6] },
+                  {
+                    "poly": [505, 123.0, 547.5, 49.4, 534.1, 43.1, 519.8, 39.3, 505, 38.0, 490.2, 39.3, 475.9, 43.1, 462.5, 49.4],
+                    "color": "red",
+                    "closed": true,
+                    "hatch": true
+                  },
+                  { "label": "1 of 6 slices", "at": [505, 243.0], "size": 36, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "row",
+                "alt": "5 more slices lie next to the first one, point down and point up by turns. 6 slices make the whole pizza.",
+                "shapes": [
+                  { "poly": [198.0, 187.9, 273, 58, 249.3, 46.9, 224.0, 40.2, 198.0, 37.9, 172.0, 40.2, 146.7, 46.9, 123, 58], "color": "red", "closed": true },
+                  {
+                    "poly": [273.0, 58, 198.0, 187.9, 221.7, 199.0, 247.0, 205.7, 273.0, 208, 299.0, 205.7, 324.3, 199.0, 348.0, 187.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [348.0, 187.9, 423.0, 58, 399.3, 46.9, 374.0, 40.2, 348.0, 37.9, 322.0, 40.2, 296.7, 46.9, 273, 58], "color": "red", "closed": true },
+                  {
+                    "poly": [423.0, 58, 348.0, 187.9, 371.7, 199.0, 397.0, 205.7, 423.0, 208, 449.0, 205.7, 474.3, 199.0, 498.0, 187.9],
+                    "color": "blue",
+                    "closed": true
+                  },
+                  { "poly": [498.0, 187.9, 573.0, 58, 549.3, 46.9, 524.0, 40.2, 498.0, 37.9, 472.0, 40.2, 446.7, 46.9, 423.0, 58], "color": "red", "closed": true }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The area",
+          "recap": "The whole pizza has the area π · 6² = 36π. One sixth of that is 6π, about 18.8 square inches.",
+          "pauseBefore": true,
+          "prompt": "How do we get the area of the slice?",
+          "choice": {
+            "right": "{1}/{6} of the whole area",
+            "wrong": "Use {1}/{6} of the radius",
+            "why": "The slice still goes from the middle all the way to the edge. So its radius is 6 inches, like before."
+          },
+          "beats": [
+            {
+              "say": "The whole pizza has the area pi times 6 squared. The slice gets one sixth of that.",
+              "when": {
+                "write": [["A", "The whole pizza"], ["= 1", "The slice gets"]]
+              },
+              "write": { "math": "A = {1}/{6} · π · 6²", "id": "a" }
+            },
+            {
+              "say": "6 squared is 36, and one sixth of 36 is 6. So the slice has an area of 6 pi.",
+              "when": {
+                "write": [["A", "So the slice"], ["6π", "6 pi"]],
+                "draw": "6 pi",
+                "draw2": "6 pi",
+                "draw3": "6 pi"
+              },
+              "write": { "answer": "A = 6π", "id": "ans" },
+              "draw": {
+                "into": "pie",
+                "alt": "The area of the slice is 6π.",
+                "shapes": [{"label": "6π", "at": [348.4, 93.8], "size": 38, "color": "green"}]
+              },
+              "draw2": {
+                "into": "one",
+                "alt": "The area of the slice is 6π.",
+                "shapes": [{"label": "6π", "at": [182, 183.0], "size": 46, "color": "green"}]
+              },
+              "draw3": {
+                "into": "row",
+                "alt": "Each slice has the area 6π.",
+                "shapes": [{"label": "6π", "at": [123.0, 166], "size": 38, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "That's about 18.8 square inches.",
+              "when": {
+                "write": "about 18.8"
+              },
+              "write": { "math": "6π ≈ 18.8", "id": "an" }
+            }
+          ]
+        },
+        {
+          "title": "The crust",
+          "recap": "All the way around is 2π · 6 = 12π. One sixth of that is 2π, about 6.3 inches.",
+          "pauseBefore": true,
+          "prompt": "Now the crust. What do we take one sixth of?",
+          "choice": {
+            "right": "The way around, 2π · 6",
+            "wrong": "The area again, π · 6²",
+            "why": "The area says how much pizza there is. But the crust is a length, and it runs along the edge."
+          },
+          "beats": [
+            {
+              "say": "All the way around is 2 pi times 6, and that's 12 pi. One sixth of it is 2 pi.",
+              "when": {
+                "write": [["L", "All the way"], ["= 2π", "is 2 pi."]],
+                "draw": "is 2 pi.",
+                "draw2": "is 2 pi.",
+                "draw3": "is 2 pi."
+              },
+              "write": { "math": "L = {1}/{6} · 2π · 6 = 2π", "id": "l" },
+              "draw": {
+                "into": "pie",
+                "alt": "The crust of the slice is 2π long.",
+                "shapes": [{"label": "2π", "at": [397.6, 63.0], "size": 40, "color": "blue"}]
+              },
+              "draw2": {
+                "into": "one",
+                "alt": "The crust of the slice is 2π long.",
+                "shapes": [{"label": "2π", "at": [190, 35.0], "size": 42, "color": "blue"}]
+              },
+              "draw3": {
+                "into": "row",
+                "alt": "The crust of each slice is 2π long.",
+                "shapes": [{"label": "2π", "at": [123.0, 236], "size": 40, "color": "blue"}]
+              }
+            },
+            {
+              "say": "So the crust is about 6.3 inches long. That's just a little longer than one of the straight sides.",
+              "when": {
+                "write": "about 6.3"
+              },
+              "write": { "math": "2π ≈ 6.3", "id": "ln" }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "6 slices of 6π make 36π, and the whole pizza is π · 6² = 36π.",
+          "pauseBefore": true,
+          "prompt": "How can we check the area of the slice?",
+          "choice": {
+            "right": "Add up all six slices",
+            "wrong": "Add the crust to the area",
+            "why": "The crust is in inches, and the area is in square inches. Those two can't be added."
+          },
+          "beats": [
+            {
+              "say": "Six slices of 6 pi make 36 pi. And the whole pizza, pi times 6 squared, is 36 pi as well. It fits.",
+              "when": {
+                "write": [["6 · 6π", "Six slices"], ["= 36π", "make 36 pi"], ["= π · 6²", "pi times 6"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "6 · 6π = 36π = π · 6²", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diameter",
+      "kind": "challenge",
+      "title": "A triangle in a circle",
+      "verify": { "cases": [{"a": 53.13010235415598, "b": 36.86989764584402, "AB": 10, "AC": 6, "BC": 8, "AM": 5, "BM": 5, "CM": 5, "x": 8}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Here's a triangle in a circle. The side AB goes right through M, the middle of the circle, and it's 10 long.",
+              "when": {
+                "write": [["AB", "The side AB"], ["= 10", "it's 10 long"]],
+                "draw": [[0, "a circle"], [1, "The side AB"], [4, "it's 10 long"], [7, "10 long"]],
+                "draw2": [[0, "a circle"], [1, "The side AB"], [4, "it's 10 long"], [7, "10 long"]],
+                "draw3": [[0, "a circle"], [1, "The side AB"], [4, "it's 10 long"], [7, "10 long"]]
+              },
+              "write": { "math": "AB = 10", "id": "p" },
+              "draw": {
+                "id": "up",
+                "size": [644, 345],
+                "alt": "A circle with the triangle ABC. AB goes through the middle M and is 10 long. C is on the circle, above AB. AC is 6 long and BC is x.",
+                "shapes": [
+                  { "circle": [190, 186.6, 135], "color": "blue" },
+                  { "line": [55, 186.6, 325, 186.6] },
+                  { "label": "A", "at": [29, 186.6], "size": 36 },
+                  { "label": "B", "at": [351, 186.6], "size": 36 },
+                  { "label": "10", "at": [119.8, 212.6], "size": 36 },
+                  { "circle": [190, 186.6, 8], "color": "blue" },
+                  { "circle": [190, 186.6, 4], "color": "blue" },
+                  { "line": [55, 186.6, 152.2, 57.0] },
+                  { "line": [152.2, 57.0, 325, 186.6] },
+                  { "label": "C", "at": [144.9, 32.0], "size": 36 },
+                  { "label": "6", "at": [91.6, 112.8], "size": 34 },
+                  { "label": "x", "at": [254.2, 101.0], "size": 40, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "tilt",
+                "size": [640, 340],
+                "alt": "A circle with a slanted line AB through its middle. AB is 10 long. C is on the circle, AC is 6 long and BC is x.",
+                "shapes": [
+                  { "circle": [320, 170, 135], "color": "blue" },
+                  { "line": [430.6, 247.4, 209.4, 92.6] },
+                  { "label": "A", "at": [451.9, 262.3], "size": 36 },
+                  { "label": "B", "at": [188.1, 77.7], "size": 36 },
+                  { "label": "10", "at": [362.6, 231.6], "size": 36 },
+                  { "circle": [320, 170, 8], "color": "blue" },
+                  { "circle": [320, 170, 4], "color": "blue" },
+                  { "line": [430.6, 247.4, 425.3, 85.5] },
+                  { "line": [425.3, 85.5, 209.4, 92.6] },
+                  { "label": "C", "at": [445.6, 69.2], "size": 36 },
+                  { "label": "6", "at": [442.9, 166.0], "size": 34 },
+                  { "label": "x", "at": [316.5, 63.1], "size": 40, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "arch",
+                "size": [640, 345],
+                "alt": "A window in the shape of a half circle. The bottom AB is 10 long. Two bars go from A and B to the point C on the arch. AC is 6 long and BC is x.",
+                "shapes": [
+                  { "arc": [320, 285, 235, 0, 180], "color": "blue" },
+                  { "line": [85, 285, 555, 285] },
+                  { "label": "A", "at": [59, 285], "size": 36 },
+                  { "label": "B", "at": [581, 285], "size": 36 },
+                  { "label": "10", "at": [197.8, 311], "size": 36 },
+                  { "circle": [320, 285, 8], "color": "blue" },
+                  { "circle": [320, 285, 4], "color": "blue" },
+                  { "line": [85, 285, 254.2, 59.4] },
+                  { "line": [254.2, 59.4, 555, 285] },
+                  { "label": "C", "at": [246.9, 34.4], "size": 36 },
+                  { "label": "6", "at": [150.4, 157.8], "size": 34 },
+                  { "label": "x", "at": [420.2, 151.4], "size": 40, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "C is on the circle too, and the side AC is 6. How long is the side BC? We call it x.",
+              "when": {
+                "write": [["AC = 6", "AC is 6"], ["BC", "the side BC"], ["= x", "We call it x"]]
+              },
+              "write": { "math": "AC = 6, BC = x", "id": "p2" },
+              "doodle": [{"note": "p2", "text": "is this enough?"}, {"note": "p2", "text": "looks tricky!"}, {"note": "p2", "text": "only one side?"}]
+            }
+          ]
+        },
+        {
+          "title": "A helper line",
+          "recap": "MA, MB and MC are all radii, so each one is 5.",
+          "pauseBefore": true,
+          "prompt": "Draw a line from the middle M to C. How long is it?",
+          "choice": {
+            "right": "5, half of AB",
+            "wrong": "6, the same as AC",
+            "why": "AC is a side of the triangle. But this line goes from the middle to the circle, so it's a radius."
+          },
+          "beats": [
+            {
+              "say": "From the middle M, the lines to C, to A and to B are all radii. Each one is half of 10, so 5.",
+              "when": {
+                "write": [["AM", "From the middle"], ["= 5", "so 5."]],
+                "draw": [[0, "the lines to C"]],
+                "draw2": [[0, "the lines to C"]],
+                "draw3": [[0, "the lines to C"]]
+              },
+              "write": { "math": "AM = BM = CM = 5", "id": "m" },
+              "draw": {
+                "into": "up",
+                "alt": "A dashed line goes from the middle M to C.",
+                "shapes": [{"line": [190, 186.6, 152.2, 57.0], "color": "blue", "dashed": true}, {"label": "M", "at": [190, 213.6], "size": 32, "color": "blue"}]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "A dashed line goes from the middle M to C.",
+                "shapes": [{"line": [320, 170, 425.3, 85.5], "color": "blue", "dashed": true}, {"label": "M", "at": [304.5, 192.1], "size": 32, "color": "blue"}]
+              },
+              "draw3": {
+                "into": "arch",
+                "alt": "A dashed line goes from the middle M to C.",
+                "shapes": [{"line": [320, 285, 254.2, 59.4], "color": "blue", "dashed": true}, {"label": "M", "at": [320, 312], "size": 32, "color": "blue"}]
+              }
+            },
+            {
+              "say": "That makes two triangles, each with two equal sides. Equal sides come with equal angles. So one triangle has the angle a twice, and the other one has the angle b twice.",
+              "when": {
+                "write": [["equal sides", "Equal sides"], ["equal angles", "equal angles"]],
+                "draw": [[0, "the angle a"], [4, "the angle b"]],
+                "draw2": [[0, "the angle a"], [4, "the angle b"]],
+                "draw3": [[0, "the angle a"], [4, "the angle b"]]
+              },
+              "write": { "text": "equal sides, equal angles", "id": "iso" },
+              "draw": {
+                "into": "up",
+                "alt": "The angle at A and its neighbor at C are both a. The angle at B and its neighbor at C are both b.",
+                "shapes": [
+                  { "arc": [55, 186.6, 28, 0, 53.1], "color": "red" },
+                  { "label": "a", "at": [99.7, 164.2], "size": 32, "color": "red" },
+                  { "arc": [152.2, 57.0, 28, 233.1, 286.3], "color": "red" },
+                  { "label": "a", "at": [143.3, 106.2], "size": 32, "color": "red" },
+                  { "arc": [325, 186.6, 42, 143.1, 180], "color": "green" },
+                  { "label": "b", "at": [256.7, 163.8], "size": 32, "color": "green" },
+                  { "arc": [152.2, 57.0, 36, 286.3, 323.1], "color": "green" },
+                  { "label": "b", "at": [187.5, 108.0], "size": 32, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "The angle at A and its neighbor at C are both a. The angle at B and its neighbor at C are both b.",
+                "shapes": [
+                  { "arc": [430.6, 247.4, 28, 91.9, 145], "color": "red" },
+                  { "label": "a", "at": [406.8, 203.5], "size": 32, "color": "red" },
+                  { "arc": [425.3, 85.5, 28, 218.7, 271.9], "color": "red" },
+                  { "label": "a", "at": [404.4, 130.9], "size": 32, "color": "red" },
+                  { "arc": [209.4, 92.6, 42, 325, 361.9], "color": "green" },
+                  { "label": "b", "at": [278.4, 113.1], "size": 32, "color": "green" },
+                  { "arc": [425.3, 85.5, 36, 181.9, 218.7], "color": "green" },
+                  { "label": "b", "at": [367.2, 107.0], "size": 32, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "arch",
+                "alt": "The angle at A and its neighbor at C are both a. The angle at B and its neighbor at C are both b.",
+                "shapes": [
+                  { "arc": [85, 285, 36, 0, 53.1], "color": "red" },
+                  { "label": "a", "at": [142.2, 256.4], "size": 36, "color": "red" },
+                  { "arc": [254.2, 59.4, 36, 233.1, 286.3], "color": "red" },
+                  { "label": "a", "at": [242.8, 122.4], "size": 36, "color": "red" },
+                  { "arc": [555, 285, 50, 143.1, 180], "color": "green" },
+                  { "label": "b", "at": [473.4, 257.8], "size": 36, "color": "green" },
+                  { "arc": [254.2, 59.4, 44, 286.3, 323.1], "color": "green" },
+                  { "label": "b", "at": [297.5, 121.9], "size": 36, "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The angle at C",
+          "recap": "a + a + b + b = 180°, so a + b = 90°. The angle at C is a right angle.",
+          "pauseBefore": true,
+          "prompt": "The angles of a triangle add up to 180 degrees. So how big is angle a plus angle b?",
+          "choice": { "right": "90°", "wrong": "180°", "why": "That would be all the angles together. But angle a is there twice, and so is angle b." },
+          "beats": [
+            {
+              "say": "In the big triangle we have the angle a twice, and the angle b twice. All together, that's 180 degrees.",
+              "when": {
+                "write": [["a + a", "the angle a"], ["+ b + b", "the angle b"], ["= 180°", "that's 180"]],
+                "draw": "All together"
+              },
+              "write": { "math": "a + a + b + b = 180°", "id": "sum" },
+              "draw": {
+                "into": "up",
+                "alt": "Next to the circle, the angles a, b, a and b fill a half turn, 180°. One a and one b together fill a quarter turn.",
+                "shapes": [
+                  { "line": [390, 229.6, 630, 229.6] },
+                  { "arc": [510, 229.6, 45, 0, 53.1], "color": "red" },
+                  { "label": "a", "at": [574.4, 197.4], "size": 32, "color": "red" },
+                  { "line": [510, 229.6, 576, 141.6] },
+                  { "arc": [510, 229.6, 45, 53.1, 90], "color": "green" },
+                  { "label": "b", "at": [532.8, 161.3], "size": 32, "color": "green" },
+                  { "line": [510, 229.6, 510, 119.6], "color": "blue" },
+                  { "arc": [510, 229.6, 45, 90, 143.1], "color": "red" },
+                  { "label": "a", "at": [477.8, 165.2], "size": 32, "color": "red" },
+                  { "line": [510, 229.6, 422, 163.6] },
+                  { "arc": [510, 229.6, 45, 143.1, 180], "color": "green" },
+                  { "label": "b", "at": [441.7, 206.8], "size": 32, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "So angle a plus angle b is half of that, 90 degrees. And together they're the whole angle at C.",
+              "when": {
+                "write": [["a + b", "angle a plus"], ["= 90°", "90 degrees"]],
+                "draw": "90 degrees",
+                "draw2": [[0, "90 degrees"], [1, "the whole angle"]],
+                "draw3": "90 degrees"
+              },
+              "write": { "math": "a + b = 90°", "id": "r" },
+              "draw": {
+                "into": "up",
+                "alt": "Half of 180° is 90°.",
+                "shapes": [{"label": "a + b = 90°", "at": [510, 269.6], "size": 36}]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "Another point on the circle, on the other side of AB. The angle there is 90° too.",
+                "shapes": [
+                  { "line": [430.6, 247.4, 285.1, 300.4], "color": "muted", "dashed": true },
+                  { "line": [209.4, 92.6, 285.1, 300.4], "color": "muted", "dashed": true },
+                  { "poly": [303.9, 293.6, 297.0, 274.8, 278.2, 281.6], "color": "muted" }
+                ]
+              },
+              "draw3": {
+                "into": "arch",
+                "alt": "The whole angle at C is 90°.",
+                "shapes": [{"label": "90° at C", "at": [110, 45], "size": 36, "color": "red"}]
+              },
+              "doodle": [{"note": "r", "text": "true for every C!"}, {"note": "r", "text": "any C works"}, {"note": "r", "text": "a right angle!"}]
+            }
+          ]
+        },
+        {
+          "title": "Pythagoras",
+          "recap": "C has the right angle, so AB is the longest side: 6² + x² = 10².",
+          "pauseBefore": true,
+          "prompt": "Now we can use the Pythagorean theorem. How do we write it here?",
+          "choice": {
+            "right": "6² + x² = 10²",
+            "wrong": "6² + 10² = x²",
+            "why": "That makes x the longest side. But x touches the right angle, so it's one of the two shorter sides."
+          },
+          "beats": [
+            {
+              "say": "The right angle is at C. So the side AB is the longest one, and we get 6 squared plus x squared equals 10 squared.",
+              "when": {
+                "write": [["6²", "6 squared"], ["+ x²", "x squared"], ["= 10²", "10 squared"]]
+              },
+              "write": { "math": "6² + x² = 10²", "id": "py" }
+            },
+            {
+              "say": "That's 36 plus x squared equals 100. We subtract 36, and x squared is 64.",
+              "when": {
+                "write": [["x²", "That's 36"], ["= 100", "equals 100"], ["− 36", "We subtract"], ["= 64", "is 64"]]
+              },
+              "write": { "math": "x² = 100 − 36 = 64", "id": "sq" }
+            }
+          ]
+        },
+        {
+          "title": "The answer",
+          "recap": "8 · 8 = 64, so x = 8.",
+          "pauseBefore": true,
+          "prompt": "If x squared is 64, what is x?",
+          "choice": { "right": "8", "wrong": "32", "why": "That's half of 64. We need the number that gives 64 when it's multiplied by itself." },
+          "beats": [
+            {
+              "say": "8 times 8 is 64. So x is 8, and that's the length of the side BC.",
+              "when": {
+                "write": [["x", "So x"], ["= 8", "is 8,"]],
+                "draw": "is 8,",
+                "draw2": "is 8,",
+                "draw3": "is 8,"
+              },
+              "write": { "answer": "x = 8", "id": "ans" },
+              "draw": {
+                "into": "up",
+                "alt": "BC is 8 long.",
+                "shapes": [{"label": "BC = 8", "at": [395, 66.6], "size": 38, "color": "green"}]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "BC is 8 long.",
+                "shapes": [{"label": "BC = 8", "at": [535, 60], "size": 38, "color": "green"}]
+              },
+              "draw3": {
+                "into": "arch",
+                "alt": "BC is 8 long.",
+                "shapes": [{"label": "BC = 8", "at": [535, 62], "size": 38, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "6² + 8² = 36 + 64 = 100, and 10² = 100 too.",
+          "pauseBefore": true,
+          "prompt": "Which check shows that 8 is right?",
+          "choice": {
+            "right": "6² + 8² = 10²",
+            "wrong": "6 + 8 = 10",
+            "why": "6 plus 8 is 14, so that isn't even true. Going around a corner is always longer than going straight."
+          },
+          "beats": [
+            {
+              "say": "6 squared plus 8 squared is 36 plus 64. That's 100, and 10 squared is 100 as well. It fits.",
+              "when": {
+                "write": [["6² + 8²", "6 squared plus"], ["= 100", "That's 100"], ["= 10²", "10 squared is"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "6² + 8² = 100 = 10²", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

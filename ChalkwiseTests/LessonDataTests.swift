@@ -23,7 +23,7 @@ struct LessonDataTests {
         // Teardown: nothing to clean up
     }
 
-    @Test("Algebra and Algebra 2 are available; every other class is coming soon")
+    @Test("Algebra, Algebra 2 and Geometry are available; every other class is coming soon")
     func availableCourses() throws {
         // Setup
         let library = try Fixtures.library()
@@ -32,7 +32,7 @@ struct LessonDataTests {
         let available = library.curriculum.courses.filter(\.isAvailable).map(\.id)
 
         // Test
-        #expect(available == ["algebra", "algebra-2"])
+        #expect(available == ["algebra", "algebra-2", "geometry"])
 
         // Teardown: nothing to clean up
     }
@@ -68,6 +68,23 @@ struct LessonDataTests {
         #expect(built.map(\.id) == ["functions", "quadratic-formula", "complex-numbers", "exponents", "logarithms"])
         #expect(built.compactMap { library.lesson(for: $0) }.count == built.count)
         #expect(built.count == course.concepts.count, "nothing in Algebra 2 is coming soon")
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("Every Geometry concept has a lesson")
+    func geometryLessonsExist() throws {
+        // Setup
+        let library = try Fixtures.library()
+        let course = try #require(library.curriculum.course(id: "geometry"))
+
+        // Execute
+        let built = course.concepts.filter(\.isAvailable)
+
+        // Test
+        #expect(built.map(\.id) == ["angles", "congruent-triangles", "similar-triangles", "pythagorean-theorem", "circles"])
+        #expect(built.compactMap { library.lesson(for: $0) }.count == built.count)
+        #expect(built.count == course.concepts.count, "nothing in Geometry is coming soon")
 
         // Teardown: nothing to clean up
     }
@@ -206,12 +223,14 @@ struct LessonDataTests {
         // Teardown: nothing to clean up
     }
 
-    @Test("Exponents, logs and cube roots are spoken in words", arguments: [
+    @Test("Exponents, logs, cube roots and geometry are spoken in words", arguments: [
         ("log₂ 32 = 5", "log base 2 of 32 equals 5"), ("log₃(x − 6)", "log base 3 of x minus 6"),
         ("{log 50}/{log 2}", "log of 50 over log of 2"), ("the log of 50", "the log of 50"),
         ("2⁻³", "2 to the power of negative 3"), ("x² · x⁵", "x squared times x to the power of 5"),
         ("∛27 = 3", "the cube root of 27 equals 3"), ("xᵐ⁺ⁿ", "x to the power of m plus n"),
         ("27²ᐟ³", "27 to the power of 2 over 3"),
+        ("∠A = 60°", "angle A equals 60 degrees"), ("2πr", "2 pi r"), ("πr² = 25π", "pi r squared equals 25 pi"),
+        ("△ABC ≅ △DEF", "triangle A B C is congruent to triangle D E F"), ("AB ∥ CD", "A B is parallel to C D"), ("10π ≈ 31.4", "10 pi is about 31.4"),
     ])
     func smallCharacterPronunciation(line: String, words: String) {
         // Setup: arguments above

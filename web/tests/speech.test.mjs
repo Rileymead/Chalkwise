@@ -17,7 +17,8 @@ test('maths is turned into words', () => {
     '√8 = 2√2': 'the square root of 8 equals 2 times the square root of 2', 'f(g(2)) = f(5)': 'f of g of 2 equals f of 5', 'x + 3 = ±2': 'x plus 3 equals plus or minus 2',
     '2⁻³': '2 to the power of negative 3', 'x² · x⁵': 'x squared times x to the power of 5', 'xᵐ⁺ⁿ': 'x to the power of m plus n', '27²ᐟ³': '27 to the power of 2 over 3',
     '∛27 = 3': 'the cube root of 27 equals 3', 'log₂ 32 = 5': 'log base 2 of 32 equals 5', 'log₃(x − 6)': 'log base 3 of x minus 6',
-    '{log 50}/{log 2}': 'log of 50 over log of 2', 'the log of 50': 'the log of 50', '(3i)²': '(3 i) squared'};
+    '{log 50}/{log 2}': 'log of 50 over log of 2', 'the log of 50': 'the log of 50', '(3i)²': '(3 i) squared',
+    '∠A = 60°': 'angle A equals 60 degrees', '2πr': '2 pi r', 'πr² = 25π': 'pi r squared equals 25 pi', '△ABC ≅ △DEF': 'triangle A B C is congruent to triangle D E F', 'AB ∥ CD': 'A B is parallel to C D', '10π ≈ 31.4': '10 pi is about 31.4'};
 
   for (const [text, words] of Object.entries(cases)) {
     // Execute
@@ -32,7 +33,7 @@ test('maths is turned into words', () => {
 
 test('no line has a symbol a voice could skip', () => {
   // Setup
-  const symbols = /[−+=<>≤≥$×÷·²³^/{}√∛±()⁰¹⁴-⁹⁻⁺ᐟⁿᵐˣʸᵗ₀-₉ₐ]/;
+  const symbols = /[−+=<>≤≥$×÷·²³^/{}√∛±°π∠△≈≅∥⊥()⁰¹⁴-⁹⁻⁺ᐟⁿᵐˣʸᵗ₀-₉ₐ]/;
 
   // Execute
   const lines = Speech.lines(lessons);

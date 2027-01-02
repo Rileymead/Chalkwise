@@ -7,10 +7,11 @@ major step to ask *"What do you think comes next?"*.
 Built for the 2027 Swift Student Challenge: SwiftUI, Apple frameworks only,
 fully offline, English.
 
-**Status:** prototype. Two classes are complete. Algebra: linear equations, slope,
+**Status:** prototype. Three classes are complete. Algebra: linear equations, slope,
 factoring quadratics, inequalities and systems of equations. Algebra 2: functions, the
-quadratic formula, complex numbers, exponents and roots, and logarithms. Each topic has
-a basic problem, the rule, and two harder problems. The other seven classes show as
+quadratic formula, complex numbers, exponents and roots, and logarithms. Geometry: angles,
+congruent triangles, similar triangles, the Pythagorean theorem and circles. Each topic has
+a basic problem, the rule, and two harder problems. The other six classes show as
 "Coming soon".
 
 ## Try it
@@ -106,6 +107,10 @@ Exponents and log bases are small characters: `2⁻³`, `xᵐ⁺ⁿ`, `27²ᐟ³
 
 If the solutions are complex numbers, list them in `verify`: `"solutions": ["3i", "−3i"]`.
 The tests then put each one in for x.
+
+Geometry has `°`, `π`, `∠`, `△`, `≅`, `∥`, `⊥` and `≈` (right if the number after it is rounded
+correctly). Capital letters in a row are one name, so a side or an angle can have a value in
+`verify`: `"cases": [{ "AB": 5, "∠A": 60 }]`. Statements like `AB ∥ CD` go into a `text` item.
 
 A lesson with functions says in `verify` what they do, so the tests can work out lines
 like `f(4) = 11`: `"verify": { "cases": [{ "x": 4 }], "functions": { "f": "2x + 3" } }`.

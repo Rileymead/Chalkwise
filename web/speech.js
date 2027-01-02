@@ -47,7 +47,9 @@ var Speech = (() => {
     s = s.replace(/[⁰¹²³⁴-⁹⁻⁺ᐟⁿᵐˣʸᵗ]+/g, up => up === '²' || up === '³' ? up : ' to the power of ' + small(up));
     // f(3) is "f of 3". From the inside out, so f(g(2)) becomes "f of g of 2".
     for (let old = ''; old !== s;) s = (old = s).replace(/\b([fg])\(([^()]*)\)/g, '$1 of $2');
-    for (const [a, b] of [[' ± ',' plus or minus '],['±','plus or minus '],['²',' squared'],['³',' cubed'],[' + ',' plus '],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' < ',' is less than '],[' > ',' is greater than '],[' ≤ ',' is less than or equal to '],[' ≥ ',' is greater than or equal to '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
+    // Geometry: "∠A = 60°" is "angle A equals 60 degrees", and the side AB is read letter by letter.
+    s = s.replace(/\b[A-Z]{2,4}\b/g, name => [...name].join(' ')).replace(/(\d)π/g, '$1 π').replace(/π(?=[a-z])/g, 'π ');
+    for (const [a, b] of [['°',' degrees'],['π','pi'],['∠','angle '],['△','triangle '],[' ≅ ',' is congruent to '],[' ∥ ',' is parallel to '],[' ⊥ ',' is perpendicular to '],[' ≈ ',' is about '],[' ± ',' plus or minus '],['±','plus or minus '],['²',' squared'],['³',' cubed'],[' + ',' plus '],[' − ',' minus '],['−','negative '],[' = ',' equals '],[' < ',' is less than '],[' > ',' is greater than '],[' ≤ ',' is less than or equal to '],[' ≥ ',' is greater than or equal to '],[' · ',' times '],[' × ',' times '],['₁',' 1'],['₂',' 2']]) s = s.split(a).join(b);
     return s.replace(/(\d)ac\b/g, '$1 a c').replace(/(\d)([a-z])(?![a-z])/g, '$1 $2').replace(/ {2,}/g, ' ').trim();
   }
 

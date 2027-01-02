@@ -15,8 +15,9 @@ const args = process.argv.slice(2), partAt = args.indexOf('--part');
 const [PART, PARTS] = partAt < 0 ? [1, 1] : args.splice(partAt, 2)[1].split('/').map(Number);
 const SHOTS = args[0], AT_ONCE = 2;   // pages open at the same time in this run
 if (SHOTS) mkdirSync(SHOTS, {recursive: true});
-const ALGEBRA = ['linear-equations', 'slope', 'factoring-quadratics', 'inequalities', 'systems'], ALGEBRA_2 = ['functions', 'quadratic-formula', 'complex-numbers', 'exponents', 'logarithms'];
-const LESSONS = [...ALGEBRA, ...ALGEBRA_2];
+const ALGEBRA = ['linear-equations', 'slope', 'factoring-quadratics', 'inequalities', 'systems'], ALGEBRA_2 = ['functions', 'quadratic-formula', 'complex-numbers', 'exponents', 'logarithms'],
+  GEOMETRY = ['angles', 'congruent-triangles', 'similar-triangles', 'pythagorean-theorem', 'circles'];
+const LESSONS = [...ALGEBRA, ...ALGEBRA_2, ...GEOMETRY];
 const WIDE = {width: 1440, height: 900}, TALL = {width: 1024, height: 1366};
 let failed = 0;
 
@@ -738,24 +739,27 @@ check('every Algebra topic can be opened, and none is coming soon', async () => 
   }
 });
 
-check('Algebra 2 opens from the start page, and none of its topics is coming soon', async () => {
+for (const {id, title, topics: expected, open: topic} of [
+  {id: 'algebra-2', title: 'Algebra 2', topics: ALGEBRA_2, open: 'quadratic-formula'},
+  {id: 'geometry', title: 'Geometry', topics: GEOMETRY, open: 'similar-triangles'},
+]) check(`${title} opens from the start page, and none of its topics is coming soon`, async () => {
   for (const viewport of [WIDE, {width: 390, height: 844}]) {
     // Setup
     const page = await open(browser, {viewport});
 
     // Execute
-    await page.click('#surface a[href="#algebra-2"]');
-    await page.waitForSelector('#surface a[href="#functions"]');
+    await page.click(`#surface a[href="#${id}"]`);
+    await page.waitForSelector(`#surface a[href="#${expected[0]}"]`);
     const topics = await page.$$eval('#surface a[href^="#"]', all => all.map(a => a.getAttribute('href').slice(1)));
     const coming = await page.evaluate(() => (document.querySelector('#surface').innerHTML.match(/, coming soon/g) || []).length);
-    await page.click('#surface a[href="#quadratic-formula"]');
+    await page.click(`#surface a[href="#${topic}"]`);
     await page.waitForSelector('#go');
     const back = await page.textContent('#backT');
 
     // Test
-    assert.deepEqual(topics, ALGEBRA_2);
+    assert.deepEqual(topics, expected);
     assert.equal(coming, 0);
-    assert.equal(back, 'Algebra 2');
+    assert.equal(back, title);
     assert.deepEqual(page.errors, []);
 
     // Teardown

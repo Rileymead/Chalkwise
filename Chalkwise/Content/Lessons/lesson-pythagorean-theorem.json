@@ -1,0 +1,941 @@
+{
+  "id": "pythagorean-theorem",
+  "title": "The Pythagorean theorem",
+  "summary": "Find a missing side in a right triangle.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Find the long side",
+      "verify": { "cases": [{"x": 10}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Here's a right triangle. Its two short sides are 6 and 8.",
+              "when": {
+                "write": [["A right triangle", "right triangle"], ["with sides 6", "are 6"], ["and 8", "and 8"]],
+                "draw": [[0, "Here's"], [2, "are 6"], [3, "and 8"]],
+                "draw2": [[0, "Here's"], [2, "are 6"], [3, "and 8"]],
+                "draw3": [[0, "Here's"], [12, "are 6"], [13, "and 8"]]
+              },
+              "write": { "text": "A right triangle with sides 6 and 8", "id": "p" },
+              "draw": {
+                "id": "t1",
+                "size": [640, 337],
+                "alt": "A right triangle. The sides at the right angle are 6 and 8.",
+                "shapes": [
+                  { "poly": [130, 275, 458, 275, 130, 29], "closed": true },
+                  { "poly": [154, 275, 154, 251, 130, 251], "color": "red" },
+                  { "label": "6", "at": [100, 152], "size": 36 },
+                  { "label": "8", "at": [294, 305], "size": 36 }
+                ]
+              },
+              "draw2": {
+                "id": "t2",
+                "size": [640, 340],
+                "alt": "A right triangle that lies on its long side, with the right angle at the top. The sides at the right angle are 6 and 8.",
+                "shapes": [
+                  { "poly": [392.8, 24, 60, 273.6, 580, 273.6], "closed": true },
+                  { "poly": [373.6, 38.4, 388.0, 57.6, 407.2, 43.2], "color": "red" },
+                  { "label": "6", "at": [510.4, 130.8], "size": 36 },
+                  { "label": "8", "at": [208.4, 124.8], "size": 36 }
+                ]
+              },
+              "draw3": {
+                "id": "t3",
+                "size": [640, 330],
+                "alt": "A garden, 8 long and 6 wide, with a straight path from corner to corner. The path and two edges make a right triangle.",
+                "shapes": [
+                  { "rect": [150, 62.0, 328, 246] },
+                  { "circle": [214, 108.0, 6], "color": "red" },
+                  { "circle": [200.5, 115.8, 6], "color": "red" },
+                  { "circle": [200.6, 100.2, 6], "color": "red" },
+                  { "circle": [299, 113.0, 6], "color": "red" },
+                  { "circle": [285.5, 120.8, 6], "color": "red" },
+                  { "circle": [285.6, 105.2, 6], "color": "red" },
+                  { "circle": [209, 183.0, 6], "color": "red" },
+                  { "circle": [195.5, 190.8, 6], "color": "red" },
+                  { "circle": [195.6, 175.2, 6], "color": "red" },
+                  { "line": [150, 308.0, 478, 62.0], "color": "blue" },
+                  { "poly": [174, 62.0, 174, 86.0, 150, 86.0], "color": "red" },
+                  { "label": "6", "at": [120, 185.0], "size": 36 },
+                  { "label": "8", "at": [314, 32.0], "size": 36 }
+                ]
+              }
+            },
+            {
+              "say": "How long is the long side? Let's call it x.",
+              "when": {
+                "write": [["How long", "How long"], ["the long side", "the long side"], ["x", "call it x"]],
+                "draw": "call it x",
+                "draw2": "call it x",
+                "draw3": "call it x"
+              },
+              "write": { "text": "How long is the long side x?", "id": "p2" },
+              "draw": {
+                "into": "t1",
+                "alt": "The long side is called x.",
+                "shapes": [{"label": "x", "at": [314.4, 124.8], "size": 40, "color": "blue"}]
+              },
+              "draw2": {
+                "into": "t2",
+                "alt": "The long side is called x.",
+                "shapes": [{"label": "x", "at": [320, 305.6], "size": 40, "color": "blue"}]
+              },
+              "draw3": {
+                "into": "t3",
+                "alt": "The path is called x.",
+                "shapes": [{"label": "x", "at": [334.4, 212.2], "size": 40, "color": "blue"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Square the sides",
+          "recap": "In a right triangle, the squares of the two short sides add up to the square of the long side.",
+          "pauseBefore": true,
+          "prompt": "How do the three sides belong together?",
+          "choice": { "right": "6² + 8² = x²", "wrong": "6 + 8 = x", "why": "6 plus 8 is the way around the corner. Going straight is always shorter than that." },
+          "beats": [
+            {
+              "say": "In a right triangle, it's the squares that add up. So 6 squared plus 8 squared equals x squared.",
+              "when": {
+                "write": [["6²", "So 6 squared"], ["+ 8²", "plus 8"], ["= x²", "equals x"]]
+              },
+              "write": { "math": "6² + 8² = x²", "id": "eq" },
+              "doodle": [{"note": "eq", "text": "squares, not sides"}, {"note": "eq", "text": "only if there's 90°"}, {"note": "eq", "text": "short, short, long"}]
+            }
+          ]
+        },
+        {
+          "title": "Work out the squares",
+          "recap": "6 · 6 = 36 and 8 · 8 = 64. Together that is 100, so x² = 100.",
+          "pauseBefore": true,
+          "prompt": "What are 6 squared and 8 squared?",
+          "choice": { "right": "36 and 64", "wrong": "12 and 16", "why": "That's 6 times 2 and 8 times 2. Squared means a number times itself." },
+          "beats": [
+            {
+              "say": "6 times 6 is 36, and 8 times 8 is 64.",
+              "when": {
+                "write": [["36", "is 36"], ["+ 64", "is 64"]]
+              },
+              "write": { "math": "36 + 64 = x²", "id": "sq" }
+            },
+            {
+              "say": "Together that's 100. So x squared is 100.",
+              "when": {
+                "write": [["x²", "So x squared"], ["= 100", "is 100"]]
+              },
+              "write": { "math": "x² = 100", "id": "h" }
+            }
+          ]
+        },
+        {
+          "title": "Undo the square",
+          "recap": "The square root undoes the square: √100 = 10, so x = 10.",
+          "pauseBefore": true,
+          "prompt": "x squared is 100. How do we find x?",
+          "choice": {
+            "right": "Take the square root",
+            "wrong": "Take half of 100",
+            "why": "Half of 100 is 50, but 50 times 50 is 2500. We need a number that gives 100 when it's multiplied by itself."
+          },
+          "beats": [
+            {
+              "say": "We take the square root. 10 times 10 is 100, so x is 10.",
+              "when": {
+                "write": [["x", "so x"], ["= 10", "is 10."]],
+                "draw": "is 10.",
+                "draw2": "is 10.",
+                "draw3": "is 10."
+              },
+              "write": { "answer": "x = 10", "id": "ans" },
+              "draw": {
+                "into": "t1",
+                "alt": "The long side is 10.",
+                "shapes": [{"label": "= 10", "at": [370.4, 124.8], "size": 40, "color": "green"}]
+              },
+              "draw2": {
+                "into": "t2",
+                "alt": "The long side is 10.",
+                "shapes": [{"label": "= 10", "at": [376, 305.6], "size": 40, "color": "green"}]
+              },
+              "draw3": {
+                "into": "t3",
+                "alt": "The path is 10 long.",
+                "shapes": [{"label": "= 10", "at": [390.4, 212.2], "size": 40, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "10 is longer than 8 and shorter than 6 + 8 = 14. And 6² + 8² = 100 = 10².",
+          "pauseBefore": true,
+          "prompt": "Does 10 make sense for the long side?",
+          "choice": { "right": "Yes, between 8 and 14", "wrong": "No, it should be 14", "why": "14 is the way along both short sides. The long side is a shortcut." },
+          "beats": [
+            {
+              "say": "10 is longer than each short side, but shorter than both together. That makes sense."
+            },
+            {
+              "say": "And 6 squared plus 8 squared is 100, which is 10 squared. It fits.",
+              "when": {
+                "write": [["6²", "6 squared"], ["+ 8²", "plus 8"], ["= 100", "is 100"], ["= 10²", "which is 10"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "6² + 8² = 100 = 10²", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: a² + b² = c²",
+      "verify": { "cases": [{"a": 3, "b": 4, "c": 5}, {"a": 5, "b": 12, "c": 13}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "In a right triangle, a² + b² = c². The sides a and b meet at the right angle, and c is the long side across from it.",
+          "beats": [
+            {
+              "say": "In every right triangle, a squared plus b squared equals c squared.",
+              "when": {
+                "write": [["a²", "a squared"], ["+ b²", "plus b"], ["= c²", "equals c"]],
+                "draw": [[0, "In every"], [2, "a squared"], [3, "plus b"], [4, "equals c"]],
+                "draw2": [[0, "In every"], [2, "a squared"], [4, "plus b"], [6, "equals c"]],
+                "draw3": [[0, "In every"], [2, "a squared"], [3, "plus b"], [4, "equals c"]]
+              },
+              "write": { "rule": "a² + b² = c²", "id": "r" },
+              "draw": {
+                "id": "big",
+                "size": [640, 357],
+                "alt": "A right triangle. The sides a and b meet at the right angle, and c is the long side.",
+                "shapes": [
+                  { "poly": [197, 301.0, 337, 301.0, 197, 196.0], "closed": true },
+                  { "poly": [221, 301.0, 221, 277.0, 197, 277.0], "color": "red" },
+                  { "label": "a", "at": [175, 248.5], "size": 36 },
+                  { "label": "b", "at": [267, 325.0], "size": 36 },
+                  { "label": "c", "at": [282, 228.5], "size": 36, "color": "blue" }
+                ]
+              },
+              "draw2": {
+                "id": "three",
+                "size": [640, 340],
+                "alt": "A right triangle with a square on each of its sides: a², b² and c².",
+                "shapes": [
+                  { "poly": [246, 210, 354, 210, 246, 129], "closed": true },
+                  { "poly": [263, 210, 263, 193, 246, 193], "color": "red" },
+                  { "poly": [246, 210, 165, 210, 165, 129, 246, 129], "color": "red" },
+                  { "label": "a²", "at": [84, 169.5], "size": 38, "color": "red" },
+                  { "poly": [246, 210, 246, 318, 354, 318, 354, 210], "color": "green" },
+                  { "label": "b²", "at": [383.7, 269.4], "size": 38, "color": "green" },
+                  { "poly": [354, 210, 435, 102, 327, 21, 246, 129], "color": "blue" },
+                  { "label": "c²", "at": [435, 42.6], "size": 38, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "id": "two",
+                "size": [640, 308],
+                "alt": "A right triangle. The sides a and b meet at the right angle, and c is the long side.",
+                "shapes": [
+                  { "poly": [257, 56.0, 125, 56.0, 257, 155.0], "closed": true },
+                  { "poly": [233, 56.0, 233, 80.0, 257, 80.0], "color": "red" },
+                  { "label": "a", "at": [279, 105.5], "size": 36 },
+                  { "label": "b", "at": [191, 32.0], "size": 36 },
+                  { "label": "c", "at": [176, 125.5], "size": 36, "color": "blue" }
+                ]
+              },
+              "doodle": [{"star": "r"}, {"bang": "r"}, {"note": "r", "text": "2500 years old!"}]
+            },
+            {
+              "say": "The sides a and b meet at the right angle. And c is the long side, across from it.",
+              "when": {
+                "write": [["c is", "And c"], ["across from", "across from it"]]
+              },
+              "write": { "text": "c is across from the right angle", "id": "c" }
+            },
+            {
+              "say": "Let's try it with the sides 3, 4 and 5. We get 9 plus 16. That's 25, or 5 squared.",
+              "when": {
+                "write": [["3² + 4²", "the sides 3"], ["= 9", "9 plus"], ["+ 16", "plus 16"], ["= 5²", "or 5 squared"]],
+                "draw2": [[0, "9 plus"], [5, "16. That"], [12, "25, or"]]
+              },
+              "write": { "math": "3² + 4² = 9 + 16 = 5²", "id": "ex" },
+              "draw2": {
+                "into": "three",
+                "alt": "The squares are cut into little boxes: 9 and 16 on the short sides, and 25 on the long side.",
+                "shapes": [
+                  { "line": [219, 210, 219, 129], "color": "red" },
+                  { "line": [165, 183, 246, 183], "color": "red" },
+                  { "line": [192, 210, 192, 129], "color": "red" },
+                  { "line": [165, 156, 246, 156], "color": "red" },
+                  { "label": "= 9", "at": [125.8, 169.5], "size": 38, "color": "red" },
+                  { "line": [273, 210, 273, 318], "color": "green" },
+                  { "line": [246, 237, 354, 237], "color": "green" },
+                  { "line": [300, 210, 300, 318], "color": "green" },
+                  { "line": [246, 264, 354, 264], "color": "green" },
+                  { "line": [327, 210, 327, 318], "color": "green" },
+                  { "line": [246, 291, 354, 291], "color": "green" },
+                  { "label": "= 16", "at": [435, 269.4], "size": 38, "color": "green" },
+                  { "line": [332.4, 193.8, 413.4, 85.8], "color": "blue" },
+                  { "line": [370.2, 188.4, 262.2, 107.4], "color": "blue" },
+                  { "line": [310.8, 177.6, 391.8, 69.6], "color": "blue" },
+                  { "line": [386.4, 166.8, 278.4, 85.8], "color": "blue" },
+                  { "line": [289.2, 161.4, 370.2, 53.4], "color": "blue" },
+                  { "line": [402.6, 145.2, 294.6, 64.2], "color": "blue" },
+                  { "line": [267.6, 145.2, 348.6, 37.2], "color": "blue" },
+                  { "line": [418.8, 123.6, 310.8, 42.6], "color": "blue" },
+                  { "label": "= 25", "at": [487.6, 42.6], "size": 38, "color": "blue" }
+                ]
+              },
+              "doodle": [{"note": "ex", "text": "it works!"}, {"note": "ex", "text": "count the boxes"}, {"note": "ex", "text": "3, 4, 5: a classic"}]
+            },
+            {
+              "say": "But why? Put four of these triangles into a big square, and a tilted square is left in the middle, with the side c. Its corners are right angles, because the two smaller angles of the triangle add up to 90°.",
+              "when": {
+                "draw": [[0, "four of these"], [3, "a big square"], [9, "a tilted square"]],
+                "draw2": [[0, "four of these"], [4, "a big square"], [5, "a tilted square"]],
+                "draw3": [[0, "four of these"], [3, "tilted square"]]
+              },
+              "draw2": {
+                "id": "four",
+                "size": [640, 300],
+                "alt": "A big square with the side a + b. Four of the triangles fill its corners, and a tilted square is left in the middle: c².",
+                "shapes": [
+                  { "poly": [200, 272, 336, 272, 200, 170], "closed": true },
+                  { "poly": [438, 272, 438, 136, 336, 272], "closed": true },
+                  { "poly": [438, 34, 302, 34, 438, 136], "closed": true },
+                  { "poly": [200, 34, 200, 170, 302, 34], "closed": true },
+                  { "label": "a + b", "at": [499.2, 153], "size": 36 },
+                  { "poly": [336, 272, 438, 136, 302, 34, 200, 170], "color": "blue", "closed": true },
+                  { "label": "c²", "at": [319, 153], "size": 40, "color": "blue" }
+                ]
+              },
+              "draw": {
+                "into": "big",
+                "alt": "Four of these triangles fill the corners of a big square with the side a + b. A tilted square is left in the middle: c².",
+                "shapes": [
+                  { "poly": [337, 301.0, 442, 301.0, 442, 161.0], "closed": true },
+                  { "poly": [442, 161.0, 442, 56.0, 302, 56.0], "closed": true },
+                  { "poly": [302, 56.0, 197, 56.0, 197, 196.0], "closed": true },
+                  { "label": "a", "at": [389.5, 325.0], "size": 36 },
+                  { "label": "b", "at": [464, 231.0], "size": 36 },
+                  { "label": "a", "at": [464, 108.5], "size": 36 },
+                  { "label": "b", "at": [372, 32.0], "size": 36 },
+                  { "label": "a", "at": [249.5, 32.0], "size": 36 },
+                  { "label": "b", "at": [175, 126.0], "size": 36 },
+                  { "label": "c²", "at": [319.5, 178.5], "size": 46, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "two",
+                "alt": "Four of these triangles fill the corners of a big square. A tilted square is left in the middle: c².",
+                "shapes": [
+                  { "poly": [125, 56.0, 26, 56.0, 26, 188.0], "closed": true },
+                  { "poly": [26, 188.0, 26, 287.0, 158, 287.0], "closed": true },
+                  { "poly": [158, 287.0, 257, 287.0, 257, 155.0], "closed": true },
+                  { "label": "c²", "at": [141.5, 171.5], "size": 46, "color": "blue" }
+                ]
+              }
+            },
+            {
+              "say": "So the area of the big square is four triangles plus c squared.",
+              "when": {
+                "write": [["(a + b)²", "the big square"], ["= 4 ·", "four triangles"], ["+ c²", "plus c squared"]]
+              },
+              "write": { "math": "(a + b)² = 4 · {a · b}/{2} + c²", "id": "why" }
+            },
+            {
+              "say": "Multiply out the left side, and there's 2 times a times b on both sides. Take that away, and what's left is the rule.",
+              "when": {
+                "write": [["a² + 2ab + b²", "Multiply out"], ["= 2ab", "on both sides"], ["+ c²", "both sides."]],
+                "draw3": [[0, "Multiply out"], [1, "on both sides"], [3, "Take that away"], [5, "the rule"]]
+              },
+              "write": { "math": "a² + 2ab + b² = 2ab + c²", "id": "left" },
+              "draw3": {
+                "into": "two",
+                "alt": "The same big square again, with the four triangles moved together. Now a² and b² are left instead of c².",
+                "shapes": [
+                  { "arrow": [300, 172.0, 358, 172.0], "color": "red" },
+                  { "poly": [383, 56.0, 482, 56.0, 482, 155.0, 383, 155.0], "color": "red", "closed": true },
+                  { "label": "a²", "at": [432.5, 105.5], "size": 42, "color": "red" },
+                  { "poly": [482, 155.0, 614, 155.0, 614, 287.0, 482, 287.0], "color": "green", "closed": true },
+                  { "label": "b²", "at": [548, 221.0], "size": 42, "color": "green" },
+                  { "poly": [482, 56.0, 614, 56.0, 614, 155.0] },
+                  { "line": [482, 56.0, 614, 155.0] },
+                  { "poly": [383, 155.0, 383, 287.0, 482, 287.0] },
+                  { "line": [383, 155.0, 482, 287.0] }
+                ]
+              },
+              "doodle": [{"smile": "left"}, {"wave": "left"}, {"star": "left"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ladder",
+      "kind": "challenge",
+      "title": "The ladder",
+      "verify": { "cases": [{"x": 12}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "A ladder is 13 feet long, and it leans against a wall. Its foot is 5 feet away from the wall.",
+              "when": {
+                "write": [["Ladder", "A ladder"], ["13", "13 feet"], ["foot", "Its foot"], ["5", "5 feet"], ["away", "away from"]],
+                "draw": [[0, "A ladder"], [2, "13 feet"], [16, "5 feet"]],
+                "draw2": [[0, "A ladder"], [6, "13 feet"], [20, "5 feet"]],
+                "draw3": [[0, "A ladder"], [1, "13 feet"], [2, "against a wall"], [4, "5 feet"]]
+              },
+              "write": { "text": "Ladder 13 feet, foot 5 feet away", "id": "p" },
+              "draw": {
+                "id": "wall",
+                "size": [640, 348],
+                "alt": "A ladder leans against a wall. It is 13 feet long, and its foot is 5 feet from the wall.",
+                "shapes": [
+                  { "rect": [280, 22, 50, 268], "color": "muted", "hatch": true },
+                  { "line": [190, 290, 560, 290] },
+                  { "line": [437.5, 290, 330, 32], "color": "blue" },
+                  { "line": [449.5, 285, 342, 27], "color": "blue" },
+                  { "line": [430.9, 274.2, 442.9, 269.2], "color": "blue" },
+                  { "line": [421.5, 251.5, 433.5, 246.5], "color": "blue" },
+                  { "line": [412.0, 228.9, 424.0, 223.9], "color": "blue" },
+                  { "line": [402.6, 206.3, 414.6, 201.3], "color": "blue" },
+                  { "line": [393.2, 183.6, 405.2, 178.6], "color": "blue" },
+                  { "line": [383.8, 161, 395.8, 156], "color": "blue" },
+                  { "line": [374.3, 138.4, 386.3, 133.4], "color": "blue" },
+                  { "line": [364.9, 115.7, 376.9, 110.7], "color": "blue" },
+                  { "line": [355.5, 93.1, 367.5, 88.1], "color": "blue" },
+                  { "line": [346.0, 70.5, 358.0, 65.5], "color": "blue" },
+                  { "line": [336.6, 47.8, 348.6, 42.8], "color": "blue" },
+                  { "label": "13", "at": [424.4, 144.1], "size": 36, "color": "blue" },
+                  { "label": "5", "at": [383.8, 316], "size": 36 }
+                ]
+              },
+              "draw2": {
+                "id": "house",
+                "size": [640, 350],
+                "alt": "A ladder leans against a house and reaches up to the roof. It is 13 feet long, and its foot is 5 feet from the house.",
+                "shapes": [
+                  { "poly": [300, 292, 300, 64, 570, 64, 570, 292] },
+                  { "poly": [300, 64, 435, 22, 570, 64] },
+                  { "rect": [465, 99, 65, 55], "color": "muted" },
+                  { "line": [497, 99, 497, 154], "color": "muted" },
+                  { "rect": [475, 207, 50, 85], "color": "muted" },
+                  { "line": [130, 292, 610, 292] },
+                  { "line": [205, 292, 300, 64], "color": "blue" },
+                  { "line": [193, 287, 288, 59], "color": "blue" },
+                  { "line": [210.8, 278, 198.8, 273], "color": "blue" },
+                  { "line": [219.2, 258, 207.2, 253], "color": "blue" },
+                  { "line": [227.5, 238, 215.5, 233], "color": "blue" },
+                  { "line": [235.8, 218, 223.8, 213], "color": "blue" },
+                  { "line": [244.2, 198, 232.2, 193], "color": "blue" },
+                  { "line": [252.5, 178, 240.5, 173], "color": "blue" },
+                  { "line": [260.8, 158, 248.8, 153], "color": "blue" },
+                  { "line": [269.2, 138, 257.2, 133], "color": "blue" },
+                  { "line": [277.5, 118.0, 265.5, 113.0], "color": "blue" },
+                  { "line": [285.8, 98.0, 273.8, 93.0], "color": "blue" },
+                  { "line": [294.2, 78.0, 282.2, 73.0], "color": "blue" },
+                  { "label": "13", "at": [211.9, 161.1], "size": 36, "color": "blue" },
+                  { "label": "5", "at": [252.5, 318], "size": 36 }
+                ]
+              },
+              "draw3": {
+                "id": "side",
+                "size": [640, 290],
+                "alt": "The same thing as a plain triangle, lying on its side. The ladder is 13, the ground is 5, and the wall is the third side.",
+                "shapes": [
+                  { "line": [484, 40, 40, 225], "color": "blue" },
+                  { "label": "ladder 13", "at": [195, 105], "size": 36, "color": "blue" },
+                  { "line": [40, 225, 484, 225] },
+                  { "line": [484, 225, 484, 40] },
+                  { "label": "ground", "at": [556, 112], "size": 36 },
+                  { "label": "5", "at": [556, 152], "size": 36 }
+                ]
+              }
+            },
+            {
+              "say": "How high up the wall does it reach? Let's call that x.",
+              "when": {
+                "write": [["How high", "How high"], ["reach", "reach"]],
+                "draw": "call that x",
+                "draw2": "call that x",
+                "draw3": "call that x"
+              },
+              "write": { "text": "How high does it reach?", "id": "p2" },
+              "draw": {
+                "into": "wall",
+                "alt": "The height is called x.",
+                "shapes": [{"arrow": [256, 288, 256, 34], "color": "green", "both": true}, {"label": "x", "at": [146, 160], "size": 40, "color": "green"}]
+              },
+              "draw2": {
+                "into": "house",
+                "alt": "The height is called x.",
+                "shapes": [{"arrow": [324, 289, 324, 68], "color": "green", "both": true}, {"label": "x", "at": [352, 178], "size": 40, "color": "green"}]
+              },
+              "draw3": {
+                "into": "side",
+                "alt": "The wall is called x.",
+                "shapes": [{"label": "wall x", "at": [230, 257], "size": 38, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Find the long side",
+          "recap": "The wall and the ground meet at the right angle. The ladder is across from it, so it is the long side c.",
+          "pauseBefore": true,
+          "prompt": "The wall, the ground and the ladder make a right triangle. Which side is the ladder?",
+          "choice": {
+            "right": "The long side",
+            "wrong": "One of the short sides",
+            "why": "The short sides meet at the right angle. Here that's the corner between the wall and the ground."
+          },
+          "beats": [
+            {
+              "say": "The wall and the ground meet at a right angle. The ladder is across from it, so it's the long side.",
+              "when": {
+                "write": [["The ladder", "The ladder"], ["the long side", "the long side"]],
+                "draw": "a right angle",
+                "draw2": "a right angle",
+                "draw3": "a right angle"
+              },
+              "write": { "text": "The ladder is the long side", "id": "c" },
+              "draw": {
+                "into": "wall",
+                "alt": "The right angle is between the wall and the ground.",
+                "shapes": [{"poly": [352, 290, 352, 268, 330, 268], "color": "red"}]
+              },
+              "draw2": {
+                "into": "house",
+                "alt": "The right angle is between the house and the ground.",
+                "shapes": [{"poly": [278, 292, 278, 270, 300, 270], "color": "red"}]
+              },
+              "draw3": {
+                "into": "side",
+                "alt": "The right angle is between the wall and the ground.",
+                "shapes": [{"poly": [484, 201, 460, 201, 460, 225], "color": "red"}]
+              },
+              "doodle": [{"note": "c", "text": "c is the ladder"}, {"note": "c", "text": "always find c first"}, {"note": "c", "text": "across from 90°"}]
+            }
+          ]
+        },
+        {
+          "title": "Write the equation",
+          "recap": "The two short sides are 5 and x, and the long side is 13. So 5² + x² = 13².",
+          "pauseBefore": true,
+          "prompt": "So which equation fits?",
+          "choice": { "right": "5² + x² = 13²", "wrong": "5² + 13² = x²", "why": "That would make x the long side. But the wall is one of the sides at the right angle." },
+          "beats": [
+            {
+              "say": "5 squared plus x squared equals 13 squared. This time, a short side is missing.",
+              "when": {
+                "write": [["5²", "5 squared"], ["+ x²", "plus x"], ["= 13²", "equals 13"]]
+              },
+              "write": { "math": "5² + x² = 13²", "id": "eq" }
+            }
+          ]
+        },
+        {
+          "title": "Get x² alone",
+          "recap": "13² = 169 and 5² = 25. Take 25 away from both sides: x² = 144.",
+          "pauseBefore": true,
+          "prompt": "13 squared is 169, and 5 squared is 25. So what is x squared?",
+          "choice": { "right": "169 − 25", "wrong": "169 + 25", "why": "We add when the long side is missing. Here we already have the long side." },
+          "beats": [
+            {
+              "say": "We take 25 away from both sides. 169 minus 25 is 144.",
+              "when": {
+                "write": [["x²", "We take 25"], ["= 169", "169 minus"], ["− 25", "minus 25"], ["= 144", "is 144"]]
+              },
+              "write": { "math": "x² = 169 − 25 = 144", "id": "s" }
+            }
+          ]
+        },
+        {
+          "title": "The height",
+          "recap": "√144 = 12, so the ladder reaches 12 feet up the wall.",
+          "pauseBefore": true,
+          "prompt": "x squared is 144. What is x?",
+          "choice": { "right": "12", "wrong": "8", "why": "8 is just 13 minus 5. But we can't subtract the sides, only their squares." },
+          "beats": [
+            {
+              "say": "12 times 12 is 144, so x is 12.",
+              "when": {
+                "write": [["x", "so x"], ["= 12", "is 12."]],
+                "draw": "is 12.",
+                "draw2": "is 12.",
+                "draw3": "is 12."
+              },
+              "write": { "answer": "x = 12", "id": "ans" },
+              "draw": {
+                "into": "wall",
+                "alt": "The height is 12.",
+                "shapes": [{"label": "= 12", "at": [199, 160], "size": 40, "color": "green"}]
+              },
+              "draw2": {
+                "into": "house",
+                "alt": "The height is 12.",
+                "shapes": [{"label": "= 12", "at": [404, 178], "size": 40, "color": "green"}]
+              },
+              "draw3": {
+                "into": "side",
+                "alt": "The wall side is 12.",
+                "shapes": [{"label": "= 12", "at": [314, 257], "size": 38, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "The ladder reaches 12 feet up the wall.",
+              "when": {
+                "write": "12 feet"
+              },
+              "write": { "note": "12 feet up", "id": "ft" }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "5² + 12² = 25 + 144 = 169, and 13² is 169 too.",
+          "pauseBefore": true,
+          "prompt": "How do we check the 12?",
+          "choice": {
+            "right": "Compare 5² + 12² and 13²",
+            "wrong": "Compare 5 + 12 and 13",
+            "why": "5 plus 12 is 17. In a right triangle the squares add up, not the sides."
+          },
+          "beats": [
+            {
+              "say": "5 squared plus 12 squared is 25 plus 144. That's 169, and so is 13 squared. It fits.",
+              "when": {
+                "write": [["5²", "5 squared"], ["+ 12²", "plus 12"], ["= 25", "is 25"], ["+ 144", "plus 144"], ["= 169", "That's 169"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "5² + 12² = 25 + 144 = 169", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "kind": "challenge",
+      "title": "How far apart?",
+      "verify": { "cases": [{"d": 6.708203932499369}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Here are two points. The first is 1 across and 2 up, and the second is 7 across and 5 up.",
+              "when": {
+                "write": [["(1, 2)", "1 across"], ["and", "and the second"], ["(7, 5)", "7 across"]],
+                "draw": [[0, "Here are"], [10, "1 across"], [13, "7 across"]],
+                "draw2": [[0, "Here are"], [28, "1 across"], [31, "7 across"]],
+                "draw3": [[0, "1 across"], [3, "7 across"]]
+              },
+              "write": { "text": "(1, 2) and (7, 5)", "id": "p" },
+              "draw": {
+                "id": "plot",
+                "size": [640, 345],
+                "alt": "Two points on a graph: (1, 2) and (7, 5).",
+                "shapes": [
+                  { "arrow": [60, 288.6, 447, 288.6], "color": "muted" },
+                  { "arrow": [81.5, 310.1, 81.5, 22], "color": "muted" },
+                  { "line": [124.5, 282.6, 124.5, 294.6], "color": "muted" },
+                  { "label": "1", "at": [124.5, 313.6], "size": 28, "color": "muted" },
+                  { "line": [382.5, 282.6, 382.5, 294.6], "color": "muted" },
+                  { "label": "7", "at": [382.5, 313.6], "size": 28, "color": "muted" },
+                  { "line": [75.5, 202.6, 87.5, 202.6], "color": "muted" },
+                  { "label": "2", "at": [54.5, 202.6], "size": 28, "color": "muted" },
+                  { "line": [75.5, 73.6, 87.5, 73.6], "color": "muted" },
+                  { "label": "5", "at": [54.5, 73.6], "size": 28, "color": "muted" },
+                  { "circle": [124.5, 202.6, 8], "color": "green" },
+                  { "circle": [124.5, 202.6, 4], "color": "green" },
+                  { "label": "(1, 2)", "at": [128.5, 234.6], "size": 32, "color": "green" },
+                  { "circle": [382.5, 73.6, 8], "color": "green" },
+                  { "circle": [382.5, 73.6, 4], "color": "green" },
+                  { "label": "(7, 5)", "at": [392.5, 41.6], "size": 32, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "id": "map",
+                "size": [640, 338],
+                "alt": "A city map with streets like a grid. Point A is at 1 across and 2 up, and point B is at 7 across and 5 up.",
+                "shapes": [
+                  { "line": [70, 286, 70, 22], "color": "muted" },
+                  { "line": [114, 286, 114, 22], "color": "muted" },
+                  { "line": [158, 286, 158, 22], "color": "muted" },
+                  { "line": [202, 286, 202, 22], "color": "muted" },
+                  { "line": [246, 286, 246, 22], "color": "muted" },
+                  { "line": [290, 286, 290, 22], "color": "muted" },
+                  { "line": [334, 286, 334, 22], "color": "muted" },
+                  { "line": [378, 286, 378, 22], "color": "muted" },
+                  { "line": [422, 286, 422, 22], "color": "muted" },
+                  { "line": [70, 286, 422, 286], "color": "muted" },
+                  { "line": [70, 242, 422, 242], "color": "muted" },
+                  { "line": [70, 198, 422, 198], "color": "muted" },
+                  { "line": [70, 154, 422, 154], "color": "muted" },
+                  { "line": [70, 110, 422, 110], "color": "muted" },
+                  { "line": [70, 66, 422, 66], "color": "muted" },
+                  { "line": [70, 22, 422, 22], "color": "muted" },
+                  { "label": "1", "at": [114, 310], "size": 28, "color": "muted" },
+                  { "label": "2", "at": [158, 310], "size": 28, "color": "muted" },
+                  { "label": "3", "at": [202, 310], "size": 28, "color": "muted" },
+                  { "label": "4", "at": [246, 310], "size": 28, "color": "muted" },
+                  { "label": "5", "at": [290, 310], "size": 28, "color": "muted" },
+                  { "label": "6", "at": [334, 310], "size": 28, "color": "muted" },
+                  { "label": "7", "at": [378, 310], "size": 28, "color": "muted" },
+                  { "label": "1", "at": [46, 242], "size": 28, "color": "muted" },
+                  { "label": "2", "at": [46, 198], "size": 28, "color": "muted" },
+                  { "label": "3", "at": [46, 154], "size": 28, "color": "muted" },
+                  { "label": "4", "at": [46, 110], "size": 28, "color": "muted" },
+                  { "label": "5", "at": [46, 66], "size": 28, "color": "muted" },
+                  { "circle": [114, 198, 8], "color": "green" },
+                  { "circle": [114, 198, 4], "color": "green" },
+                  { "label": "A", "at": [92, 176], "size": 34, "color": "green" },
+                  { "circle": [378, 66, 8], "color": "green" },
+                  { "circle": [378, 66, 4], "color": "green" },
+                  { "label": "B", "at": [400, 44], "size": 34, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "id": "zoom",
+                "size": [640, 323],
+                "alt": "Two points without a graph: (1, 2) at the bottom left, and (7, 5) at the top right.",
+                "shapes": [
+                  { "circle": [85, 255, 8], "color": "green" },
+                  { "circle": [85, 255, 4], "color": "green" },
+                  { "label": "(1, 2)", "at": [85, 291], "size": 36, "color": "green" },
+                  { "circle": [463, 66, 8], "color": "green" },
+                  { "circle": [463, 66, 4], "color": "green" },
+                  { "label": "(7, 5)", "at": [463, 32], "size": 36, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "How far apart are they, in a straight line? Let's call that d.",
+              "when": {
+                "write": [["How far", "How far"], ["d", "call that d"]],
+                "draw": [[0, "a straight line"], [1, "call that d"]],
+                "draw2": [[0, "a straight line"], [1, "call that d"]],
+                "draw3": [[0, "a straight line"], [1, "call that d"]]
+              },
+              "write": { "text": "How far apart? d", "id": "p2" },
+              "draw": {
+                "into": "plot",
+                "alt": "The straight line between them is called d.",
+                "shapes": [{"line": [124.5, 202.6, 382.5, 73.6], "color": "blue"}, {"label": "d", "at": [242.8, 116.6], "size": 36, "color": "blue"}]
+              },
+              "draw2": {
+                "into": "map",
+                "alt": "The straight line between them is called d.",
+                "shapes": [{"line": [114, 198, 378, 66], "color": "blue"}, {"label": "d", "at": [180, 132], "size": 36, "color": "blue"}]
+              },
+              "draw3": {
+                "into": "zoom",
+                "alt": "The straight line between them is called d.",
+                "shapes": [{"line": [85, 255, 463, 66], "color": "blue"}, {"label": "d", "at": [261.5, 135.5], "size": 40, "color": "blue"}]
+              },
+              "doodle": [{"note": "p2", "text": "no ruler needed"}, {"note": "p2", "text": "as the crow flies"}, {"note": "p2", "text": "guess first?"}]
+            }
+          ]
+        },
+        {
+          "title": "Find a right triangle",
+          "recap": "Go 7 − 1 = 6 across and 5 − 2 = 3 up. These are the short sides of a right triangle, and d is its long side.",
+          "pauseBefore": true,
+          "prompt": "How can we find the length of a slanted line?",
+          "choice": {
+            "right": "Build a right triangle",
+            "wrong": "Count the boxes on the way",
+            "why": "The line cuts through the boxes at a slant. Counting only works straight across or straight up."
+          },
+          "beats": [
+            {
+              "say": "We go straight across, and then straight up. That makes a right triangle, and d is its long side.",
+              "when": {
+                "draw": [[0, "straight across"], [1, "straight up"], [2, "a right triangle"]],
+                "draw2": [[0, "straight across"], [1, "straight up"], [2, "a right triangle"]],
+                "draw3": [[0, "straight across"], [1, "straight up"], [2, "a right triangle"]]
+              },
+              "draw": {
+                "into": "plot",
+                "alt": "A right triangle: straight across, and then straight up.",
+                "shapes": [
+                  { "line": [124.5, 202.6, 382.5, 202.6], "color": "red" },
+                  { "line": [382.5, 202.6, 382.5, 73.6], "color": "red" },
+                  { "poly": [364.5, 202.6, 364.5, 184.6, 382.5, 184.6], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "map",
+                "alt": "A right triangle along the streets: straight across, and then straight up.",
+                "shapes": [
+                  { "line": [114, 198, 378, 198], "color": "red" },
+                  { "line": [378, 198, 378, 66], "color": "red" },
+                  { "poly": [360, 198, 360, 180, 378, 180], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "zoom",
+                "alt": "A right triangle: straight across, and then straight up.",
+                "shapes": [
+                  { "line": [85, 255, 463, 255], "color": "red" },
+                  { "line": [463, 255, 463, 66], "color": "red" },
+                  { "poly": [439, 255, 439, 231, 463, 231], "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "7 minus 1 is 6, so it's 6 across. 5 minus 2 is 3, so it's 3 up.",
+              "when": {
+                "write": [["7 − 1", "7 minus 1"], ["= 6", "is 6"], ["5 − 2", "5 minus 2"], ["= 3", "is 3"]],
+                "draw": [[0, "6 across"], [1, "3 up"]],
+                "draw2": [[0, "6 across"], [1, "3 up"]],
+                "draw3": [[0, "6 across"], [1, "3 up"]]
+              },
+              "write": { "math": "7 − 1 = 6, 5 − 2 = 3", "id": "l" },
+              "draw": {
+                "into": "plot",
+                "alt": "It is 6 across and 3 up.",
+                "shapes": [{"label": "6", "at": [266.4, 230.6], "size": 36, "color": "red"}, {"label": "3", "at": [408.5, 138.1], "size": 36, "color": "red"}]
+              },
+              "draw2": {
+                "into": "map",
+                "alt": "It is 6 across and 3 up.",
+                "shapes": [{"label": "6", "at": [268, 220], "size": 34, "color": "red"}, {"label": "3", "at": [400, 132], "size": 34, "color": "red"}]
+              },
+              "draw3": {
+                "into": "zoom",
+                "alt": "It is 6 across and 3 up.",
+                "shapes": [{"label": "7 − 1 = 6", "at": [296.7, 289], "size": 36, "color": "red"}, {"label": "5 − 2 = 3", "at": [545, 160], "size": 34, "color": "red"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Use the rule",
+          "recap": "d² = 6² + 3² = 36 + 9 = 45. The distance formula is just the Pythagorean theorem.",
+          "pauseBefore": true,
+          "prompt": "The short sides are 6 and 3. How do we get to d?",
+          "choice": { "right": "d² = 6² + 3²", "wrong": "d = 6 + 3", "why": "That's the way around the corner: first across, then up. We want the straight line." },
+          "beats": [
+            {
+              "say": "6 squared is 36, and 3 squared is 9. So d squared is 45.",
+              "when": {
+                "write": [["d² =", "6 squared"], ["6²", "is 36"], ["+ 3²", "3 squared"], ["= 45", "is 45"]]
+              },
+              "write": { "math": "d² = 6² + 3² = 45", "id": "sq" }
+            },
+            {
+              "say": "If you've heard of the distance formula: that's all it is. It's just the Pythagorean theorem.",
+              "when": {
+                "write": "that's all"
+              },
+              "write": { "note": "That's the distance formula!", "id": "f" }
+            }
+          ]
+        },
+        {
+          "title": "Simplify the root",
+          "recap": "45 = 9 · 5, and 9 is a square number. So √45 = √9 · √5.",
+          "pauseBefore": true,
+          "prompt": "d is the square root of 45. How do we split up the 45?",
+          "choice": { "right": "9 · 5", "wrong": "3 · 15", "why": "That's 45 too, but neither 3 nor 15 is a square number. So no root comes out nicely." },
+          "beats": [
+            {
+              "say": "45 is 9 times 5. So d is the square root of 9 times the square root of 5.",
+              "when": {
+                "write": [["d = √45", "45 is"], ["= √9", "the square root of 9"], ["· √5", "the square root of 5"]]
+              },
+              "write": { "math": "d = √45 = √9 · √5", "id": "root" },
+              "doodle": [{"note": "root", "text": "9 = 3 · 3"}, {"note": "root", "text": "look for squares"}, {"note": "root", "text": "almost there"}]
+            }
+          ]
+        },
+        {
+          "title": "The answer",
+          "recap": "√9 = 3, so d = 3√5. That is about 6.7.",
+          "pauseBefore": true,
+          "prompt": "What's the square root of 9 times the square root of 5?",
+          "choice": { "right": "3√5", "wrong": "9√5", "why": "The square root of 9 isn't 9. Which number times itself makes 9?" },
+          "beats": [
+            {
+              "say": "The square root of 9 is 3. So d is 3 times the square root of 5.",
+              "when": {
+                "write": [["d", "So d"], ["= 3", "is 3 times"], ["√5", "root of 5."]],
+                "draw": "root of 5.",
+                "draw2": "root of 5.",
+                "draw3": "root of 5."
+              },
+              "write": { "answer": "d = 3√5", "id": "ans" },
+              "draw": {
+                "into": "plot",
+                "alt": "The distance is 3√5.",
+                "shapes": [{"label": "d = 3√5", "at": [184.7, 73.6], "size": 40, "color": "green"}]
+              },
+              "draw2": {
+                "into": "map",
+                "alt": "The distance is 3√5.",
+                "shapes": [{"label": "d = 3√5", "at": [530, 150], "size": 42, "color": "green"}]
+              },
+              "draw3": {
+                "into": "zoom",
+                "alt": "The distance is 3√5.",
+                "shapes": [{"label": "d = 3√5", "at": [170, 90], "size": 46, "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "That's about 6.7.",
+              "when": {
+                "write": [["3√5", "That's"], ["≈ 6.7", "about"]]
+              },
+              "write": { "math": "3√5 ≈ 6.7", "id": "num" }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "6.7 is a bit more than 6 and less than 6 + 3 = 9. And 3√5 squared is 9 · 5 = 45.",
+          "pauseBefore": true,
+          "prompt": "Does 6.7 make sense?",
+          "choice": {
+            "right": "Yes, between 6 and 9",
+            "wrong": "No, it should be over 9",
+            "why": "9 would be the way around the corner. The straight line has to be shorter than that."
+          },
+          "beats": [
+            {
+              "say": "It's a bit more than 6, the way across, and less than 9, the way around the corner. That makes sense."
+            },
+            {
+              "say": "And squared, it's 9 times 5, so 45 again. It fits.",
+              "when": {
+                "write": [["(3√5)²", "And squared"], ["= 9", "9 times"], ["· 5", "times 5"], ["= 45", "so 45"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "(3√5)² = 9 · 5 = 45", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

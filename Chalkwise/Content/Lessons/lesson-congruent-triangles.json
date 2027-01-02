@@ -1,0 +1,1129 @@
+{
+  "id": "congruent-triangles",
+  "title": "Congruent triangles",
+  "summary": "Same size, same shape, and how to prove it.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Same triangle?",
+      "verify": { "cases": [{"AB": 5, "DE": 5, "AC": 8, "DF": 8, "∠A": 60, "∠D": 60, "BC": 7, "EF": 7, "x": 5}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Two triangles. In the first one, the side AB is 5, AC is 8, and the angle between them is 60°.",
+              "when": {
+                "write": [["AB = 5", "side AB is 5"], ["AC = 8", "AC is 8"], ["∠A", "the angle"]],
+                "draw": [[0, "Two triangles"], [4, "side AB is 5"], [5, "AC is 8"], [6, "the angle"]],
+                "draw2": [[0, "Two triangles"], [4, "side AB is 5"], [5, "AC is 8"], [6, "the angle"]],
+                "draw3": [[0, "Two triangles"], [5, "side AB is 5"], [6, "AC is 8"], [7, "the angle"]]
+              },
+              "write": { "math": "AB = 5, AC = 8, ∠A = 60°", "id": "p1" },
+              "draw": {
+                "id": "two",
+                "size": [640, 364],
+                "alt": "Triangle ABC with AB = 5, AC = 8 and an angle of 60 degrees at A.",
+                "shapes": [
+                  { "poly": [65, 302.4, 241.8, 302.4, 206.5, 57.4], "closed": true },
+                  { "label": "A", "at": [44.4, 318.3], "size": 36 },
+                  { "label": "B", "at": [258.8, 322.1], "size": 36 },
+                  { "label": "C", "at": [212.0, 32.0], "size": 36 },
+                  { "label": "5", "at": [153.4, 332.4], "size": 36 },
+                  { "label": "8", "at": [108.0, 163.9], "size": 36 },
+                  { "arc": [65, 302.4, 34, 0, 60], "color": "red" },
+                  { "label": "60°", "at": [123.9, 268.4], "size": 34, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "turned",
+                "size": [640, 370],
+                "alt": "Triangle ABC with AB = 5, AC = 8 and an angle of 60 degrees at A. It lies on its side.",
+                "shapes": [
+                  { "poly": [48, 64.0, 129.9, 205.8, 310, 64.0], "closed": true },
+                  { "label": "A", "at": [24.0, 54.1], "size": 36 },
+                  { "label": "B", "at": [121.4, 230.4], "size": 36 },
+                  { "label": "C", "at": [334.8, 56.1], "size": 36 },
+                  { "label": "5", "at": [63.0, 149.9], "size": 36 },
+                  { "label": "8", "at": [179, 32.0], "size": 36 },
+                  { "arc": [48, 64.0, 34, 300, 360], "color": "red" },
+                  { "label": "60°", "at": [106.9, 98.0], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "flags",
+                "size": [640, 361],
+                "alt": "A flag hangs on a string. It is triangle ABC with AB = 5, AC = 8 and an angle of 60 degrees at A.",
+                "shapes": [
+                  { "line": [22, 68, 618, 68], "color": "muted" },
+                  { "poly": [48, 68, 218.3, 68.0, 184.3, 304], "closed": true },
+                  { "label": "A", "at": [27.4, 43], "size": 36 },
+                  { "label": "B", "at": [235.3, 43], "size": 36 },
+                  { "label": "C", "at": [189.8, 329.4], "size": 36 },
+                  { "label": "5", "at": [133.2, 38], "size": 36 },
+                  { "label": "8", "at": [88.4, 202], "size": 36 },
+                  { "arc": [48, 68, 34, 300, 360], "color": "red" },
+                  { "label": "60°", "at": [106.9, 102.0], "size": 34, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "In the other one, DE is 5, DF is 8, and angle D is 60°.",
+              "when": {
+                "write": [["DE = 5", "DE is 5"], ["DF = 8", "DF is 8"], ["∠D", "angle D"]],
+                "draw": [[0, "In the other"], [4, "DE is 5"], [5, "DF is 8"], [6, "angle D"]],
+                "draw2": [[0, "In the other"], [4, "DE is 5"], [5, "DF is 8"], [6, "angle D"]],
+                "draw3": [[0, "In the other"], [4, "DE is 5"], [5, "DF is 8"], [6, "angle D"]]
+              },
+              "write": { "math": "DE = 5, DF = 8, ∠D = 60°", "id": "p2" },
+              "draw": {
+                "into": "two",
+                "alt": "Triangle DEF, turned and mirrored, with DE = 5, DF = 8 and an angle of 60 degrees at D.",
+                "shapes": [
+                  { "poly": [385, 57.4, 538.1, 98.4, 450.6, 302.4], "color": "blue", "closed": true },
+                  { "label": "D", "at": [369.2, 36.7], "size": 36 },
+                  { "label": "E", "at": [559.7, 83.9], "size": 36 },
+                  { "label": "F", "at": [449.4, 328.4], "size": 36 },
+                  { "label": "5", "at": [469.8, 47.0], "size": 36 },
+                  { "label": "8", "at": [386.9, 188.2], "size": 36 },
+                  { "arc": [385, 57.4, 34, 285, 345], "color": "red" },
+                  { "label": "60°", "at": [433.1, 105.5], "size": 34, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "Triangle DEF, turned and mirrored, with DE = 5, DF = 8 and an angle of 60 degrees at D.",
+                "shapes": [
+                  { "poly": [564.8, 118.0, 591.9, 306.0, 326, 306.0], "color": "blue", "closed": true },
+                  { "label": "D", "at": [577.5, 95.3], "size": 36 },
+                  { "label": "E", "at": [613.8, 320.0], "size": 36 },
+                  { "label": "F", "at": [301.6, 315.1], "size": 36 },
+                  { "label": "5", "at": [610.0, 207.4], "size": 36 },
+                  { "label": "8", "at": [425.6, 186.9], "size": 36 },
+                  { "arc": [564.8, 118.0, 34, 218.2, 278.2], "color": "red" },
+                  { "label": "60°", "at": [539.6, 181.1], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "flags",
+                "alt": "Triangle DEF, turned and mirrored, with DE = 5, DF = 8 and an angle of 60 degrees at D.",
+                "shapes": [
+                  { "poly": [591.3, 68.0, 421, 68, 455.1, 304], "color": "blue", "closed": true },
+                  { "label": "D", "at": [611.9, 43.0], "size": 36 },
+                  { "label": "E", "at": [404.0, 43.0], "size": 36 },
+                  { "label": "F", "at": [449.6, 329.4], "size": 36 },
+                  { "label": "5", "at": [506.2, 38], "size": 36 },
+                  { "label": "8", "at": [550.9, 202], "size": 36 },
+                  { "arc": [591.3, 68.0, 34, 180, 240], "color": "red" },
+                  { "label": "60°", "at": [532.4, 102.0], "size": 34, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "EF is 7, and BC is 2x minus 3. How big is x?",
+              "when": {
+                "write": [["EF = 7", "EF is 7"], ["BC", "BC is"]],
+                "draw": [[0, "EF is 7"], [1, "BC is"]],
+                "draw2": [[0, "EF is 7"], [1, "BC is"]],
+                "draw3": [[0, "EF is 7"], [1, "BC is"]]
+              },
+              "write": { "math": "EF = 7, BC = 2x − 3", "id": "p3" },
+              "draw": {
+                "into": "two",
+                "alt": "The side BC has the label 2x − 3, and the side EF has the label 7.",
+                "shapes": [{"label": "7", "at": [523.8, 213.0], "size": 36, "color": "blue"}, {"label": "2x − 3", "at": [287.5, 170.8], "size": 36, "color": "blue"}]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "The side BC has the label 2x − 3, and the side EF has the label 7.",
+                "shapes": [{"label": "7", "at": [459.0, 338.0], "size": 36, "color": "blue"}, {"label": "2x − 3", "at": [257.1, 182.0], "size": 36, "color": "blue"}]
+              },
+              "draw3": {
+                "into": "flags",
+                "alt": "The side BC has the label 2x − 3, and the side EF has the label 7.",
+                "shapes": [{"label": "7", "at": [406.4, 190.6], "size": 36, "color": "blue"}, {"label": "2x − 3", "at": [266.6, 195.4], "size": 36, "color": "blue"}]
+              },
+              "doodle": [{"note": "p3", "text": "here's our x"}, {"note": "p3", "text": "x is in a side"}, {"note": "p3", "text": "we want this x"}]
+            }
+          ]
+        },
+        {
+          "title": "What matches?",
+          "recap": "AB = DE, AC = DF and ∠A = ∠D: two sides and the angle between them.",
+          "pauseBefore": true,
+          "prompt": "Which parts do we know to be the same in both triangles?",
+          "choice": { "right": "Two sides and an angle", "wrong": "All three angles", "why": "We only know one angle in each triangle. Nobody told us the others." },
+          "beats": [
+            {
+              "say": "The sides with 5 match, the sides with 8 match, and so do the angles of 60°.",
+              "when": {
+                "write": [["AB = DE", "sides with 5"], ["AC = DF", "sides with 8"], ["∠A = ∠D", "the angles"]],
+                "draw": [[0, "sides with 5"], [2, "sides with 8"], [6, "the angles"]],
+                "draw2": [[0, "sides with 5"], [2, "sides with 8"], [6, "the angles"]],
+                "draw3": [[0, "sides with 5"], [2, "sides with 8"], [6, "the angles"]]
+              },
+              "write": { "math": "AB = DE, AC = DF, ∠A = ∠D", "id": "m" },
+              "draw": {
+                "into": "two",
+                "alt": "Marks show the equal parts: AB and DE, AC and DF, the angles at A and D.",
+                "shapes": [
+                  { "line": [183.6, 291.6, 179.8, 313.2], "color": "red" },
+                  { "line": [490.7, 74.5, 481.4, 94.4], "color": "red" },
+                  { "line": [152.8, 128.6, 169.7, 142.7], "color": "red" },
+                  { "line": [158.3, 119.1, 175.2, 133.2], "color": "red" },
+                  { "line": [440.5, 222.6, 418.6, 224.5], "color": "red" },
+                  { "line": [443.3, 233.3, 421.4, 235.2], "color": "red" },
+                  { "arc": [65, 302.4, 42, 0, 60], "color": "red" },
+                  { "arc": [385, 57.4, 42, 285, 345], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "Marks show the equal parts: AB and DE, AC and DF, the angles at A and D.",
+                "shapes": [
+                  { "line": [112.4, 153.8, 91.7, 161.4], "color": "red" },
+                  { "line": [593.7, 242.4, 571.7, 241.7], "color": "red" },
+                  { "line": [227.8, 53.2, 224.0, 74.8], "color": "red" },
+                  { "line": [238.8, 53.2, 235.0, 74.8], "color": "red" },
+                  { "line": [407.2, 255.9, 396.8, 236.5], "color": "red" },
+                  { "line": [398.5, 262.7, 388.1, 243.3], "color": "red" },
+                  { "arc": [48, 64.0, 42, 300, 360], "color": "red" },
+                  { "arc": [564.8, 118.0, 42, 218.2, 278.2], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "flags",
+                "alt": "Marks show the equal parts: AB and DE, AC and DF, the angles at A and D.",
+                "shapes": [
+                  { "line": [162.3, 57.2, 158.5, 78.8], "color": "red" },
+                  { "line": [477.0, 78.8, 480.8, 57.2], "color": "red" },
+                  { "line": [151.0, 224.7, 130.3, 232.2], "color": "red" },
+                  { "line": [156.5, 234.2, 135.8, 241.7], "color": "red" },
+                  { "line": [507.1, 235.5, 490.3, 221.4], "color": "red" },
+                  { "line": [501.6, 245.0, 484.8, 230.9], "color": "red" },
+                  { "arc": [48, 68, 42, 300, 360], "color": "red" },
+                  { "arc": [591.3, 68.0, 42, 180, 240], "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Is that enough?",
+          "recap": "Two sides and the angle between them fix the whole triangle. That is the rule SAS, so △ABC ≅ △DEF.",
+          "pauseBefore": true,
+          "prompt": "We have three matching pairs. Is that enough to be sure the triangles are the same?",
+          "choice": {
+            "right": "Yes, it's SAS",
+            "wrong": "No, we need all six parts",
+            "why": "Lay down two sides with a fixed angle between them. Then there's only one way to close the triangle."
+          },
+          "beats": [
+            {
+              "say": "Two sides and the angle between them fix the whole triangle. That's called SAS: side, angle, side.",
+              "when": {
+                "write": [["SAS:", "That's called SAS"], ["side, angle, side", "side, angle, side"]]
+              },
+              "write": { "note": "SAS: side, angle, side", "id": "sas" }
+            },
+            {
+              "say": "So the triangles are congruent. That means they have the same size and the same shape.",
+              "when": {
+                "write": [["△ABC", "So the triangles"], ["≅ △DEF", "are congruent"]]
+              },
+              "write": { "text": "△ABC ≅ △DEF", "id": "c" },
+              "doodle": [{"note": "c", "text": "A-D, B-E, C-F"}, {"note": "c", "text": "≅ means congruent"}, {"note": "c", "text": "twins!"}]
+            }
+          ]
+        },
+        {
+          "title": "Find the partner",
+          "recap": "BC and EF are both across from the 60° angle, so they are equal: 2x − 3 = 7.",
+          "pauseBefore": true,
+          "prompt": "Which side of triangle DEF is the partner of BC?",
+          "choice": { "right": "EF", "wrong": "DF", "why": "DF starts at the corner with the 60° angle. But BC is across from that corner." },
+          "beats": [
+            {
+              "say": "BC is across from the 60° angle, and so is EF. They're partners, so 2x minus 3 equals 7.",
+              "when": {
+                "write": [["2x − 3", "so 2x minus 3"], ["= 7", "equals 7"]],
+                "draw": [[0, "BC is across"], [1, "and so is EF"]],
+                "draw2": [[0, "BC is across"], [1, "and so is EF"]],
+                "draw3": [[0, "BC is across"], [1, "and so is EF"]]
+              },
+              "write": { "math": "2x − 3 = 7", "id": "eq" },
+              "draw": {
+                "into": "two",
+                "alt": "The sides BC and EF, across from the 60 degree angles, are now green.",
+                "shapes": [{"line": [241.8, 302.4, 206.5, 57.4], "color": "green"}, {"line": [538.1, 98.4, 450.6, 302.4], "color": "green"}]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "The sides BC and EF, across from the 60 degree angles, are now green.",
+                "shapes": [{"line": [129.9, 205.8, 310, 64.0], "color": "green"}, {"line": [591.9, 306.0, 326, 306.0], "color": "green"}]
+              },
+              "draw3": {
+                "into": "flags",
+                "alt": "The sides BC and EF, across from the 60 degree angles, are now green.",
+                "shapes": [{"line": [218.3, 68.0, 184.3, 304], "color": "green"}, {"line": [421, 68, 455.1, 304], "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Solve for x",
+          "recap": "Add 3 to both sides: 2x = 10. Divide by 2: x = 5.",
+          "pauseBefore": true,
+          "prompt": "2x minus 3 equals 7. What do we do first?",
+          "choice": { "right": "Add 3 to both sides", "wrong": "Subtract 3", "why": "Then we'd have 2x minus 6 on the left. We want the 3 to disappear." },
+          "beats": [
+            {
+              "say": "Add 3 to both sides, and 2x is 10.",
+              "when": {
+                "write": [["2x", "2x is"], ["= 10", "is 10"]]
+              },
+              "write": { "math": "2x = 10", "id": "s" }
+            },
+            {
+              "say": "Half of that is 5. So x is 5.",
+              "when": {
+                "write": "So x is 5"
+              },
+              "write": { "answer": "x = 5", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "2 · 5 − 3 = 7, and EF = 7 as well.",
+          "pauseBefore": true,
+          "prompt": "How can we check that x is 5?",
+          "choice": {
+            "right": "Put 5 into 2x − 3",
+            "wrong": "Compare it with AB = 5",
+            "why": "AB is 5 as well, but that's just a coincidence. The x belongs to the side BC."
+          },
+          "beats": [
+            {
+              "say": "2 times 5 is 10, and 10 minus 3 is 7. That's exactly as long as EF. It fits.",
+              "when": {
+                "write": [["2 · 5", "2 times 5"], ["− 3", "minus 3"], ["= 7", "is 7"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "2 · 5 − 3 = 7", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "When are they congruent?",
+      "verify": { "cases": [{}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "Congruent means same size and same shape. SSS, SAS, ASA and AAS prove it. AAA and SSA are not enough.",
+          "beats": [
+            {
+              "say": "Congruent means same size and same shape. All three sides match, and all three angles. But we don't have to check all six.",
+              "when": {
+                "write": [["Same size", "same size"], ["same shape", "same shape"]],
+                "draw": [[0, "same size"], [3, "same shape"]],
+                "draw2": [[0, "same size"], [1, "same shape"]],
+                "draw3": [[0, "same size"], [1, "three sides"], [7, "all three angles"]]
+              },
+              "write": { "rule": "Same size, same shape", "id": "r" },
+              "draw": {
+                "id": "pairs",
+                "size": [640, 340],
+                "alt": "Three pairs of triangles. In each pair, the lower one is the mirror image of the upper one.",
+                "shapes": [
+                  { "poly": [26, 164.2, 198, 164.2, 95.9, 62.0], "closed": true },
+                  { "poly": [234, 164.2, 406, 164.2, 303.9, 62.0], "closed": true },
+                  { "poly": [442, 164.2, 614, 164.2, 511.9, 62.0], "closed": true },
+                  { "poly": [198, 309.2, 26, 309.2, 128.1, 207.0], "color": "blue", "closed": true },
+                  { "poly": [406, 309.2, 234, 309.2, 336.1, 207.0], "color": "blue", "closed": true },
+                  { "poly": [614, 309.2, 442, 309.2, 544.1, 207.0], "color": "blue", "closed": true }
+                ]
+              },
+              "draw2": {
+                "id": "moved",
+                "size": [640, 219],
+                "alt": "A triangle, and next to it the same triangle, turned and mirrored.",
+                "shapes": [
+                  { "poly": [50, 164.0, 275, 164.0, 134.4, 40], "closed": true },
+                  { "poly": [370, 111.9, 595, 30, 499.5, 205.2], "color": "blue", "closed": true },
+                  { "arrow": [290, 105, 360, 105], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "all",
+                "size": [640, 219],
+                "alt": "Two triangles. Marks show that all three sides and all three angles match.",
+                "shapes": [
+                  { "poly": [50, 164.0, 275, 164.0, 134.4, 40], "closed": true },
+                  { "line": [164.4, 153.2, 160.6, 174.9], "color": "red" },
+                  { "line": [200.2, 112.5, 217.4, 98.8], "color": "red" },
+                  { "line": [192.0, 105.2, 209.2, 91.5], "color": "red" },
+                  { "line": [78.1, 103.4, 93.9, 118.8], "color": "red" },
+                  { "line": [84.3, 94.3, 100.1, 109.7], "color": "red" },
+                  { "line": [90.5, 85.2, 106.3, 100.6], "color": "red" },
+                  { "arc": [50, 164.0, 30, 0, 55.8], "color": "red" },
+                  { "arc": [275, 164.0, 30, 138.6, 180], "color": "red" },
+                  { "arc": [275, 164.0, 37, 138.6, 180], "color": "red" },
+                  { "arc": [134.4, 40, 24, 235.8, 318.6], "color": "red" },
+                  { "arc": [134.4, 40, 31, 235.8, 318.6], "color": "red" },
+                  { "arc": [134.4, 40, 38, 235.8, 318.6], "color": "red" },
+                  { "poly": [370, 111.9, 595, 30, 499.5, 205.2], "color": "blue", "closed": true },
+                  { "line": [480.6, 60.1, 484.4, 81.8], "color": "red" },
+                  { "line": [558.5, 119.6, 541.3, 105.9], "color": "red" },
+                  { "line": [553.2, 129.3, 536.0, 115.6], "color": "red" },
+                  { "line": [433.7, 144.4, 418.0, 159.8], "color": "red" },
+                  { "line": [442.6, 150.9, 426.9, 166.2], "color": "red" },
+                  { "line": [451.6, 157.3, 435.8, 172.7], "color": "red" },
+                  { "arc": [370, 111.9, 30, 324.2, 380], "color": "red" },
+                  { "arc": [595, 30, 30, 200, 241.4], "color": "red" },
+                  { "arc": [595, 30, 37, 200, 241.4], "color": "red" },
+                  { "arc": [499.5, 205.2, 24, 61.4, 144.2], "color": "red" },
+                  { "arc": [499.5, 205.2, 31, 61.4, 144.2], "color": "red" },
+                  { "arc": [499.5, 205.2, 38, 61.4, 144.2], "color": "red" }
+                ]
+              },
+              "doodle": [{"star": "r"}, {"smile": "r"}, {"bang": "r"}]
+            },
+            {
+              "say": "Three pairs of equal sides are enough. That's SSS: side, side, side.",
+              "when": {
+                "write": [["SSS:", "That's SSS"], ["three sides", "side, side"]],
+                "draw": [[0, "Three pairs"], [12, "That's SSS"]]
+              },
+              "write": { "text": "SSS: three sides", "id": "sss" },
+              "draw": {
+                "into": "pairs",
+                "alt": "The first pair has marks on all three sides: SSS.",
+                "shapes": [
+                  { "line": [113.9, 153.4, 110.1, 175.1], "color": "red" },
+                  { "line": [141.8, 123.3, 159.9, 110.7], "color": "red" },
+                  { "line": [134.0, 115.5, 152.1, 102.9], "color": "red" },
+                  { "line": [46.9, 114.5, 62.6, 129.9], "color": "red" },
+                  { "line": [53.1, 105.4, 68.8, 120.8], "color": "red" },
+                  { "line": [59.3, 96.3, 75.0, 111.7], "color": "red" },
+                  { "line": [110.1, 320.1, 113.9, 298.4], "color": "red" },
+                  { "line": [66.8, 253.0, 79.5, 271.0], "color": "red" },
+                  { "line": [74.6, 245.2, 87.3, 263.2], "color": "red" },
+                  { "line": [159.2, 271.7, 179.3, 262.7], "color": "red" },
+                  { "line": [153.0, 262.7, 173.1, 253.6], "color": "red" },
+                  { "line": [146.8, 253.6, 166.9, 244.5], "color": "red" },
+                  { "label": "SSS", "at": [112, 34.0], "size": 40, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "Two sides and the angle between them also work. That's SAS, with the A in the middle, just like the angle.",
+              "when": {
+                "write": [["SAS:", "That's SAS"], ["two sides", "with the A"], ["angle between", "in the middle"]],
+                "draw": [[0, "Two sides"], [8, "That's SAS"]]
+              },
+              "write": { "text": "SAS: two sides, angle between", "id": "sas" },
+              "draw": {
+                "into": "pairs",
+                "alt": "The second pair has marks on two sides and on the angle between them: SAS.",
+                "shapes": [
+                  { "line": [321.9, 153.4, 318.1, 175.1], "color": "red" },
+                  { "line": [258.0, 110.0, 273.7, 125.3], "color": "red" },
+                  { "line": [264.2, 100.9, 279.9, 116.3], "color": "red" },
+                  { "arc": [234, 164.2, 32, 0, 55.6], "color": "red" },
+                  { "line": [318.1, 320.1, 321.9, 298.4], "color": "red" },
+                  { "line": [364.1, 267.2, 384.2, 258.1], "color": "red" },
+                  { "line": [357.9, 258.1, 378.0, 249.0], "color": "red" },
+                  { "arc": [406, 309.2, 32, 124.4, 180], "color": "red" },
+                  { "label": "SAS", "at": [320, 34.0], "size": 40, "color": "green" }
+                ]
+              },
+              "doodle": [{"wave": "sas", "part": "angle between"}, {"note": "sas", "text": "like a hinge"}, {"note": "sas", "text": "between!"}]
+            },
+            {
+              "say": "Two angles and one side are enough as well. That's ASA if the side is between the angles, and AAS if it's not.",
+              "when": {
+                "write": [["ASA", "That's ASA"], ["AAS:", "and AAS"], ["two angles", "it's not"]],
+                "draw": [[0, "Two angles"], [8, "That's ASA"]]
+              },
+              "write": { "text": "ASA, AAS: two angles, one side", "id": "asa" },
+              "draw": {
+                "into": "pairs",
+                "alt": "The third pair has marks on two angles and on the side between them: ASA.",
+                "shapes": [
+                  { "line": [529.9, 153.4, 526.1, 175.1], "color": "red" },
+                  { "arc": [442, 164.2, 32, 0, 55.6], "color": "red" },
+                  { "arc": [614, 164.2, 30, 135, 180], "color": "red" },
+                  { "arc": [614, 164.2, 37, 135, 180], "color": "red" },
+                  { "line": [526.1, 320.1, 529.9, 298.4], "color": "red" },
+                  { "arc": [614, 309.2, 32, 124.4, 180], "color": "red" },
+                  { "arc": [442, 309.2, 30, 0, 45], "color": "red" },
+                  { "arc": [442, 309.2, 37, 0, 45], "color": "red" },
+                  { "label": "ASA", "at": [528, 34.0], "size": 40, "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "Three angles aren't enough: the shape is the same, but the size can be different. And with SSA, the angle isn't between the sides. Then two different triangles are possible.",
+              "when": {
+                "write": [["Not enough:", "Three angles"], ["AAA", "the shape"], ["SSA", "with SSA"]],
+                "draw2": [[0, "Three angles"], [7, "but the size"]],
+                "draw3": [[0, "with SSA"], [7, "two different"]]
+              },
+              "write": { "text": "Not enough: AAA, SSA", "id": "no" },
+              "draw2": {
+                "id": "aaa",
+                "size": [640, 300],
+                "alt": "A small and a big triangle. Both have the angles 50, 60 and 70 degrees, but they do not have the same size.",
+                "shapes": [
+                  { "poly": [30, 255.6, 215, 255.6, 139.6, 125], "closed": true },
+                  { "arc": [30, 255.6, 26, 0, 50], "color": "red" },
+                  { "label": "50°", "at": [78.9, 232.8], "size": 28, "color": "red" },
+                  { "arc": [215, 255.6, 26, 120, 180], "color": "red" },
+                  { "label": "60°", "at": [168.2, 228.6], "size": 28, "color": "red" },
+                  { "arc": [139.6, 125, 26, 230, 300], "color": "red" },
+                  { "label": "70°", "at": [134.9, 178.8], "size": 28, "color": "red" },
+                  { "poly": [300, 255.3, 605, 255.3, 480.7, 40], "closed": true },
+                  { "arc": [300, 255.3, 40, 0, 50], "color": "red" },
+                  { "label": "50°", "at": [367.1, 224.1], "size": 34, "color": "red" },
+                  { "arc": [605, 255.3, 40, 120, 180], "color": "red" },
+                  { "label": "60°", "at": [540.9, 218.3], "size": 34, "color": "red" },
+                  { "arc": [480.7, 40, 40, 230, 300], "color": "red" },
+                  { "label": "70°", "at": [474.2, 113.7], "size": 34, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "ssa",
+                "size": [640, 335],
+                "alt": "The same angle at A, the same side AB, and a second side that swings from B. It reaches the bottom line at two places, so there are two triangles.",
+                "shapes": [
+                  { "line": [70, 271.4, 570, 271.4], "color": "muted" },
+                  { "line": [70, 271.4, 374.7, 58.0] },
+                  { "label": "A", "at": [47.1, 287.4], "size": 36 },
+                  { "label": "B", "at": [374.7, 32.0], "size": 36 },
+                  { "arc": [70, 271.4, 50, 0, 35], "color": "red" },
+                  { "line": [374.7, 58.0, 225.5, 271.4], "color": "blue" },
+                  { "line": [374.7, 58.0, 524.0, 271.4], "color": "blue" },
+                  { "arc": [374.7, 58.0, 260.4, 239, 301], "color": "red", "dashed": true },
+                  { "label": "C?", "at": [199.5, 299.4], "size": 36, "color": "blue" },
+                  { "label": "C?", "at": [550.0, 299.4], "size": 36, "color": "blue" }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isosceles",
+      "kind": "challenge",
+      "title": "Prove: ∠B = ∠C",
+      "verify": { "cases": [{"AB": 5, "AC": 5, "BM": 3, "CM": 3, "AM": 4, "∠B": 53.13010235415598, "∠C": 53.13010235415598}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "In triangle ABC, the sides AB and AC have the same length.",
+              "when": {
+                "write": [["AB", "sides AB"], ["= AC", "and AC"]],
+                "draw": [[0, "In triangle ABC"], [4, "sides AB"], [5, "and AC"]],
+                "draw2": [[0, "In triangle ABC"], [4, "sides AB"], [5, "and AC"]],
+                "draw3": [[0, "In triangle ABC"], [7, "sides AB"], [8, "and AC"]]
+              },
+              "write": { "math": "AB = AC", "id": "g" },
+              "draw": {
+                "id": "iso",
+                "size": [640, 376],
+                "alt": "Triangle ABC with A at the top. AB and AC have the same mark, so they are equally long.",
+                "shapes": [
+                  { "poly": [320.0, 58.0, 125, 318.0, 515, 318.0], "closed": true },
+                  { "label": "A", "at": [320.0, 32.0], "size": 36 },
+                  { "label": "B", "at": [101.3, 328.7], "size": 36 },
+                  { "label": "C", "at": [538.7, 328.7], "size": 36 },
+                  { "line": [230.0, 196.0, 215.0, 180.0], "color": "red" },
+                  { "line": [427.3, 183.0, 407.7, 193.0], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "side",
+                "size": [643, 381],
+                "alt": "Triangle ABC lies on its side, with A on the left. AB and AC have the same mark.",
+                "shapes": [
+                  { "poly": [55, 190.7, 235.0, 325.7, 235.0, 55.7], "closed": true },
+                  { "label": "A", "at": [29, 190.7], "size": 36 },
+                  { "label": "B", "at": [245.7, 349.4], "size": 36 },
+                  { "label": "C", "at": [245.7, 32.0], "size": 36 },
+                  { "line": [153.0, 250.7, 137.0, 265.7], "color": "red" },
+                  { "line": [140.0, 113.4, 150.0, 133.0], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "tent",
+                "size": [640, 345],
+                "alt": "A tent. Its front is triangle ABC with A at the top. AB and AC have the same mark.",
+                "shapes": [
+                  { "poly": [225.0, 65, 60, 285.0, 390, 285.0], "closed": true },
+                  { "label": "A", "at": [225.0, 39], "size": 36 },
+                  { "label": "B", "at": [60, 313.0], "size": 36 },
+                  { "label": "C", "at": [390, 313.0], "size": 36 },
+                  { "line": [225.0, 65, 440.0, 27], "color": "muted" },
+                  { "line": [440.0, 27, 605, 247.0], "color": "muted" },
+                  { "line": [390, 285.0, 605, 247.0], "color": "muted" },
+                  { "line": [150.0, 183.0, 135.0, 167.0], "color": "red" },
+                  { "line": [317.3, 170.0, 297.7, 180.0], "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "The angles at B and C look the same. Now let's prove that they're equal, in every triangle like this.",
+              "when": {
+                "write": [["To prove:", "Now let's prove"], ["∠B = ∠C", "they're equal"]],
+                "draw": [[0, "angles at B"], [2, "and C"]],
+                "draw2": [[0, "angles at B"], [2, "and C"]],
+                "draw3": [[0, "angles at B"], [2, "and C"]]
+              },
+              "write": { "text": "To prove: ∠B = ∠C", "id": "z" },
+              "draw": {
+                "into": "iso",
+                "alt": "Question marks in the angles at B and C.",
+                "shapes": [
+                  { "arc": [125, 318.0, 38, 0, 53.1], "color": "blue" },
+                  { "label": "?", "at": [184.0, 288.5], "size": 34, "color": "blue" },
+                  { "arc": [515, 318.0, 38, 126.9, 180], "color": "blue" },
+                  { "label": "?", "at": [456.0, 288.5], "size": 34, "color": "blue" }
+                ]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "Question marks in the angles at B and C.",
+                "shapes": [
+                  { "arc": [235.0, 325.7, 38, 90, 143.1], "color": "blue" },
+                  { "label": "?", "at": [205.5, 266.7], "size": 34, "color": "blue" },
+                  { "arc": [235.0, 55.7, 38, 216.9, 270], "color": "blue" },
+                  { "label": "?", "at": [205.5, 114.7], "size": 34, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "tent",
+                "alt": "Question marks in the angles at B and C.",
+                "shapes": [
+                  { "arc": [60, 285.0, 38, 0, 53.1], "color": "blue" },
+                  { "label": "?", "at": [119.0, 255.5], "size": 34, "color": "blue" },
+                  { "arc": [390, 285.0, 38, 126.9, 180], "color": "blue" },
+                  { "label": "?", "at": [331.0, 255.5], "size": 34, "color": "blue" }
+                ]
+              },
+              "doodle": [{"note": "z", "text": "looks true, but why?"}, {"note": "z", "text": "our goal"}, {"note": "z", "text": "a little proof"}]
+            }
+          ]
+        },
+        {
+          "title": "A helper line",
+          "recap": "Connect A with M, the middle of BC. That makes two smaller triangles, and BM = CM.",
+          "pauseBefore": true,
+          "prompt": "How could we show that the two angles are equal?",
+          "choice": {
+            "right": "Draw a line to the middle",
+            "wrong": "Measure both angles",
+            "why": "Measuring only tells us about this one triangle. A proof has to work for all of them."
+          },
+          "beats": [
+            {
+              "say": "We draw a line from A to the middle of BC, and call that point M. Now we have two smaller triangles. And M is the middle, so BM equals CM.",
+              "when": {
+                "write": [["BM", "so BM"], ["= CM", "equals CM"]],
+                "draw": [[0, "a line from A"], [1, "call that point M"], [2, "so BM"], [4, "equals CM"]],
+                "draw2": [[0, "a line from A"], [1, "call that point M"], [2, "two smaller"], [10, "so BM"]],
+                "draw3": [[0, "a line from A"], [1, "call that point M"], [2, "so BM"], [4, "equals CM"]]
+              },
+              "write": { "math": "BM = CM", "id": "h" },
+              "draw": {
+                "into": "iso",
+                "alt": "A red line goes from A to M, the middle of BC. BM and CM have the same mark.",
+                "shapes": [
+                  { "line": [320.0, 58.0, 320, 318.0], "color": "red" },
+                  { "label": "M", "at": [320, 344.0], "size": 36 },
+                  { "line": [218.9, 307.2, 215.1, 328.8], "color": "red" },
+                  { "line": [229.9, 307.2, 226.1, 328.8], "color": "red" },
+                  { "line": [421.1, 328.8, 424.9, 307.2], "color": "red" },
+                  { "line": [410.1, 328.8, 413.9, 307.2], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "A red line goes from A to M, the middle of BC. Next to it are the two halves, triangle ABM and triangle ACM, pulled apart.",
+                "shapes": [
+                  { "line": [55, 190.7, 235.0, 190.7], "color": "red" },
+                  { "label": "M", "at": [261, 190.7], "size": 36 },
+                  { "poly": [440, 115.7, 308, 291.7, 440, 291.7], "color": "blue", "closed": true },
+                  { "poly": [485, 115.7, 617, 291.7, 485, 291.7], "color": "blue", "closed": true },
+                  { "label": "A", "at": [440, 90.7], "size": 34 },
+                  { "label": "B", "at": [304, 318.7], "size": 34 },
+                  { "label": "M", "at": [440, 318.7], "size": 34 },
+                  { "label": "A", "at": [485, 90.7], "size": 34 },
+                  { "label": "C", "at": [621, 318.7], "size": 34 },
+                  { "label": "M", "at": [485, 318.7], "size": 34 },
+                  { "line": [370.4, 280.9, 366.6, 302.5], "color": "red" },
+                  { "line": [381.4, 280.9, 377.6, 302.5], "color": "red" },
+                  { "line": [554.6, 302.5, 558.4, 280.9], "color": "red" },
+                  { "line": [543.6, 302.5, 547.4, 280.9], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "tent",
+                "alt": "A tent pole stands between A and M, the middle of BC. BM and CM have the same mark.",
+                "shapes": [
+                  { "line": [225.0, 65, 225, 285.0], "color": "red" },
+                  { "label": "M", "at": [225, 313.0], "size": 36 },
+                  { "line": [138.9, 274.2, 135.1, 295.8], "color": "red" },
+                  { "line": [149.9, 274.2, 146.1, 295.8], "color": "red" },
+                  { "line": [311.1, 295.8, 314.9, 274.2], "color": "red" },
+                  { "line": [300.1, 295.8, 303.9, 274.2], "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The third pair",
+          "recap": "The side AM belongs to both triangles, so it is equally long in both.",
+          "pauseBefore": true,
+          "prompt": "AB equals AC, and BM equals CM. What is the third matching pair?",
+          "choice": { "right": "AM, it's in both", "wrong": "∠B = ∠C", "why": "That's what we want to prove. If we use it now, we're going around in a circle." },
+          "beats": [
+            {
+              "say": "The side AM belongs to both triangles. So of course it has the same length in both.",
+              "when": {
+                "write": [["AM", "The side AM"], ["= AM", "the same length"]],
+                "draw": "The side AM",
+                "draw2": "The side AM",
+                "draw3": "The side AM"
+              },
+              "write": { "math": "AM = AM", "id": "am" },
+              "draw": {
+                "into": "iso",
+                "alt": "AM has three marks.",
+                "shapes": [
+                  { "line": [330.8, 178.9, 309.2, 175.1], "color": "red" },
+                  { "line": [330.8, 189.9, 309.2, 186.1], "color": "red" },
+                  { "line": [330.8, 200.9, 309.2, 197.1], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "AM has three marks in both halves, and AB and AC have one.",
+                "shapes": [
+                  { "line": [450.8, 194.6, 429.2, 190.8], "color": "red" },
+                  { "line": [450.8, 205.6, 429.2, 201.8], "color": "red" },
+                  { "line": [450.8, 216.6, 429.2, 212.8], "color": "red" },
+                  { "line": [495.8, 194.6, 474.2, 190.8], "color": "red" },
+                  { "line": [495.8, 205.6, 474.2, 201.8], "color": "red" },
+                  { "line": [495.8, 216.6, 474.2, 212.8], "color": "red" },
+                  { "line": [381.5, 211.7, 366.5, 195.7], "color": "red" },
+                  { "line": [560.8, 198.7, 541.2, 208.7], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "tent",
+                "alt": "The pole AM has three marks.",
+                "shapes": [
+                  { "line": [235.8, 165.9, 214.2, 162.1], "color": "red" },
+                  { "line": [235.8, 176.9, 214.2, 173.1], "color": "red" },
+                  { "line": [235.8, 187.9, 214.2, 184.1], "color": "red" }
+                ]
+              },
+              "doodle": [{"note": "am", "text": "sounds silly, but helps"}, {"note": "am", "text": "one side, used twice"}, {"note": "am", "text": "shared"}]
+            }
+          ]
+        },
+        {
+          "title": "Pick the rule",
+          "recap": "Three pairs of equal sides: △ABM ≅ △ACM by SSS.",
+          "pauseBefore": true,
+          "prompt": "Which rule says that the two small triangles are congruent?",
+          "choice": { "right": "SSS", "wrong": "AAA", "why": "We don't know the angles yet. And three angles would only give us the same shape." },
+          "beats": [
+            {
+              "say": "That's three pairs of sides, so we use SSS. Triangle ABM is congruent to triangle ACM.",
+              "when": {
+                "write": [["△ABM", "Triangle ABM"], ["≅", "is congruent"], ["△ACM", "triangle ACM"]]
+              },
+              "write": { "text": "△ABM ≅ △ACM (SSS)", "id": "c" }
+            }
+          ]
+        },
+        {
+          "title": "The angles",
+          "recap": "Congruent triangles match in every part. So the angles at B and C are equal: ∠B = ∠C.",
+          "pauseBefore": true,
+          "prompt": "The triangles are congruent. What does that say about the angles at B and C?",
+          "choice": { "right": "They're equal", "wrong": "Nothing, only sides match", "why": "We did use the sides to get here. But congruent says more than that." },
+          "beats": [
+            {
+              "say": "In congruent triangles, every part has an equal partner. Angle B and angle C are partners, so they're equal.",
+              "when": {
+                "write": [["∠B", "Angle B"], ["= ∠C", "and angle C"]],
+                "draw": [[0, "Angle B"], [1, "angle C"]],
+                "draw2": [[0, "Angle B"], [1, "angle C"]],
+                "draw3": [[0, "Angle B"], [1, "angle C"]]
+              },
+              "write": { "answer": "∠B = ∠C", "id": "ans" },
+              "draw": {
+                "into": "iso",
+                "alt": "The angles at B and C are now green.",
+                "shapes": [{"arc": [125, 318.0, 38, 0, 53.1], "color": "green"}, {"arc": [515, 318.0, 38, 126.9, 180], "color": "green"}]
+              },
+              "draw2": {
+                "into": "side",
+                "alt": "The angles at B and C are now green in the two halves.",
+                "shapes": [{"arc": [308, 291.7, 34, 0, 53.1], "color": "green"}, {"arc": [617, 291.7, 34, 126.9, 180], "color": "green"}]
+              },
+              "draw3": {
+                "into": "tent",
+                "alt": "The angles at B and C are now green.",
+                "shapes": [{"arc": [60, 285.0, 38, 0, 53.1], "color": "green"}, {"arc": [390, 285.0, 38, 126.9, 180], "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "We only used sides, never the angles. So it is true for every triangle with AB = AC.",
+          "pauseBefore": true,
+          "prompt": "Let's look back. Did we use something that we still had to prove?",
+          "choice": { "right": "No, only equal sides", "wrong": "Yes, ∠B = ∠C", "why": "That was our last line, the result. Look at the lines before it." },
+          "beats": [
+            {
+              "say": "We only used sides, and we knew that each pair is equal. It fits. So this is true in every triangle with two equal sides.",
+              "when": {
+                "write": [["True", "We only used"], ["AB = AC", "each pair"]],
+                "mark": "It fits"
+              },
+              "write": { "text": "True whenever AB = AC", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossing",
+      "kind": "challenge",
+      "title": "Prove: AB ∥ CD",
+      "verify": { "cases": [{"AM": 4, "CM": 4, "BM": 3, "DM": 3, "∠AMB": 70, "∠CMD": 70, "∠A": 43.46870656584436, "∠C": 43.46870656584436}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "The segments AC and BD cross at the point M. And M is the middle of both.",
+              "when": {
+                "write": [["M is", "M is the"], ["of AC and BD", "of both"]],
+                "draw": [[0, "segments AC"], [1, "and BD"], [2, "cross at"], [6, "point M"]],
+                "draw2": [[0, "segments AC"], [1, "and BD"], [2, "cross at"], [6, "point M"]],
+                "draw3": [[0, "segments AC"], [1, "and BD"], [2, "cross at"], [6, "point M"]]
+              },
+              "write": { "text": "M is the middle of AC and BD", "id": "g" },
+              "draw": {
+                "id": "bow",
+                "size": [640, 340],
+                "alt": "Two segments, AC and BD, cross at M.",
+                "shapes": [
+                  { "line": [175, 232.3, 546.7, 107.7] },
+                  { "line": [269.3, 55, 452.4, 285], "color": "blue" },
+                  { "label": "A", "at": [152.0, 220.1], "size": 36 },
+                  { "label": "B", "at": [246.3, 42.8], "size": 36 },
+                  { "label": "C", "at": [569.7, 119.9], "size": 36 },
+                  { "label": "D", "at": [475.4, 297.2], "size": 36 },
+                  { "label": "M", "at": [370.5, 137.4], "size": 34 }
+                ]
+              },
+              "draw2": {
+                "id": "tilt",
+                "size": [640, 342],
+                "alt": "Two segments, AC and BD, cross at M. AC lies almost flat.",
+                "shapes": [
+                  { "line": [469.5, 169.6, 130, 172.4] },
+                  { "line": [342.3, 51.0, 257.2, 291.0], "color": "blue" },
+                  { "label": "A", "at": [487.3, 150.6], "size": 36 },
+                  { "label": "B", "at": [360.1, 32.0], "size": 36 },
+                  { "label": "C", "at": [112.3, 191.4], "size": 36 },
+                  { "label": "D", "at": [239.5, 310.0], "size": 36 },
+                  { "label": "M", "at": [280.0, 143.3], "size": 34 }
+                ]
+              },
+              "draw3": {
+                "id": "stool",
+                "size": [640, 344],
+                "alt": "A folding stool seen from the side. Its legs AC and BD cross at M.",
+                "shapes": [
+                  { "line": [180, 58.0, 420.5, 286.0] },
+                  { "line": [349.8, 58.0, 250.8, 286.0], "color": "blue" },
+                  { "label": "A", "at": [180, 32.0], "size": 36 },
+                  { "label": "B", "at": [349.8, 32.0], "size": 36 },
+                  { "label": "C", "at": [420.5, 312.0], "size": 36 },
+                  { "label": "D", "at": [250.8, 312.0], "size": 36 },
+                  { "label": "M", "at": [333.6, 165.2], "size": 34 }
+                ]
+              }
+            },
+            {
+              "say": "We want to prove that the lines AB and CD are parallel.",
+              "when": {
+                "write": [["To prove:", "We want"], ["AB ∥ CD", "lines AB"]],
+                "draw": [[0, "lines AB"], [1, "and CD"]],
+                "draw2": [[0, "lines AB"], [1, "and CD"]],
+                "draw3": [[0, "lines AB"], [1, "and CD"]]
+              },
+              "write": { "text": "To prove: AB ∥ CD", "id": "z" },
+              "draw": {
+                "into": "bow",
+                "alt": "Red lines connect A with B, and C with D.",
+                "shapes": [{"line": [175, 232.3, 269.3, 55], "color": "red"}, {"line": [546.7, 107.7, 452.4, 285], "color": "red"}]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "Red lines connect A with B, and C with D.",
+                "shapes": [{"line": [469.5, 169.6, 342.3, 51.0], "color": "red"}, {"line": [130, 172.4, 257.2, 291.0], "color": "red"}]
+              },
+              "draw3": {
+                "into": "stool",
+                "alt": "The seat goes from A to B, and the floor from D to C.",
+                "shapes": [
+                  { "line": [180, 58.0, 349.8, 58.0], "color": "red" },
+                  { "line": [420.5, 286.0, 250.8, 286.0], "color": "red" },
+                  { "label": "seat", "at": [444.8, 36.0], "size": 32, "color": "muted" },
+                  { "label": "floor", "at": [495.5, 264.0], "size": 32, "color": "muted" }
+                ]
+              },
+              "doodle": [{"note": "z", "text": "∥ means parallel"}, {"note": "z", "text": "never meet"}, {"note": "z", "text": "our goal"}]
+            }
+          ]
+        },
+        {
+          "title": "The halves",
+          "recap": "M is the middle of AC and of BD, so AM = CM and BM = DM.",
+          "pauseBefore": true,
+          "prompt": "M is the middle of both segments. Which lengths are equal?",
+          "choice": {
+            "right": "AM = CM and BM = DM",
+            "wrong": "AM = BM and CM = DM",
+            "why": "A and B are on two different segments. And those don't have to be equally long."
+          },
+          "beats": [
+            {
+              "say": "M cuts each segment into two equal halves. So AM equals CM, and BM equals DM.",
+              "when": {
+                "write": [["AM = CM", "AM equals"], ["BM = DM", "BM equals"]],
+                "draw": [[0, "AM equals"], [2, "BM equals"]],
+                "draw2": [[0, "AM equals"], [2, "BM equals"]],
+                "draw3": [[0, "AM equals"], [2, "BM equals"]]
+              },
+              "write": { "math": "AM = CM, BM = DM", "id": "h" },
+              "draw": {
+                "into": "bow",
+                "alt": "AM and CM have one mark. BM and DM have two.",
+                "shapes": [
+                  { "line": [266.3, 190.3, 269.6, 212.0], "color": "red" },
+                  { "line": [455.4, 149.7, 452.1, 128.0], "color": "red" },
+                  { "line": [321.3, 102.9, 302.0, 113.5], "color": "red" },
+                  { "line": [328.1, 111.5, 308.8, 122.1], "color": "red" },
+                  { "line": [400.4, 237.1, 419.7, 226.5], "color": "red" },
+                  { "line": [393.5, 228.5, 412.9, 217.9], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "AM and CM have one mark. BM and DM have two.",
+                "shapes": [
+                  { "line": [382.8, 181.2, 386.5, 159.5], "color": "red" },
+                  { "line": [216.7, 160.8, 213.1, 182.5], "color": "red" },
+                  { "line": [332.5, 111.2, 313.3, 100.4], "color": "red" },
+                  { "line": [328.8, 121.6, 309.6, 110.8], "color": "red" },
+                  { "line": [267.1, 230.8, 286.2, 241.6], "color": "red" },
+                  { "line": [270.7, 220.4, 289.9, 231.2], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "stool",
+                "alt": "AM and CM have one mark. BM and DM have two.",
+                "shapes": [
+                  { "line": [249.0, 108.5, 231.3, 121.5], "color": "red" },
+                  { "line": [351.6, 235.5, 369.2, 222.5], "color": "red" },
+                  { "line": [336.4, 116.0, 318.0, 103.9], "color": "red" },
+                  { "line": [332.0, 126.1, 313.6, 114.0], "color": "red" },
+                  { "line": [264.1, 228.0, 282.5, 240.1], "color": "red" },
+                  { "line": [268.5, 217.9, 286.9, 230.0], "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "One more pair",
+          "recap": "Where two lines cross, the angles across from each other are equal: ∠AMB = ∠CMD.",
+          "pauseBefore": true,
+          "prompt": "We have two pairs of sides. What else is surely equal in the two triangles?",
+          "choice": {
+            "right": "The crossing angles at M",
+            "wrong": "The sides AB and CD",
+            "why": "They look equal, but nobody told us that. We can only use what we know for sure."
+          },
+          "beats": [
+            {
+              "say": "Where two lines cross, the angles across from each other are equal. So angle AMB equals angle CMD.",
+              "when": {
+                "write": [["∠AMB", "angle AMB"], ["= ∠CMD", "equals angle CMD"]],
+                "draw": [[0, "angle AMB"], [1, "angle CMD"]],
+                "draw2": [[0, "angle AMB"], [1, "angle CMD"]],
+                "draw3": [[0, "angle AMB"], [1, "angle CMD"]]
+              },
+              "write": { "math": "∠AMB = ∠CMD", "id": "v" },
+              "draw": {
+                "into": "bow",
+                "alt": "The angles AMB and CMD at the crossing point are marked as equal.",
+                "shapes": [{"arc": [360.8, 170, 36, 128.5, 198.5], "color": "red"}, {"arc": [360.8, 170, 36, 308.5, 378.5], "color": "red"}]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "The angles AMB and CMD at the crossing point are marked as equal.",
+                "shapes": [{"arc": [299.8, 171.0, 36, 0.5, 70.5], "color": "red"}, {"arc": [299.8, 171.0, 36, 180.5, 250.5], "color": "red"}]
+              },
+              "draw3": {
+                "into": "stool",
+                "alt": "The angles AMB and CMD at the crossing point are marked as equal.",
+                "shapes": [{"arc": [300.3, 172.0, 36, 66.5, 136.5], "color": "red"}, {"arc": [300.3, 172.0, 36, 246.5, 316.5], "color": "red"}]
+              },
+              "doodle": [{"note": "v", "text": "vertical angles"}, {"note": "v", "text": "like scissors"}, {"note": "v", "text": "an X has equal pairs"}]
+            }
+          ]
+        },
+        {
+          "title": "Pick the rule",
+          "recap": "Two sides and the angle between them are equal: △ABM ≅ △CDM by SAS.",
+          "pauseBefore": true,
+          "prompt": "Which rule says that the triangles are congruent?",
+          "choice": { "right": "SAS", "wrong": "SSS", "why": "SSS needs the third side as well. And we don't know that one yet." },
+          "beats": [
+            {
+              "say": "Two sides, and the angle at M is between them. That's SAS, so triangle ABM is congruent to triangle CDM.",
+              "when": {
+                "write": [["△ABM", "triangle ABM"], ["≅", "is congruent"], ["△CDM", "triangle CDM"]]
+              },
+              "write": { "text": "△ABM ≅ △CDM (SAS)", "id": "c" }
+            }
+          ]
+        },
+        {
+          "title": "The parallel lines",
+          "recap": "∠A and ∠C are equal alternate interior angles, so AB ∥ CD.",
+          "pauseBefore": true,
+          "prompt": "Which equal angles show that AB and CD are parallel?",
+          "choice": { "right": "∠A = ∠C", "wrong": "∠A = ∠B", "why": "Both of those are in the same triangle. We need one angle at each of the two lines." },
+          "beats": [
+            {
+              "say": "Congruent triangles match in every part, so angle A equals angle C.",
+              "when": {
+                "write": [["∠A", "angle A"], ["= ∠C", "equals angle C"]],
+                "draw": [[0, "angle A"], [1, "angle C"]],
+                "draw2": [[0, "angle A"], [1, "angle C"]],
+                "draw3": [[0, "angle A"], [1, "angle C"]]
+              },
+              "write": { "answer": "∠A = ∠C", "id": "ans" },
+              "draw": {
+                "into": "bow",
+                "alt": "The angle at A and the angle at C are green. They are equal.",
+                "shapes": [{"arc": [175, 232.3, 44, 18.5, 62], "color": "green"}, {"arc": [546.7, 107.7, 44, 198.5, 242], "color": "green"}]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "The angle at A and the angle at C are green. They are equal.",
+                "shapes": [{"arc": [469.5, 169.6, 44, 137, 180.5], "color": "green"}, {"arc": [130, 172.4, 44, 317, 360.5], "color": "green"}]
+              },
+              "draw3": {
+                "into": "stool",
+                "alt": "The angle at A and the angle at C are green. They are equal.",
+                "shapes": [{"arc": [180, 58.0, 44, 316.5, 360], "color": "green"}, {"arc": [420.5, 286.0, 44, 136.5, 180], "color": "green"}]
+              },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}]
+            },
+            {
+              "say": "The line AC crosses both lines, and the angles at A and C are on opposite sides of it. So they're alternate interior angles, and they're equal. That means AB and CD are parallel.",
+              "when": {
+                "write": [["So", "That means"], ["∥ CD", "are parallel"]],
+                "draw": [[0, "crosses both lines"]],
+                "draw2": [[0, "crosses both lines"]],
+                "draw3": [[0, "crosses both lines"]]
+              },
+              "write": { "text": "So AB ∥ CD", "id": "par" },
+              "draw": {
+                "into": "bow",
+                "alt": "The lines AB and CD go on in both directions. They are parallel.",
+                "shapes": [
+                  { "line": [175, 232.3, 160.9, 258.8], "color": "green", "dashed": true },
+                  { "line": [269.3, 55, 283.4, 28.5], "color": "green", "dashed": true },
+                  { "line": [546.7, 107.7, 560.8, 81.2], "color": "green", "dashed": true },
+                  { "line": [452.4, 285, 438.3, 311.5], "color": "green", "dashed": true }
+                ]
+              },
+              "draw2": {
+                "into": "tilt",
+                "alt": "The lines AB and CD go on in both directions. They are parallel.",
+                "shapes": [
+                  { "line": [469.5, 169.6, 491.5, 190.1], "color": "green", "dashed": true },
+                  { "line": [342.3, 51.0, 320.4, 30.5], "color": "green", "dashed": true },
+                  { "line": [130, 172.4, 108.1, 151.9], "color": "green", "dashed": true },
+                  { "line": [257.2, 291.0, 279.1, 311.5], "color": "green", "dashed": true }
+                ]
+              },
+              "draw3": {
+                "into": "stool",
+                "alt": "The seat and the floor go on in both directions. They are parallel.",
+                "shapes": [
+                  { "line": [180, 58.0, 60, 58.0], "color": "green", "dashed": true },
+                  { "line": [349.8, 58.0, 469.8, 58.0], "color": "green", "dashed": true },
+                  { "line": [420.5, 286.0, 540.5, 286.0], "color": "green", "dashed": true },
+                  { "line": [250.8, 286.0, 130.8, 286.0], "color": "green", "dashed": true }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "The size of the angle at M was never used, so the proof works for any angle.",
+          "pauseBefore": true,
+          "prompt": "Now we turn one segment, so the angle at M changes. Is AB still parallel to CD?",
+          "choice": {
+            "right": "Yes, for any angle",
+            "wrong": "No, only for this angle",
+            "why": "Go through the steps again. Did we ever need to know how big the angle at M is?"
+          },
+          "beats": [
+            {
+              "say": "We never used the size of the angle at M. It fits, whatever the angle is. That's why the seat of a folding stool stays parallel to the floor.",
+              "when": {
+                "write": [["Works", "We never used"], ["angle at M", "angle at M"]],
+                "mark": "It fits"
+              },
+              "write": { "text": "Works for any angle at M", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

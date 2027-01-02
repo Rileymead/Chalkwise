@@ -34,7 +34,14 @@
           "blurb": "Find the exponent that you need.", "lesson": "logarithms" }
       ]
     },
-    { "id": "geometry", "title": "Geometry", "tagline": "Shapes, angles and proofs", "concepts": [] },
+    { "id": "geometry", "title": "Geometry", "tagline": "Shapes, angles and proofs",
+      "concepts": [
+        { "id": "angles", "title": "Angles", "blurb": "Find missing angles at lines and in triangles.", "lesson": "angles" },
+        { "id": "congruent-triangles", "title": "Congruent triangles", "blurb": "Same size, same shape, and how to prove it.", "lesson": "congruent-triangles" },
+        { "id": "similar-triangles", "title": "Similar triangles", "blurb": "Same shape, but a different size.", "lesson": "similar-triangles" },
+        { "id": "pythagorean-theorem", "title": "The Pythagorean theorem", "blurb": "Find a missing side in a right triangle.", "lesson": "pythagorean-theorem" },
+        { "id": "circles", "title": "Circles", "blurb": "Distance around, area, slices and angles.", "lesson": "circles" }
+      ] },
     { "id": "precalculus", "title": "Precalculus", "tagline": "Trig and functions", "concepts": [] },
     { "id": "calculus-1", "title": "Calculus 1", "tagline": "Limits and derivatives", "concepts": [] },
     { "id": "calculus-2", "title": "Calculus 2", "tagline": "Integrals and series", "concepts": [] },

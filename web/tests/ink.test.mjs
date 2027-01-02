@@ -381,13 +381,13 @@ test('ink.js also works as a plain browser script', () => {
   // Teardown: nothing to clean up
 });
 
-test('there are 40 segments to lay out', () => {
+test('there are 60 segments to lay out', () => {
   // Setup: the lessons are read at the top of the file
   // Execute
   const count = segments.length;
 
   // Test
-  assert.equal(count, 40);
+  assert.equal(count, 60);
 
   // Teardown: nothing to clean up
 });
@@ -478,7 +478,11 @@ function extent(shape) {
   const around = ([x, y, rx, ry = rx]) => [x - rx, y - ry, x + rx, y + ry];
   if (shape.rect) { const [x, y, w, h] = shape.rect; return [x, y, x + w, y + h]; }
   if (shape.circle || shape.ellipse) return around(shape.circle || shape.ellipse);
-  if (shape.arc) return around(shape.arc.slice(0, 3));
+  if (shape.arc) {   // only the part that is drawn: its two ends, and the points at the top, bottom, left and right if it passes them
+    const [x, y, r, from, to] = shape.arc, at = [from, to, ...Array.from({length: 17}, (_, i) => i * 90 - 720).filter(a => a > Math.min(from, to) && a < Math.max(from, to))].map(a => a * Math.PI / 180);
+    const xs = at.map(a => x + r * Math.cos(a)), ys = at.map(a => y - r * Math.sin(a));
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
   const v = shape.label ? shape.at : shape.line || shape.arrow || shape.poly || shape.curve;
   const xs = v.filter((_, i) => i % 2 === 0), ys = v.filter((_, i) => i % 2);
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];

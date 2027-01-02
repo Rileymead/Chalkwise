@@ -55,11 +55,11 @@ struct MathCheckTests {
                 // Execute
                 let correct: Bool
                 let functions = verify.functions ?? [:]
-                if line.contains(where: MathEvaluator.inequalitySigns.contains) {
+                if line.contains(where: MathEvaluator.inequalitySigns.subtracting(["≈"]).contains) {
                     let expected = try !line.contains(where: \.isLetter)
                         || MathEvaluator.holds(#require(answer, "\(place) has no answer"), values)
                     correct = try MathEvaluator.holds(line, values) == expected
-                } else if line.contains("=") {
+                } else if line.contains(where: { "=≈".contains($0) }) {
                     correct = try MathEvaluator.holds(line, values, functions: functions, tolerance: 1e-6)
                 } else {
                     let reference = try #require(verify.reference, "\(place): '\(line)' needs a reference")
@@ -299,6 +299,24 @@ struct MathCheckTests {
         #expect(holds == expected)
         #expect(throws: MathEvaluator.Failure.self) { try MathEvaluator.holds("log₃(3 − 6) = 1") }
         #expect(throws: MathEvaluator.Failure.self) { try MathEvaluator.holds("2i < 3") }
+
+        // Teardown: nothing to clean up
+    }
+
+    @Test("The checker reads angles, sides and π", arguments: [
+        ("∠A + ∠B + ∠C = 180°", true), ("∠A = ∠B", false), ("∠ABC = 60°", true), ("∠1 = 70°", true), ("AB² + BC² = AC²", true), ("AB + BC = AC", false),
+        ("2π · 5 = 10π", true), ("π · 5² = 10π", false), ("10π ≈ 31.4", true), ("10π ≈ 31", true), ("10π ≈ 31.5", false), ("10π ≈ 32", false),
+        ("{60°}/{360°} = {1}/{6}", true), ("x + 110° = 180°", true), ("2AB = 6", true),
+    ])
+    func evaluatorReadsGeometry(line: String, expected: Bool) throws {
+        // Setup
+        let values: [String: Double] = ["∠A": 50, "∠B": 60, "∠C": 70, "∠ABC": 60, "∠1": 70, "AB": 3, "BC": 4, "AC": 5, "x": 70]
+
+        // Execute
+        let holds = try MathEvaluator.holds(line, values)
+
+        // Test
+        #expect(holds == expected)
 
         // Teardown: nothing to clean up
     }

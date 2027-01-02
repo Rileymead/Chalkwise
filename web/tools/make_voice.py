@@ -68,6 +68,12 @@ SAY_AS = [
     (r"(?<=\d )a(?= is\b|, so\b)", "eigh"),  # "over 2 a is"
     (r"(?<=\btimes )a(?=[.,])", "eigh"),     # "2 times a."
     (r"\ba(?= is (already|one of the numbers of)\b)", "eigh"),  # "a is already 2"
+    (r"\bA(?= [A-Z]\b)", "eigh"),             # "A B is 5": the side from A to B
+    (r"(?<=[a-z,] )A\b", "eigh"),             # "angle A"
+    (r"(?<=\b[A-Z] )A\b", "eigh"),           # "A S A"
+    (r"(?<=\bangle )a\b", "eigh"),           # "the angle a"
+    (r"\ba(?= squared\b| plus [ab]\b| and b\b)", "eigh"),  # "a squared plus b squared"
+    (r"(?<=\bplus )a\b(?=[ ,.]*(plus|b\b|$))", "eigh"),
 ]
 
 
@@ -78,7 +84,7 @@ def say_as(line):
         text = re.sub(pattern, spoken, text)
     # The model silently drops minus signs and can't be trusted with other symbols.
     # A hyphen inside a word ("double-check") is fine.
-    bad = re.search(r"[−+=<>≤≥×÷·²³/^$√∛±()⁰¹⁴-⁹⁻⁺ᐟⁿᵐˣʸᵗ₀-₉ₐ]|(?<![A-Za-z])-|-(?![A-Za-z])", text)
+    bad = re.search(r"[−+=<>≤≥×÷·²³/^$√∛±°π∠△≈≅∥⊥()⁰¹⁴-⁹⁻⁺ᐟⁿᵐˣʸᵗ₀-₉ₐ]|(?<![A-Za-z])-|-(?![A-Za-z])", text)
     if bad:
         raise SystemExit(f"Write {bad.group()!r} in words (see Speech.spoken): {line}")
     return text

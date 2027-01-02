@@ -1,0 +1,1046 @@
+{
+  "id": "similar-triangles",
+  "title": "Similar triangles",
+  "summary": "Same shape, but a different size.",
+  "segments": [
+    {
+      "id": "basic",
+      "kind": "basic",
+      "title": "Find the side x",
+      "verify": { "cases": [{"x": 9}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "Two triangles with the same angles. So they have the same shape, just a different size. We call them similar.",
+              "when": {
+                "write": [["Same angles", "the same angles"], ["similar", "call them similar"]],
+                "draw": [[0, "Two triangles"], [5, "the same angles"]],
+                "draw2": [[0, "Two triangles"], [5, "the same angles"]],
+                "draw3": [[0, "Two triangles"], [9, "the same angles"]]
+              },
+              "write": { "text": "Same angles: similar", "id": "p" },
+              "doodle": [{"note": "p", "text": "like a zoom"}, {"note": "p", "text": "flipped, still similar"}, {"note": "p", "text": "small and large print"}],
+              "draw": {
+                "id": "two",
+                "size": [640, 317],
+                "alt": "A small triangle with the sides 4, 6 and 5, and a larger one with the same angles.",
+                "shapes": [
+                  { "poly": [30, 250, 246, 250, 111, 130.9], "closed": true },
+                  { "label": "4", "at": [45.7, 173.6], "size": 36 },
+                  { "label": "6", "at": [138, 280], "size": 36 },
+                  { "label": "5", "at": [198.3, 168.0], "size": 36 },
+                  { "poly": [290, 250, 614, 250, 411.5, 71.4], "closed": true },
+                  { "arc": [30, 250, 30, 0, 55.8], "color": "red" },
+                  { "arc": [246, 250, 34, 138.6, 180], "color": "red" },
+                  { "arc": [246, 250, 41, 138.6, 180], "color": "red" },
+                  { "arc": [111, 130.9, 24, 235.8, 318.6], "color": "red" },
+                  { "arc": [111, 130.9, 31, 235.8, 318.6], "color": "red" },
+                  { "arc": [111, 130.9, 38, 235.8, 318.6], "color": "red" },
+                  { "arc": [290, 250, 30, 0, 55.8], "color": "red" },
+                  { "arc": [614, 250, 34, 138.6, 180], "color": "red" },
+                  { "arc": [614, 250, 41, 138.6, 180], "color": "red" },
+                  { "arc": [411.5, 71.4, 24, 235.8, 318.6], "color": "red" },
+                  { "arc": [411.5, 71.4, 31, 235.8, 318.6], "color": "red" },
+                  { "arc": [411.5, 71.4, 38, 235.8, 318.6], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "turned",
+                "size": [640, 304],
+                "alt": "A small triangle with the sides 4, 6 and 5. The larger one has the same angles, but it is flipped over.",
+                "shapes": [
+                  { "poly": [34, 237.4, 238, 237.4, 110.5, 125], "closed": true },
+                  { "label": "4", "at": [47.4, 164.3], "size": 36 },
+                  { "label": "6", "at": [136, 267.4], "size": 36 },
+                  { "label": "5", "at": [194.1, 158.7], "size": 36 },
+                  { "poly": [305, 58, 575.6, 156.5, 352.2, 244.1], "closed": true },
+                  { "arc": [34, 237.4, 30, 0, 55.8], "color": "red" },
+                  { "arc": [238, 237.4, 34, 138.6, 180], "color": "red" },
+                  { "arc": [238, 237.4, 41, 138.6, 180], "color": "red" },
+                  { "arc": [110.5, 125, 24, 235.8, 318.6], "color": "red" },
+                  { "arc": [110.5, 125, 31, 235.8, 318.6], "color": "red" },
+                  { "arc": [110.5, 125, 38, 235.8, 318.6], "color": "red" },
+                  { "arc": [305, 58, 30, 284.2, 340], "color": "red" },
+                  { "arc": [575.6, 156.5, 34, 160, 201.4], "color": "red" },
+                  { "arc": [575.6, 156.5, 41, 160, 201.4], "color": "red" },
+                  { "arc": [352.2, 244.1, 24, 21.4, 104.2], "color": "red" },
+                  { "arc": [352.2, 244.1, 31, 21.4, 104.2], "color": "red" },
+                  { "arc": [352.2, 244.1, 38, 21.4, 104.2], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "photo",
+                "size": [640, 340],
+                "alt": "A photo of a mountain with the sides 4, 6 and 5, and a larger print of the same photo.",
+                "shapes": [
+                  { "poly": [58, 215.9, 232, 215.9, 123.2, 120], "closed": true },
+                  { "rect": [32, 82, 226, 195.9], "color": "blue" },
+                  { "circle": [231, 109, 12], "color": "blue" },
+                  { "label": "4", "at": [65.8, 151.1], "size": 36 },
+                  { "label": "6", "at": [145, 245.9], "size": 36 },
+                  { "label": "5", "at": [197.5, 145.5], "size": 36 },
+                  { "poly": [318, 223.9, 579, 223.9, 415.9, 80], "closed": true },
+                  { "rect": [279, 23, 339, 293.9], "color": "blue" },
+                  { "circle": [577.5, 63.5, 18], "color": "blue" },
+                  { "arc": [58, 215.9, 30, 0, 55.8], "color": "red" },
+                  { "arc": [232, 215.9, 34, 138.6, 180], "color": "red" },
+                  { "arc": [232, 215.9, 41, 138.6, 180], "color": "red" },
+                  { "arc": [123.2, 120, 24, 235.8, 318.6], "color": "red" },
+                  { "arc": [123.2, 120, 31, 235.8, 318.6], "color": "red" },
+                  { "arc": [123.2, 120, 38, 235.8, 318.6], "color": "red" },
+                  { "arc": [318, 223.9, 30, 0, 55.8], "color": "red" },
+                  { "arc": [579, 223.9, 34, 138.6, 180], "color": "red" },
+                  { "arc": [579, 223.9, 41, 138.6, 180], "color": "red" },
+                  { "arc": [415.9, 80, 24, 235.8, 318.6], "color": "red" },
+                  { "arc": [415.9, 80, 31, 235.8, 318.6], "color": "red" },
+                  { "arc": [415.9, 80, 38, 235.8, 318.6], "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "The small one has the sides 4, 6, and 5. In the big one they're 6, x, and 7.5. How long is x?",
+              "when": {
+                "draw": [[0, "they're 6"], [1, "x, and"], [2, "7.5"]],
+                "draw2": [[0, "they're 6"], [1, "x, and"], [2, "7.5"]],
+                "draw3": [[0, "they're 6"], [1, "x, and"], [2, "7.5"]]
+              },
+              "draw": {
+                "into": "two",
+                "alt": "The sides of the big triangle are 6, x and 7.5.",
+                "shapes": [
+                  { "label": "6", "at": [325.9, 143.8], "size": 36 },
+                  { "label": "x", "at": [452, 280], "size": 36, "color": "red" },
+                  { "label": "7", "at": [523.2, 130.7], "size": 36 },
+                  { "circle": [538.2, 142.7, 2.2] },
+                  { "label": "5", "at": [554.2, 130.7], "size": 36 }
+                ]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "The sides of the big triangle are 6, x and 7.5.",
+                "shapes": [
+                  { "label": "6", "at": [299.5, 158.4], "size": 36 },
+                  { "label": "x", "at": [450.6, 79.1], "size": 36, "color": "red" },
+                  { "label": "7", "at": [462.5, 237.5], "size": 36 },
+                  { "circle": [477.5, 249.5, 2.2] },
+                  { "label": "5", "at": [493.5, 237.5], "size": 36 }
+                ]
+              },
+              "draw3": {
+                "into": "photo",
+                "alt": "The sides of the big triangle are 6, x and 7.5.",
+                "shapes": [
+                  { "label": "6", "at": [342.1, 135.1], "size": 36 },
+                  { "label": "x", "at": [448.5, 253.9], "size": 36, "color": "red" },
+                  { "label": "7", "at": [507.9, 121.9], "size": 36 },
+                  { "circle": [522.9, 133.9, 2.2] },
+                  { "label": "5", "at": [538.9, 121.9], "size": 36 }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Match the sides",
+          "recap": "Matching sides lie between the same two angles: 4 matches 6, and 6 matches x.",
+          "pauseBefore": true,
+          "prompt": "Which side of the big triangle matches the side 4?",
+          "choice": { "right": "The side 6", "wrong": "The side 7.5", "why": "Look at the angles at both ends of the side. At the 7.5, one of them is different." },
+          "beats": [
+            {
+              "say": "The side 4 matches the 6 in the big triangle, because they lie between the same two angles. And the 6 in the small triangle matches x.",
+              "when": {
+                "write": [["4", "The side 4"], ["matches 6", "matches the 6"], ["and 6", "And the 6"], ["matches x", "matches x"]],
+                "draw": [[0, "The side 4"], [1, "matches the 6"], [2, "And the 6"], [3, "matches x"]],
+                "draw2": [[0, "The side 4"], [1, "matches the 6"], [2, "And the 6"], [3, "matches x"]],
+                "draw3": [[0, "The side 4"], [1, "matches the 6"], [2, "And the 6"], [3, "matches x"]]
+              },
+              "write": { "text": "4 matches 6, and 6 matches x", "id": "m" },
+              "draw": {
+                "into": "two",
+                "alt": "In both triangles, circles mark the sides that belong together: 4 and 6 in blue, 6 and x in green.",
+                "shapes": [
+                  { "circle": [45.7, 173.6, 23], "color": "blue" },
+                  { "circle": [325.9, 143.8, 23], "color": "blue" },
+                  { "circle": [138, 280, 23], "color": "green" },
+                  { "circle": [452, 280, 23], "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "In both triangles, circles mark the sides that belong together: 4 and 6 in blue, 6 and x in green.",
+                "shapes": [
+                  { "circle": [47.4, 164.3, 23], "color": "blue" },
+                  { "circle": [299.5, 158.4, 23], "color": "blue" },
+                  { "circle": [136, 267.4, 23], "color": "green" },
+                  { "circle": [450.6, 79.1, 23], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "photo",
+                "alt": "In both triangles, circles mark the sides that belong together: 4 and 6 in blue, 6 and x in green.",
+                "shapes": [
+                  { "circle": [65.8, 151.1, 23], "color": "blue" },
+                  { "circle": [342.1, 135.1, 23], "color": "blue" },
+                  { "circle": [145, 245.9, 23], "color": "green" },
+                  { "circle": [448.5, 253.9, 23], "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "How do sides grow?",
+          "recap": "All sides are multiplied by the same number. Here it is 6 over 4, so 1.5.",
+          "pauseBefore": true,
+          "prompt": "How do we get from the small sides to the big ones?",
+          "choice": {
+            "right": "Times the same number",
+            "wrong": "Plus the same number",
+            "why": "If you add 2 to every side, a short side grows too much, and the shape changes. A zoom doesn't do that."
+          },
+          "beats": [
+            {
+              "say": "In a zoom, every side is multiplied by the same number. From 4 to the matching 6, that's 6 over 4, so 1.5.",
+              "when": {
+                "write": [["6/4", "that's 6 over 4"], ["= 1.5", "so 1.5"]]
+              },
+              "write": { "math": "{6}/{4} = 1.5", "id": "k" },
+              "doodle": [{"note": "k", "text": "the zoom"}, {"note": "k", "text": "works for every side"}, {"note": "k", "text": "150 percent"}]
+            }
+          ]
+        },
+        {
+          "title": "Find x",
+          "recap": "x = 6 · 1.5 = 9.",
+          "pauseBefore": true,
+          "prompt": "How do we get x?",
+          "choice": { "right": "6 · 1.5", "wrong": "6 ÷ 1.5", "why": "Dividing makes it shorter. But x is in the big triangle, so it has to be longer." },
+          "beats": [
+            {
+              "say": "The x matches the 6 in the small triangle. So x is 6 times 1.5.",
+              "when": {
+                "write": [["x", "So x"], ["= 6", "is 6"], ["· 1.5", "times 1.5"]]
+              },
+              "write": { "math": "x = 6 · 1.5", "id": "e" }
+            },
+            {
+              "say": "And that's 9.",
+              "when": {
+                "write": [["= 9", "that's 9"]],
+                "draw": [[0, "that's 9"]],
+                "draw2": [[0, "that's 9"]],
+                "draw3": [[0, "that's 9"]]
+              },
+              "write": { "answer": "x = 9", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}],
+              "draw": {
+                "into": "two",
+                "alt": "The side x is 9.",
+                "shapes": [{"label": "= 9", "at": [507, 280], "size": 36, "color": "green"}]
+              },
+              "draw2": {
+                "into": "turned",
+                "alt": "The side x is 9.",
+                "shapes": [{"label": "= 9", "at": [505.6, 79.1], "size": 36, "color": "green"}]
+              },
+              "draw3": {
+                "into": "photo",
+                "alt": "The side x is 9.",
+                "shapes": [{"label": "= 9", "at": [503.5, 253.9], "size": 36, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "All three pairs have the same ratio, 1.5. So x = 9 fits.",
+          "pauseBefore": true,
+          "prompt": "How could we check the 9?",
+          "choice": {
+            "right": "Compare {9}/{6} and {6}/{4}",
+            "wrong": "Compare 9 − 6 and 6 − 4",
+            "why": "Those are differences. In a zoom, long sides gain more than short ones, so the differences aren't equal."
+          },
+          "beats": [
+            {
+              "say": "9 over 6 is 1.5. 6 over 4 is 1.5, and 7.5 over 5 is also 1.5. It fits.",
+              "when": {
+                "write": [["9/6", "9 over 6"], ["= 6/4", "6 over 4"], ["= 7.5/5", "7.5 over 5"], ["= 1.5", "also 1.5"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "{9}/{6} = {6}/{4} = {7.5}/{5} = 1.5", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "kind": "rule",
+      "title": "The rule: similar shapes",
+      "verify": { "cases": [{"a": 4, "b": 6, "c": 5, "d": 6, "e": 9, "f": 7.5, "k": 1.5}, {"a": 4, "b": 6, "c": 5, "d": 8, "e": 12, "f": 10, "k": 2}] },
+      "steps": [
+        {
+          "title": "Why it works",
+          "recap": "Similar triangles: matching sides have the same ratio k. Two pairs of equal angles are enough. Areas grow with k · k. If k = 1, they are congruent.",
+          "beats": [
+            {
+              "say": "The rule: in similar triangles, all pairs of matching sides have the same ratio, big over small. We call it k, the scale factor.",
+              "when": {
+                "write": [["d/a", "all pairs"], ["= e/b", "matching sides"], ["= f/c", "the same ratio"], ["= k", "call it k"]],
+                "draw": [[0, "similar triangles"]],
+                "draw2": [[0, "similar triangles"]],
+                "draw3": [[0, "similar triangles"], [4, "matching sides"]]
+              },
+              "write": { "rule": "{d}/{a} = {e}/{b} = {f}/{c} = k", "id": "r" },
+              "doodle": [{"star": "r"}, {"note": "r", "text": "big over small"}, {"bang": "r"}],
+              "draw": {
+                "id": "pair",
+                "size": [640, 312],
+                "alt": "A small triangle with the sides a, b and c, and a larger similar one with the sides d, e and f.",
+                "shapes": [
+                  { "poly": [250, 250, 34, 250, 169, 130.9], "closed": true },
+                  { "label": "a", "at": [234.3, 173.6], "size": 36, "color": "blue" },
+                  { "label": "b", "at": [142, 280], "size": 36, "color": "blue" },
+                  { "label": "c", "at": [81.7, 168.0], "size": 36, "color": "blue" },
+                  { "poly": [614, 250, 290, 250, 492.5, 71.4], "closed": true },
+                  { "label": "d", "at": [578.1, 143.8], "size": 36, "color": "red" },
+                  { "label": "e", "at": [452, 280], "size": 36, "color": "red" },
+                  { "label": "f", "at": [371.4, 138.2], "size": 36, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "id": "double",
+                "size": [640, 312],
+                "alt": "A small triangle with the sides a, b and c, and one that is twice as long everywhere, with the sides d, e and f.",
+                "shapes": [
+                  { "poly": [30, 250, 216, 250, 99.8, 147.5], "closed": true },
+                  { "label": "a", "at": [40.1, 181.9], "size": 36, "color": "blue" },
+                  { "label": "b", "at": [123, 280], "size": 36, "color": "blue" },
+                  { "label": "c", "at": [177.7, 176.2], "size": 36, "color": "blue" },
+                  { "poly": [244, 250, 616, 250, 383.5, 45.0], "closed": true },
+                  { "label": "d", "at": [288.9, 130.6], "size": 36, "color": "red" },
+                  { "label": "e", "at": [430, 280], "size": 36, "color": "red" },
+                  { "label": "f", "at": [519.6, 125.0], "size": 36, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "id": "lamp",
+                "size": [640, 340],
+                "alt": "Three rays from one point go through the corners of a small triangle. Twice as far away, they meet the corners of a triangle that is twice as big.",
+                "shapes": [
+                  { "poly": [197, 230, 232, 108, 319, 192], "closed": true },
+                  { "label": "a", "at": [287.7, 229.0], "size": 36, "color": "blue" },
+                  { "label": "b", "at": [185.7, 160.7], "size": 36, "color": "blue" },
+                  { "label": "c", "at": [296.3, 128.4], "size": 36, "color": "blue" },
+                  { "circle": [42, 170, 8], "color": "red" },
+                  { "circle": [42, 170, 4], "color": "red" },
+                  { "line": [42, 170, 352, 290], "color": "muted", "dashed": true },
+                  { "line": [42, 170, 422, 46], "color": "muted", "dashed": true },
+                  { "line": [42, 170, 596, 214], "color": "muted", "dashed": true },
+                  { "poly": [352, 290, 422, 46, 596, 214], "closed": true },
+                  { "label": "d", "at": [482.9, 280.6], "size": 36, "color": "red" },
+                  { "label": "e", "at": [358.2, 159.7], "size": 36, "color": "red" },
+                  { "label": "f", "at": [529.8, 108.4], "size": 36, "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "How can you tell that two triangles are similar? You only need to find two pairs of equal angles.",
+              "when": {
+                "write": [["Two", "You only need"], ["(AA)", "two pairs"]],
+                "draw": [[0, "two pairs"]],
+                "draw2": [[0, "two pairs"]],
+                "draw3": [[0, "two pairs"]]
+              },
+              "write": { "text": "Two angle pairs are enough (AA)", "id": "aa" },
+              "draw": {
+                "into": "pair",
+                "alt": "Two angles of the small triangle are equal to two angles of the big one.",
+                "shapes": [
+                  { "arc": [250, 250, 30, 124.2, 180], "color": "red" },
+                  { "arc": [614, 250, 30, 124.2, 180], "color": "red" },
+                  { "arc": [34, 250, 34, 0, 41.4], "color": "red" },
+                  { "arc": [34, 250, 41, 0, 41.4], "color": "red" },
+                  { "arc": [290, 250, 34, 0, 41.4], "color": "red" },
+                  { "arc": [290, 250, 41, 0, 41.4], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "double",
+                "alt": "Two angles of the small triangle are equal to two angles of the big one.",
+                "shapes": [
+                  { "arc": [30, 250, 30, 0, 55.8], "color": "red" },
+                  { "arc": [244, 250, 30, 0, 55.8], "color": "red" },
+                  { "arc": [216, 250, 34, 138.6, 180], "color": "red" },
+                  { "arc": [216, 250, 41, 138.6, 180], "color": "red" },
+                  { "arc": [616, 250, 34, 138.6, 180], "color": "red" },
+                  { "arc": [616, 250, 41, 138.6, 180], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "lamp",
+                "alt": "Two angles of the small triangle are equal to two angles of the big one.",
+                "shapes": [
+                  { "arc": [197, 230, 30, 17.3, 74], "color": "red" },
+                  { "arc": [352, 290, 30, 17.3, 74], "color": "red" },
+                  { "arc": [232, 108, 34, 254, 316], "color": "red" },
+                  { "arc": [232, 108, 41, 254, 316], "color": "red" },
+                  { "arc": [422, 46, 34, 254, 316], "color": "red" },
+                  { "arc": [422, 46, 41, 254, 316], "color": "red" }
+                ]
+              }
+            },
+            {
+              "say": "That's because the three angles always add up to 180 degrees. So the third one has to match as well.",
+              "when": { "draw": [[0, "the third one"]], "draw2": [[0, "the third one"]], "draw3": [[0, "the third one"]] },
+              "draw": {
+                "into": "pair",
+                "alt": "The third angles are equal as well.",
+                "shapes": [
+                  { "arc": [169, 130.9, 24, 221.4, 304.2], "color": "green" },
+                  { "arc": [169, 130.9, 31, 221.4, 304.2], "color": "green" },
+                  { "arc": [169, 130.9, 38, 221.4, 304.2], "color": "green" },
+                  { "arc": [492.5, 71.4, 24, 221.4, 304.2], "color": "green" },
+                  { "arc": [492.5, 71.4, 31, 221.4, 304.2], "color": "green" },
+                  { "arc": [492.5, 71.4, 38, 221.4, 304.2], "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "double",
+                "alt": "The third angles are equal as well.",
+                "shapes": [
+                  { "arc": [99.8, 147.5, 24, 235.8, 318.6], "color": "green" },
+                  { "arc": [99.8, 147.5, 31, 235.8, 318.6], "color": "green" },
+                  { "arc": [99.8, 147.5, 38, 235.8, 318.6], "color": "green" },
+                  { "arc": [383.5, 45.0, 24, 235.8, 318.6], "color": "green" },
+                  { "arc": [383.5, 45.0, 31, 235.8, 318.6], "color": "green" },
+                  { "arc": [383.5, 45.0, 38, 235.8, 318.6], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "lamp",
+                "alt": "The third angles are equal as well.",
+                "shapes": [
+                  { "arc": [319, 192, 24, 136, 197.3], "color": "green" },
+                  { "arc": [319, 192, 31, 136, 197.3], "color": "green" },
+                  { "arc": [319, 192, 38, 136, 197.3], "color": "green" },
+                  { "arc": [596, 214, 24, 136, 197.3], "color": "green" },
+                  { "arc": [596, 214, 31, 136, 197.3], "color": "green" },
+                  { "arc": [596, 214, 38, 136, 197.3], "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "Be careful with areas. If all sides are twice as long, 4 of the small triangles fit inside. That's 2 times 2.",
+              "when": {
+                "write": "That's 2",
+                "draw": [[0, "all sides"], [2, "4 of the small"]],
+                "draw2": [[0, "4 of the small"]],
+                "draw3": [[0, "4 of the small"]]
+              },
+              "write": { "math": "2 · 2 = 4", "id": "ar" },
+              "doodle": [{"note": "ar", "text": "4 times the area"}, {"note": "ar", "text": "count them"}, {"note": "ar", "text": "not just double"}],
+              "draw": {
+                "id": "four",
+                "size": [640, 290],
+                "alt": "A small triangle, and one with sides twice as long. Four of the small ones fit into it.",
+                "shapes": [
+                  { "poly": [60, 194.8, 192, 194.8, 109.5, 122], "color": "blue", "closed": true },
+                  { "poly": [290, 195.5, 554, 195.5, 389, 50], "closed": true },
+                  { "line": [422, 195.5, 471.5, 122.8], "color": "green" },
+                  { "line": [471.5, 122.8, 339.5, 122.8], "color": "green" },
+                  { "line": [339.5, 122.8, 422, 195.5], "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "double",
+                "alt": "The big triangle is cut into four triangles, each as big as the small one.",
+                "shapes": [
+                  { "line": [430, 250, 499.8, 147.5], "color": "green" },
+                  { "line": [499.8, 147.5, 313.8, 147.5], "color": "green" },
+                  { "line": [313.8, 147.5, 430, 250], "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "lamp",
+                "alt": "The big triangle is cut into four triangles, each as big as the small one.",
+                "shapes": [
+                  { "line": [387, 168, 509, 130], "color": "green" },
+                  { "line": [509, 130, 474, 252], "color": "green" },
+                  { "line": [474, 252, 387, 168], "color": "green" }
+                ]
+              }
+            },
+            {
+              "say": "And if k is 1, nothing grows at all. Then the triangles are congruent.",
+              "when": {
+                "write": [["k = 1", "if k is 1"], ["congruent", "are congruent"]]
+              },
+              "write": { "text": "k = 1: congruent", "id": "one" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "kind": "challenge",
+      "title": "How tall is the tree?",
+      "verify": { "cases": [{"x": 27}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "The sun is shining. A person who is 6 feet tall has a shadow of 4 feet.",
+              "when": {
+                "write": [["Person: 6 feet", "6 feet tall"], ["shadow", "a shadow"]],
+                "draw": [[0, "The sun"], [10, "A person"], [15, "a shadow"]],
+                "draw2": [[0, "The sun"], [10, "A person"], [15, "a shadow"]],
+                "draw3": [[0, "A person"], [1, "a shadow"]]
+              },
+              "write": { "text": "Person: 6 feet, shadow 4 feet", "id": "s1" },
+              "draw": {
+                "id": "scene",
+                "size": [640, 341],
+                "alt": "The sun shines on a person who is 6 feet tall, with a shadow of 4 feet.",
+                "shapes": [
+                  { "circle": [585, 62, 22], "color": "red" },
+                  { "line": [615, 62, 626, 62], "color": "red" },
+                  { "line": [606.2, 40.8, 614.0, 33.0], "color": "red" },
+                  { "line": [585, 32, 585, 21], "color": "red" },
+                  { "line": [563.8, 40.8, 556.0, 33.0], "color": "red" },
+                  { "line": [555, 62.0, 544, 62.0], "color": "red" },
+                  { "line": [563.8, 83.2, 556.0, 91.0], "color": "red" },
+                  { "line": [585, 92, 585, 103], "color": "red" },
+                  { "line": [606.2, 83.2, 614.0, 91.0], "color": "red" },
+                  { "line": [40, 282, 605, 282], "color": "muted" },
+                  { "circle": [500, 235.0, 7.0], "color": "blue" },
+                  { "line": [500, 242.0, 500, 263.6], "color": "blue" },
+                  { "poly": [491.9, 282, 500, 263.6, 508.1, 282], "color": "blue" },
+                  { "poly": [489.7, 259.3, 500, 247.4, 510.3, 259.3], "color": "blue" },
+                  { "label": "6", "at": [532, 255], "size": 34, "color": "blue" },
+                  { "line": [500, 282, 464, 282], "color": "blue" },
+                  { "label": "4", "at": [482, 310], "size": 34, "color": "blue" }
+                ]
+              },
+              "draw2": {
+                "id": "nested",
+                "size": [640, 346],
+                "alt": "A person who is 6 feet tall, with a shadow of 4 feet.",
+                "shapes": [
+                  { "circle": [62, 63.7, 22], "color": "red" },
+                  { "line": [92, 63.7, 103, 63.7], "color": "red" },
+                  { "line": [83.2, 42.5, 91.0, 34.7], "color": "red" },
+                  { "line": [62, 33.7, 62, 22.7], "color": "red" },
+                  { "line": [40.8, 42.5, 33.0, 34.7], "color": "red" },
+                  { "line": [32, 63.7, 21, 63.7], "color": "red" },
+                  { "line": [40.8, 84.9, 33.0, 92.7], "color": "red" },
+                  { "line": [62.0, 93.7, 62.0, 104.7], "color": "red" },
+                  { "line": [83.2, 84.9, 91.0, 92.7], "color": "red" },
+                  { "line": [40, 239.7, 600, 239.7], "color": "muted" },
+                  { "circle": [406.4, 200.0, 5.9], "color": "blue" },
+                  { "line": [406.4, 206.0, 406.4, 224.2], "color": "blue" },
+                  { "poly": [399.6, 239.7, 406.4, 224.2, 413.2, 239.7], "color": "blue" },
+                  { "poly": [397.7, 220.5, 406.4, 210.5, 415.1, 220.5], "color": "blue" },
+                  { "label": "6", "at": [380.4, 216.9], "size": 32, "color": "blue" },
+                  { "line": [406.4, 239.7, 436.8, 239.7], "color": "blue" },
+                  { "label": "4", "at": [421.6, 265.7], "size": 32, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "id": "lens",
+                "size": [640, 341],
+                "alt": "A small right triangle: a person who is 6 feet tall and a shadow of 4 feet. A magnifying glass shows it larger.",
+                "shapes": [
+                  { "line": [320, 282, 320, 228], "color": "blue" },
+                  { "line": [320, 282, 284, 282], "color": "blue" },
+                  { "line": [320, 228, 284, 282], "color": "red" },
+                  { "circle": [310, 256, 40] },
+                  { "circle": [492, 165, 128] },
+                  { "line": [278.4, 231.5, 390.9, 86.5] },
+                  { "line": [310.7, 296.0, 494.1, 293.0] },
+                  { "line": [545, 232, 545, 94], "color": "blue" },
+                  { "line": [545, 232, 453, 232], "color": "blue" },
+                  { "line": [545, 94, 453, 232], "color": "red" },
+                  { "label": "6", "at": [569, 164], "size": 34, "color": "blue" },
+                  { "label": "4", "at": [499, 258], "size": 34, "color": "blue" },
+                  { "label": "person", "at": [484, 68], "size": 28, "color": "muted" }
+                ]
+              }
+            },
+            {
+              "say": "At the same time, a tree has a shadow of 18 feet. How tall is the tree? Let's call that x.",
+              "when": {
+                "write": [["Tree", "a tree"], ["x feet", "How tall"]],
+                "draw": [[0, "a tree"], [2, "a shadow"], [4, "call that x"]],
+                "draw2": [[0, "a tree"], [2, "a shadow"], [4, "call that x"]],
+                "draw3": [[0, "a tree"], [2, "a shadow"], [4, "call that x"]]
+              },
+              "write": { "text": "Tree: x feet, shadow 18 feet", "id": "s2" },
+              "draw": {
+                "into": "scene",
+                "alt": "Next to the person is a tree. Its shadow is 18 feet long, and its height is x.",
+                "shapes": [
+                  { "poly": [290, 39, 258.4, 111.9, 275.4, 111.9, 241.4, 179.9, 265.7, 179.9, 224.4, 248.0, 282.7, 248.0, 282.7, 282], "color": "green" },
+                  { "poly": [290, 39, 321.6, 111.9, 304.6, 111.9, 338.6, 179.9, 314.3, 179.9, 355.6, 248.0, 297.3, 248.0, 297.3, 282], "color": "green" },
+                  { "line": [290, 282, 128, 282], "color": "green" },
+                  { "label": "18", "at": [209, 310], "size": 34, "color": "green" },
+                  { "arrow": [378, 279, 378, 39], "color": "green", "both": true },
+                  { "label": "x", "at": [404, 165], "size": 38, "color": "green" }
+                ]
+              },
+              "draw2": {
+                "into": "nested",
+                "alt": "The person stands in the shadow of a tree. Both shadows end at the same point. The shadow of the tree is 18 feet long, and its height is x.",
+                "shapes": [
+                  { "poly": [300, 34.5, 273.3, 96.1, 287.7, 96.1, 259.0, 153.5, 279.5, 153.5, 244.6, 211.0, 293.8, 211.0, 293.8, 239.7], "color": "green" },
+                  { "poly": [300, 34.5, 326.7, 96.1, 312.3, 96.1, 341.0, 153.5, 320.5, 153.5, 355.4, 211.0, 306.2, 211.0, 306.2, 239.7], "color": "green" },
+                  { "arrow": [300, 289.7, 436.8, 289.7], "color": "green", "both": true },
+                  { "label": "18", "at": [368.4, 315.7], "size": 32, "color": "green" },
+                  { "arrow": [228, 236.7, 228, 34.5], "color": "green", "both": true },
+                  { "label": "x", "at": [134, 156.1], "size": 38, "color": "green" }
+                ]
+              },
+              "draw3": {
+                "into": "lens",
+                "alt": "Next to it is a tall right triangle: the tree with the height x and its shadow of 18 feet.",
+                "shapes": [
+                  { "line": [215, 282, 215, 39], "color": "green" },
+                  { "label": "tree", "at": [250, 52], "size": 28, "color": "muted" },
+                  { "line": [215, 282, 53, 282], "color": "green" },
+                  { "label": "18", "at": [134, 310], "size": 34, "color": "green" },
+                  { "label": "x", "at": [240, 120], "size": 38, "color": "green" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Find the triangles",
+          "recap": "Both stand upright, and the sun comes in at the same slant. Two pairs of equal angles: similar.",
+          "pauseBefore": true,
+          "prompt": "The person, the shadow and the sunlight make a triangle. So does the tree. What do these triangles share?",
+          "choice": {
+            "right": "The same angles",
+            "wrong": "The same side lengths",
+            "why": "Then the tree would be as short as the person. Think about how the sunlight comes in."
+          },
+          "beats": [
+            {
+              "say": "Both stand upright, so each has a right angle at the ground. And the sun's rays come in at the same slant. So the triangles are similar.",
+              "when": {
+                "write": [["Same angles", "the same slant"], ["so they", "So the triangles"]],
+                "draw": [[0, "a right angle"], [1, "sun's rays"], [3, "the same slant"]],
+                "draw2": [[0, "a right angle"], [1, "sun's rays"], [2, "the same slant"]],
+                "draw3": [[0, "a right angle"], [2, "sun's rays"], [3, "the same slant"]]
+              },
+              "write": { "text": "Same angles, so they are similar", "id": "sim" },
+              "draw": {
+                "into": "scene",
+                "alt": "The rays of the sun make two right triangles with the same angles.",
+                "shapes": [
+                  { "poly": [290, 262, 270, 262, 270, 282], "color": "red" },
+                  { "line": [306.2, 14.7, 128, 282], "color": "red", "dashed": true },
+                  { "line": [532.4, 179.4, 464, 282], "color": "red", "dashed": true },
+                  { "arc": [128, 282, 32, 0, 56.3], "color": "red" },
+                  { "arc": [464, 282, 17, 0, 56.3], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "nested",
+                "alt": "One ray of the sun goes over the top of the tree and the head of the person. It makes two right triangles that share an angle.",
+                "shapes": [
+                  { "poly": [300, 219.7, 320, 219.7, 320, 239.7], "color": "red" },
+                  { "line": [286.3, 14.0, 436.8, 239.7], "color": "red", "dashed": true },
+                  { "arc": [436.8, 239.7, 22, 123.7, 180], "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "lens",
+                "alt": "Both triangles have a right angle and the same angle at the tip of the shadow.",
+                "shapes": [
+                  { "poly": [215, 262, 195, 262, 195, 282], "color": "red" },
+                  { "poly": [545, 214, 527, 214, 527, 232], "color": "red" },
+                  { "line": [215, 39, 53, 282], "color": "red" },
+                  { "arc": [53, 282, 32, 0, 56.3], "color": "red" },
+                  { "arc": [453, 232, 28, 0, 56.3], "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Write the equation",
+          "recap": "Height over shadow is the same for the tree and the person.",
+          "pauseBefore": true,
+          "prompt": "We compare height and shadow. Which equation is right?",
+          "choice": {
+            "right": "{x}/{18} = {6}/{4}",
+            "wrong": "{x}/{18} = {4}/{6}",
+            "why": "On the left, the height is on top. But on the right, the shadow is on top, so one side is upside down."
+          },
+          "beats": [
+            {
+              "say": "Height over shadow is the same for both. For the tree it's x over 18, and for the person it's 6 over 4.",
+              "when": {
+                "write": [["x/18", "it's x over 18"], ["= 6/4", "it's 6 over 4"]]
+              },
+              "write": { "math": "{x}/{18} = {6}/{4}", "id": "eq" },
+              "doodle": [{"note": "eq", "text": "height over shadow"}, {"note": "eq", "text": "height on top"}, {"note": "eq", "text": "same order!"}]
+            }
+          ]
+        },
+        {
+          "title": "Solve it",
+          "recap": "6 over 4 is 1.5. Times 18 on both sides: x = 27.",
+          "pauseBefore": true,
+          "prompt": "How do we get x by itself?",
+          "choice": { "right": "Multiply by 18", "wrong": "Divide by 18", "why": "Right now, x is divided by 18. To undo that, we need the opposite." },
+          "beats": [
+            {
+              "say": "6 over 4 is 1.5. So x over 18 is 1.5.",
+              "when": {
+                "write": [["x/18", "So x"], ["= 1.5", "18 is 1.5"]]
+              },
+              "write": { "math": "{x}/{18} = 1.5", "id": "d" },
+              "doodle": [{"note": "d", "text": "almost there"}, {"note": "d", "text": "x is nearly alone"}, {"note": "d", "text": "one step left"}]
+            },
+            {
+              "say": "Now multiply both sides by 18. 18 times 1.5 is 27.",
+              "when": {
+                "write": [["x", "Now multiply"], ["= 27", "is 27"]],
+                "draw": [[0, "is 27"]],
+                "draw2": [[0, "is 27"]],
+                "draw3": [[0, "is 27"]]
+              },
+              "write": { "answer": "x = 27", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}],
+              "draw": {
+                "into": "scene",
+                "alt": "The tree is 27 feet tall.",
+                "shapes": [{"label": "= 27", "at": [458, 165], "size": 36, "color": "green"}]
+              },
+              "draw2": {
+                "into": "nested",
+                "alt": "The tree is 27 feet tall.",
+                "shapes": [{"label": "= 27", "at": [181, 156.1], "size": 36, "color": "green"}]
+              },
+              "draw3": {
+                "into": "lens",
+                "alt": "The tree is 27 feet tall.",
+                "shapes": [{"label": "= 27", "at": [288, 120], "size": 36, "color": "green"}]
+              }
+            },
+            {
+              "say": "So the tree is 27 feet tall.",
+              "when": {
+                "write": "27 feet"
+              },
+              "write": { "note": "27 feet tall", "id": "ft" }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "27 over 18 and 6 over 4 are both 1.5. Tree and person are both 1.5 times as tall as their shadow is long.",
+          "pauseBefore": true,
+          "prompt": "The person is 1.5 times as tall as their shadow is long. What should we compare the height of the tree with?",
+          "choice": { "right": "The tree's shadow", "wrong": "The person's shadow", "why": "That mixes the two triangles. The tree belongs with a shadow of its own." },
+          "beats": [
+            {
+              "say": "27 over 18 is 1.5, and 6 over 4 is 1.5. Each is 1.5 times as tall as the shadow is long. It fits.",
+              "when": {
+                "write": [["27/18", "27 over 18"], ["= 6/4", "6 over 4"], ["= 1.5", "Each is 1.5"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "{27}/{18} = {6}/{4} = 1.5", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "kind": "challenge",
+      "title": "A line inside",
+      "verify": { "cases": [{"x": 15, "AD": 4, "DB": 6, "AB": 10, "DE": 6, "BC": 15}] },
+      "steps": [
+        {
+          "title": "The problem",
+          "beats": [
+            {
+              "say": "In the triangle ABC there's a line from D to E. It's parallel to the side BC.",
+              "when": {
+                "write": [["DE", "from D"], ["∥", "parallel"], ["BC", "side BC"]],
+                "draw": [[0, "the triangle ABC"], [4, "a line"]],
+                "draw2": [[0, "the triangle ABC"], [4, "a line"]],
+                "draw3": [[0, "the triangle ABC"], [5, "a line"]]
+              },
+              "write": { "text": "DE ∥ BC", "id": "p" },
+              "draw": {
+                "id": "tri",
+                "size": [640, 352],
+                "alt": "A triangle ABC with A at the top. The line DE inside is parallel to BC.",
+                "shapes": [
+                  { "poly": [268, 57.1, 125, 292.0, 537.5, 292.0], "closed": true },
+                  { "label": "A", "at": [261.2, 32.0], "size": 36 },
+                  { "label": "B", "at": [101.1, 302.1], "size": 36 },
+                  { "label": "C", "at": [562.1, 300.5], "size": 36 },
+                  { "line": [210.8, 151.1, 375.8, 151.1], "color": "blue" },
+                  { "label": "D", "at": [188.6, 137.5], "size": 36 },
+                  { "label": "E", "at": [392.9, 131.5], "size": 36 }
+                ]
+              },
+              "draw2": {
+                "id": "down",
+                "size": [640, 340],
+                "alt": "A triangle ABC standing on its corner A. The line DE inside is parallel to BC.",
+                "shapes": [
+                  { "poly": [204.8, 267.0, 80, 62, 440, 62], "closed": true },
+                  { "label": "A", "at": [198.0, 292.1], "size": 36 },
+                  { "label": "B", "at": [56.1, 51.9], "size": 36 },
+                  { "label": "C", "at": [464.6, 53.5], "size": 36 },
+                  { "line": [154.9, 185.0, 298.9, 185.0], "color": "blue" },
+                  { "label": "D", "at": [132.7, 198.5], "size": 36 },
+                  { "label": "E", "at": [316.0, 204.6], "size": 36 }
+                ]
+              },
+              "draw3": {
+                "id": "roof",
+                "size": [640, 356],
+                "alt": "The roof of a house is the triangle ABC. A beam DE inside is parallel to the floor BC.",
+                "shapes": [
+                  { "poly": [320, 63.5, 95, 261.9, 545, 261.9], "closed": true },
+                  { "label": "A", "at": [320, 37.5], "size": 36 },
+                  { "label": "B", "at": [70.1, 269.3], "size": 36 },
+                  { "label": "C", "at": [569.9, 269.3], "size": 36 },
+                  { "poly": [117, 261.9, 117, 341.5, 523, 341.5, 523, 261.9], "color": "muted" },
+                  { "line": [230, 142.9, 410, 142.9], "color": "blue" },
+                  { "label": "D", "at": [212.8, 123.4], "size": 36 },
+                  { "label": "E", "at": [427.2, 123.4], "size": 36 }
+                ]
+              }
+            },
+            {
+              "say": "AD is 4, DB is 6, and DE is 6. We're looking for BC, so that's our x.",
+              "when": {
+                "write": [["AD = 4", "AD is 4"], ["DB = 6", "DB is 6"], ["DE = 6", "DE is 6"], ["BC = x", "for BC"]],
+                "draw": [[0, "AD is 4"], [1, "DB is 6"], [2, "DE is 6"], [3, "our x"]],
+                "draw2": [[0, "AD is 4"], [1, "DB is 6"], [2, "DE is 6"], [3, "our x"]],
+                "draw3": [[0, "AD is 4"], [1, "DB is 6"], [2, "DE is 6"], [3, "our x"]]
+              },
+              "write": { "math": "AD = 4, DB = 6, DE = 6, BC = x", "id": "g" },
+              "doodle": [{"note": "g", "text": "two sixes: careful"}, {"note": "g", "text": "upside down"}, {"note": "g", "text": "like a roof"}],
+              "draw": {
+                "into": "tri",
+                "alt": "AD is 4, DB is 6, DE is 6, and BC is x.",
+                "shapes": [
+                  { "label": "4", "at": [213.8, 88.5], "size": 36, "color": "blue" },
+                  { "label": "6", "at": [142.3, 205.9], "size": 36 },
+                  { "label": "6", "at": [293.3, 175.1], "size": 36, "color": "blue" },
+                  { "label": "x", "at": [331.2, 320.0], "size": 36, "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "down",
+                "alt": "AD is 4, DB is 6, DE is 6, and BC is x.",
+                "shapes": [
+                  { "label": "4", "at": [154.2, 241.6], "size": 36, "color": "blue" },
+                  { "label": "6", "at": [91.8, 139.1], "size": 36 },
+                  { "label": "6", "at": [226.9, 161.0], "size": 36, "color": "blue" },
+                  { "label": "x", "at": [260, 34], "size": 36, "color": "red" }
+                ]
+              },
+              "draw3": {
+                "into": "roof",
+                "alt": "AD is 4, DB is 6, DE is 6, and BC is x.",
+                "shapes": [
+                  { "label": "4", "at": [255.2, 80.7], "size": 36, "color": "blue" },
+                  { "label": "6", "at": [142.7, 179.9], "size": 36 },
+                  { "label": "6", "at": [320, 166.9], "size": 36, "color": "blue" },
+                  { "label": "x", "at": [320, 289.9], "size": 36, "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Are they similar?",
+          "recap": "Angle A is in both triangles, and parallel lines make equal angles at D and B. So they are similar.",
+          "pauseBefore": true,
+          "prompt": "Look at the small triangle ADE and the big triangle ABC. Are they similar?",
+          "choice": { "right": "Yes, all angles match", "wrong": "No, ADE is too small", "why": "Similar doesn't mean equal in size. Only the shape has to be the same." },
+          "beats": [
+            {
+              "say": "Angle A belongs to both triangles. And because the lines are parallel, the angles at D and B are equal. So the triangles are similar.",
+              "when": {
+                "write": [["△ADE", "both triangles"], ["are similar", "are similar"]],
+                "draw": [[0, "Angle A"], [1, "the angles at D and B"]],
+                "draw2": [[0, "Angle A"], [1, "the angles at D and B"], [5, "So the triangles"]],
+                "draw3": [[0, "Angle A"], [1, "the angles at D and B"]]
+              },
+              "write": { "text": "△ADE and △ABC are similar", "id": "sim" },
+              "draw": {
+                "into": "tri",
+                "alt": "Angle A is marked, and the equal angles at D and B.",
+                "shapes": [
+                  { "arc": [268, 57.1, 28, 238.7, 318.9], "color": "green" },
+                  { "arc": [210.8, 151.1, 24, 0, 58.7], "color": "red" },
+                  { "arc": [210.8, 151.1, 31, 0, 58.7], "color": "red" },
+                  { "arc": [125, 292.0, 24, 0, 58.7], "color": "red" },
+                  { "arc": [125, 292.0, 31, 0, 58.7], "color": "red" }
+                ]
+              },
+              "draw2": {
+                "into": "down",
+                "alt": "Angle A is marked, and the equal angles at D and B. Next to it, the small triangle ADE is drawn once more.",
+                "shapes": [
+                  { "arc": [204.8, 267.0, 28, 41.1, 121.3], "color": "green" },
+                  { "arc": [154.9, 185.0, 24, 301.3, 360], "color": "red" },
+                  { "arc": [154.9, 185.0, 31, 301.3, 360], "color": "red" },
+                  { "arc": [80, 62, 24, 301.3, 360], "color": "red" },
+                  { "arc": [80, 62, 31, 301.3, 360], "color": "red" },
+                  { "poly": [492.8, 243.0, 442.9, 161.0, 586.9, 161.0], "color": "blue", "closed": true },
+                  { "label": "A", "at": [486.6, 266.2], "size": 32 },
+                  { "label": "D", "at": [420.8, 151.7], "size": 32 },
+                  { "label": "E", "at": [609.6, 153.2], "size": 32 },
+                  { "label": "4", "at": [447.3, 214.5], "size": 32, "color": "blue" },
+                  { "label": "6", "at": [514.9, 137.0], "size": 32, "color": "blue" }
+                ]
+              },
+              "draw3": {
+                "into": "roof",
+                "alt": "Angle A is marked, and the equal angles at D and B.",
+                "shapes": [
+                  { "arc": [320, 63.5, 28, 221.4, 318.6], "color": "green" },
+                  { "arc": [230, 142.9, 24, 0, 41.4], "color": "red" },
+                  { "arc": [230, 142.9, 31, 0, 41.4], "color": "red" },
+                  { "arc": [95, 261.9, 24, 0, 41.4], "color": "red" },
+                  { "arc": [95, 261.9, 31, 0, 41.4], "color": "red" }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "The whole side",
+          "recap": "AB is a side of the big triangle, and DB is only a part of it: AB = 4 + 6 = 10.",
+          "pauseBefore": true,
+          "prompt": "AD is 4. Which side of the big triangle matches AD?",
+          "choice": { "right": "The whole side AB", "wrong": "The part DB", "why": "DB isn't a side of the big triangle. It's only a piece of one." },
+          "beats": [
+            {
+              "say": "The big triangle's side goes all the way from A to B. That's 4 plus 6, so 10.",
+              "when": {
+                "write": [["AB", "all the way"], ["= 4 + 6", "That's 4"], ["= 10", "so 10"]],
+                "draw": [[0, "all the way"], [1, "so 10"]],
+                "draw2": [[0, "all the way"], [1, "so 10"]],
+                "draw3": [[0, "all the way"], [1, "so 10"]]
+              },
+              "write": { "math": "AB = 4 + 6 = 10", "id": "ab" },
+              "doodle": [{"note": "ab", "text": "the trap!"}, {"note": "ab", "text": "not just the 6"}, {"note": "ab", "text": "all of it"}],
+              "draw": {
+                "into": "tri",
+                "alt": "The whole side AB is 10.",
+                "shapes": [{"arrow": [211.6, 22.8, 68.6, 257.7], "color": "green", "both": true}, {"label": "10", "at": [116.2, 125.7], "size": 36, "color": "green"}]
+              },
+              "draw2": {
+                "into": "down",
+                "alt": "The whole side AB is 10.",
+                "shapes": [{"arrow": [148.4, 301.3, 23.6, 96.3], "color": "green", "both": true}, {"label": "10", "at": [62.1, 213.4], "size": 36, "color": "green"}]
+              },
+              "draw3": {
+                "into": "roof",
+                "alt": "The whole side AB is 10.",
+                "shapes": [{"arrow": [276.3, 14.0, 51.3, 212.4], "color": "green", "both": true}, {"label": "10", "at": [145.3, 92.2], "size": 36, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Write the equation",
+          "recap": "Big over small: BC over DE equals AB over AD, and that is 2.5.",
+          "pauseBefore": true,
+          "prompt": "We compare big with small. Which equation is right?",
+          "choice": { "right": "{x}/{6} = {10}/{4}", "wrong": "{x}/{4} = {10}/{6}", "why": "That puts x over the side AD. But BC matches the side that's parallel to it." },
+          "beats": [
+            {
+              "say": "Big over small, for both pairs. So x over 6 equals 10 over 4, and that's 2.5.",
+              "when": {
+                "write": [["x/6", "So x over 6"], ["= 10/4", "10 over 4"], ["= 2.5", "that's 2.5"]]
+              },
+              "write": { "math": "{x}/{6} = {10}/{4} = 2.5", "id": "eq" }
+            }
+          ]
+        },
+        {
+          "title": "Find x",
+          "recap": "x = 6 · 2.5 = 15.",
+          "pauseBefore": true,
+          "prompt": "We know that x over 6 is 2.5. So what is x?",
+          "choice": { "right": "6 · 2.5", "wrong": "6 + 2.5", "why": "The x is divided by 6, and adding doesn't undo that." },
+          "beats": [
+            {
+              "say": "So x is 6 times 2.5, and that's 15. So the side BC is 15.",
+              "when": {
+                "write": [["x", "So x"], ["= 15", "that's 15"]],
+                "draw": [[0, "and that's 15"]],
+                "draw2": [[0, "and that's 15"]],
+                "draw3": [[0, "and that's 15"]]
+              },
+              "write": { "answer": "x = 15", "id": "ans" },
+              "doodle": [{"star": "ans"}, {"smile": "ans"}, {"rays": "ans"}],
+              "draw": {
+                "into": "tri",
+                "alt": "The side BC is 15.",
+                "shapes": [{"label": "= 15", "at": [387.2, 320.0], "size": 36, "color": "green"}]
+              },
+              "draw2": {
+                "into": "down",
+                "alt": "The side BC is 15.",
+                "shapes": [{"label": "= 15", "at": [316, 34], "size": 36, "color": "green"}]
+              },
+              "draw3": {
+                "into": "roof",
+                "alt": "The side BC is 15.",
+                "shapes": [{"label": "= 15", "at": [376, 289.9], "size": 36, "color": "green"}]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Check",
+          "recap": "15 over 6 and 10 over 4 are both 2.5.",
+          "pauseBefore": true,
+          "prompt": "The sides of the big triangle are 2.5 times as long. How do we check the 15?",
+          "choice": {
+            "right": "15 ÷ 6 should be 2.5",
+            "wrong": "15 ÷ 10 should be 2.5",
+            "why": "15 and 10 are both in the big triangle. We need a big side and the small side that matches it."
+          },
+          "beats": [
+            {
+              "say": "15 over 6 is 2.5, and 10 over 4 is 2.5. It fits.",
+              "when": {
+                "write": [["15/6", "15 over 6"], ["= 10/4", "10 over 4"]],
+                "mark": "It fits"
+              },
+              "write": { "math": "{15}/{6} = {10}/{4}", "id": "chk" },
+              "mark": { "tick": "chk" },
+              "doodle": [{"smile": "chk"}, {"wave": "chk"}, {"star": "chk"}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
